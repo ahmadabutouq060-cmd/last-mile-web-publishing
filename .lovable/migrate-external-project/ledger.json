@@ -3,15 +3,15 @@
     "capability": "code",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "preserve",
-    "status": "pending",
-    "next_action": "Restore and verify in this project"
+    "status": "verified",
+    "next_action": "Original DentBridge pages restored; 131 tests pass. Browser checks passed for English/Arabic landing, interactive tour, login, test-student profile update/reload, university join, doctor denial and sign-out."
   },
   {
     "capability": "schema",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Restore and verify in this project"
+    "status": "verified",
+    "next_action": "Original source SQL restored byte-for-byte through three migrations; original 0000\u20130011 SQL files preserved unchanged."
   },
   {
     "capability": "records",
@@ -31,71 +31,71 @@
     "capability": "authorization",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "preserve",
-    "status": "pending",
-    "next_action": "Restore and verify in this project"
+    "status": "verified",
+    "next_action": "Source university isolation and email verification preserved. Browser student denied doctor page; source access tests pass. Imported-user cross-account checks await exports."
   },
   {
     "capability": "uploaded file bytes",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "migrate",
     "status": "pending",
-    "next_action": "Restore and verify in this project"
+    "next_action": "All 15 website artwork files restored through Lovable Assets. Private case-media and assistant-attachments buckets and source policies restored. Existing clinical upload bytes not supplied."
   },
   {
     "capability": "external providers",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "preserve",
     "status": "pending",
-    "next_action": "Restore and verify in this project"
+    "next_action": "Original AI model choices and SDK contracts preserved. Clinical AI, speech, transcription and invitation-email live workflows are unverified."
   },
   {
     "capability": "public endpoints",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Restore and verify in this project"
+    "status": "verified",
+    "next_action": "Source legacy /api/auth/$ compatibility endpoint retained."
   },
   {
     "capability": "callbacks",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "migrate",
     "status": "pending",
-    "next_action": "Restore and verify in this project"
+    "next_action": "Public auth/callback and reset-password pages restored; real email and social callbacks on published origin require user verification."
   },
   {
     "capability": "webhooks",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Restore and verify in this project"
+    "status": "verified",
+    "next_action": "No source webhook callers detected."
   },
   {
     "capability": "schedules",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Restore and verify in this project"
+    "status": "verified",
+    "next_action": "No source active schedules detected."
   },
   {
     "capability": "secrets",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Restore and verify in this project"
+    "status": "verified",
+    "next_action": "Fresh managed Cloud configuration is provisioned; no source private credentials imported."
   },
   {
     "capability": "cutover",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "migrate",
     "status": "pending",
-    "next_action": "Restore and verify in this project"
+    "next_action": "Publishing requested next; published availability and callbacks remain unverified."
   },
   {
     "capability": "verification",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Restore and verify in this project"
+    "status": "verified",
+    "next_action": "Build OK, all 131 tests pass, browser checks passed using temporary students, test app rows removed. Basic security and dependency checks report no findings; deep code review not run."
   },
   {
     "capability": "doctor university linking",
