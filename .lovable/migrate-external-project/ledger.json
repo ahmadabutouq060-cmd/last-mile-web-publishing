@@ -87,8 +87,8 @@
     "capability": "cutover",
     "source": "Uploaded last-main.zip and account setup notes",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Publishing requested next; published availability and callbacks remain unverified."
+    "status": "scheduled",
+    "next_action": "Publishing scheduled for https://last-mile-web-publishing.lovable.app. Completion, live accessibility and published callbacks are not yet verified."
   },
   {
     "capability": "verification",
