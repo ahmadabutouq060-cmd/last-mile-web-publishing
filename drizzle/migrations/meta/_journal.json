@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798037224674,
+      "tag": "0000_restore_dentbridge_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798037268123,
+      "tag": "0001_restore_case_symptom_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798037313358,
+      "tag": "0002_restore_private_assistant_attachments",
+      "breakpoints": true
+    }
+  ]
+}

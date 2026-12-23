@@ -1,0 +1,107 @@
+[
+  {
+    "capability": "code",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Restore and verify in this project"
+  },
+  {
+    "capability": "schema",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Restore and verify in this project"
+  },
+  {
+    "capability": "records",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Await original CSV/JSON record and user exports; archive only includes teaching seeds."
+  },
+  {
+    "capability": "auth identities",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Await original CSV/JSON record and user exports; archive only includes teaching seeds."
+  },
+  {
+    "capability": "authorization",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Restore and verify in this project"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Restore and verify in this project"
+  },
+  {
+    "capability": "external providers",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Restore and verify in this project"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Restore and verify in this project"
+  },
+  {
+    "capability": "callbacks",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Restore and verify in this project"
+  },
+  {
+    "capability": "webhooks",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Restore and verify in this project"
+  },
+  {
+    "capability": "schedules",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Restore and verify in this project"
+  },
+  {
+    "capability": "secrets",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Restore and verify in this project"
+  },
+  {
+    "capability": "cutover",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Restore and verify in this project"
+  },
+  {
+    "capability": "verification",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Restore and verify in this project"
+  },
+  {
+    "capability": "doctor university linking",
+    "source": "Uploaded last-main.zip and account setup notes",
+    "outcome": "migrate",
+    "status": "blocked",
+    "next_action": "All three auth accounts are absent. Create and confirm them; do not modify roles before resolving the student university."
+  }
+]
