@@ -1,7 +1,6 @@
 # Current work
-- Done: restored original DentBridge website, schema, fictional teaching cases, artwork and private storage rules.
-- Done: 131 tests, clean build, browser checks for public pages and temporary student flows, basic security and dependency checks.
-- Done: publishing scheduled for https://last-mile-web-publishing.lovable.app; deployment completion is not yet verified.
-- Blocked: doctor university linking requires the three confirmed accounts and the reference student’s university; all three named accounts are absent here.
-- Pending: original production records, user exports and private clinical file bytes were not supplied.
-- Pending: live clinical AI, voice, email invitations and published social/email callback verification need user testing.
+- Audit and permanently save all 16 existing website raster images locally without regenerating valid assets.
+- Generate four real rank emblems and display difficulty/performance ranks on requested student screens.
+- Add clinician-protected private portrait generation, non-fatal automatic draft portraits, editor controls and sequential missing-portrait completion.
+- Verify image dimensions, media isolation, tests, changed-file lint, compilation and browser flows.
+- Previous blockers: original account/data exports and doctor linking prerequisites are still not supplied.
