@@ -69,6 +69,14 @@ export async function approveAndPublishCase(
 /** Publication is stricter than saving a draft. No missing medical fact is filled by AI. */
 export function publicationProblems(p: CasePayload): string[] {
   const problems = [...validateCasePayload(p), ...assessmentProblems(p.rubric)];
+  if (!p.identity.portrait.trim())
+    problems.push(
+      "Add a fictional patient portrait before publication / أضف صورة افتراضية للمريض قبل النشر.",
+    );
+  if (!p.examinations.some((exam) => exam.image_path.trim()))
+    problems.push(
+      "Add at least one doctor-reviewed case image before publication / أضف صورة حالة واحدة راجعها الطبيب قبل النشر.",
+    );
   if (!p.topic.trim() || !p.objectives.length)
     problems.push("Add a clinical topic and learning objectives / أضف الموضوع والأهداف التعليمية.");
   for (const category of ["medical", "medications", "allergies"] as const) {
@@ -95,7 +103,16 @@ export function publicationProblems(p: CasePayload): string[] {
 }
 
 export type ReadinessMissing =
-  "topic" | "medical" | "medications" | "allergies" | "references" | "arabic" | "rubric" | "other";
+  | "topic"
+  | "medical"
+  | "medications"
+  | "allergies"
+  | "references"
+  | "arabic"
+  | "rubric"
+  | "patient_image"
+  | "case_image"
+  | "other";
 
 /** Compact, safe readiness summary for doctor workspace lists. */
 export function summarizeCaseReadiness(payload: CasePayload) {
@@ -108,6 +125,8 @@ export function summarizeCaseReadiness(payload: CasePayload) {
     else if (problem.includes("medications facts")) missing.add("medications");
     else if (problem.includes("allergies facts")) missing.add("allergies");
     else if (problem.includes("Verify at least one real source")) missing.add("references");
+    else if (problem.includes("fictional patient portrait")) missing.add("patient_image");
+    else if (problem.includes("doctor-reviewed case image")) missing.add("case_image");
     else if (problem.includes("Arabic patient facts")) missing.add("arabic");
     else if (problem.includes("Rubric weights")) missing.add("rubric");
     else missing.add("other");

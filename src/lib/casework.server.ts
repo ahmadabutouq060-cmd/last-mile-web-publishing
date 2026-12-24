@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { generateImage } from "@lovable.dev/ai-gateway";
 import {
   caseTransitionErrorMessage,
   publicationProblems,
@@ -539,6 +540,55 @@ export async function generateDraft(
       "The generated draft was incomplete. Please try again, or add more detail to the brief.",
     );
   return saveCase(ctx, null, parsed.data, true);
+}
+
+/** Generate a clearly fictional, non-clinical patient portrait without sending case notes or names. */
+export async function generatePatientPortrait(
+  ctx: Ctx,
+  input: { age: number; sex: "male" | "female" },
+) {
+  const universityId = await requireClinician(ctx);
+  let encoded: string | undefined;
+  try {
+    const image = await generateImage({
+      model: "google/gemini-3.1-flash-image",
+      prompt: [
+        "Create one square, photorealistic but clearly fictional portrait for a dental education virtual patient.",
+        `The fictional patient is age ${input.age} and ${input.sex}.`,
+        "Head and shoulders, kind neutral expression, plain softly lit clinic background, everyday clothing.",
+        "Do not include text, logos, clinical procedures, injuries, visible patient records, or identifiable real people.",
+        "This is a generic educational portrait, not a real patient and not evidence of any clinical finding.",
+      ].join(" "),
+    });
+    encoded = image.data?.[0]?.b64_json;
+  } catch {
+    throw new AiError(
+      "Portrait generation is unavailable. Check the Lovable AI service and credits, or upload an approved fictional portrait.",
+    );
+  }
+  if (!encoded) throw new AiError("The AI service did not return an image. Please try again.");
+
+  let bytes: Uint8Array;
+  try {
+    bytes = Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0));
+  } catch {
+    throw new AiError("The generated portrait could not be read. Please try again.");
+  }
+  if (!bytes.length || bytes.length > 8 * 1024 * 1024)
+    throw new AiError("The generated portrait is not a supported size. Please try again.");
+
+  const path = `${universityId}/${crypto.randomUUID()}.png`;
+  const { error } = await ctx.supabase.storage.from("case-media").upload(path, bytes, {
+    contentType: "image/png",
+    upsert: false,
+  });
+  if (error) {
+    console.error("[case] portrait upload failed", error.message);
+    throw new Error(
+      "The generated portrait could not be saved to your university's private storage.",
+    );
+  }
+  return { path, url: await mediaUrl(path, universityId) };
 }
 
 async function reviewable(ctx: Ctx, assessmentId: string) {

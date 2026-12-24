@@ -12,6 +12,7 @@ import { EmptyState, PageHeading, Stat } from "@/components/clinical-shell";
 import { RolePage, Section, privateHead } from "@/components/role-ui";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useI18n, useLabel } from "@/lib/i18n";
+import { RankEmblem } from "@/components/rank-emblem";
 
 export const Route = createFileRoute("/progress")({
   component: Page,
@@ -63,7 +64,7 @@ function Progress() {
         />
         <Stat
           label={tr("CURRENT LEVEL", "المستوى الحالي")}
-          value={<span className="text-xl">{label(data.adaptive.target)}</span>}
+          value={<RankEmblem level={data.adaptive.target} compact />}
         />
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">

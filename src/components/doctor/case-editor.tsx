@@ -8,7 +8,7 @@ import {
 } from "@/lib/case-readiness";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, CircleAlert, ImagePlus, Play, Plus, Save, Trash2 } from "lucide-react";
+import { Check, CircleAlert, ImagePlus, Play, Plus, Save, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { PatientAvatar } from "@/components/case-card";
@@ -45,6 +45,7 @@ import {
   saveCase,
   startEncounter,
   transitionCase,
+  generatePatientPortrait,
 } from "@/lib/dentbridge.functions";
 import { PERSONALITY_LABEL, useI18n, useLabel } from "@/lib/i18n";
 
@@ -205,6 +206,25 @@ export function CaseEditor({
   const [note, setNote] = useState("");
   const [decisionError, setDecisionError] = useState("");
   const [uploading, setUploading] = useState("");
+  const portraitFn = useServerFn(generatePatientPortrait);
+  const portrait = useMutation({
+    mutationFn: portraitFn,
+    onSuccess: (result) => {
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      setMedia((current) => ({ ...current, [result.path]: result.url }));
+      set("identity", { ...p.identity, portrait: result.path });
+      toast.success(
+        tr(
+          "Fictional patient portrait generated. Review it before publication.",
+          "تم إنشاء صورة مريض افتراضي. راجعها قبل النشر.",
+        ),
+      );
+    },
+    onError: (error) => toast.error(error.message),
+  });
   useEffect(() => {
     if (!editor) return;
     const changed =
@@ -398,6 +418,14 @@ export function CaseEditor({
     critical: [
       tr("Critical history facts are marked", "المعلومات الأساسية في القصة محدَّدة"),
       tr("Mark the critical history facts", "حدّد المعلومات الأساسية في القصة"),
+    ],
+    patient_image: [
+      tr("Fictional patient portrait is added", "تمت إضافة صورة افتراضية للمريض"),
+      tr("Add a fictional patient portrait", "أضف صورة افتراضية للمريض"),
+    ],
+    case_image: [
+      tr("A reviewed case image is attached", "تم إرفاق صورة حالة مراجعة"),
+      tr("Add a doctor-reviewed case image", "أضف صورة حالة يراجعها الطبيب"),
     ],
     arabic: [
       tr("Every patient answer has Arabic wording", "لكل إجابة للمريض صياغة عربية"),
@@ -696,6 +724,19 @@ export function CaseEditor({
                 }}
               />
             </label>
+            <button
+              type="button"
+              className="outlined-button"
+              disabled={Boolean(uploading) || portrait.isPending}
+              onClick={() =>
+                portrait.mutate({ data: { age: p.identity.age, sex: p.identity.sex } })
+              }
+            >
+              <Sparkles size={15} />
+              {portrait.isPending
+                ? tr("Generating portrait…", "جارٍ إنشاء الصورة…")
+                : tr("Generate fictional portrait", "إنشاء صورة افتراضية")}
+            </button>
             {p.identity.portrait && (
               <button
                 className="danger-button"
