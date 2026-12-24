@@ -5,7 +5,7 @@
 ## Use the existing Lovable project
 
 1. The repository owner reviews and merges the update pull request into the branch connected to Lovable (currently documented as `main`).
-2. Open [the existing Lovable project](https://lovable.dev/projects/096e4d93-8859-45a2-95c4-c84c54a4eb64). Confirm Git sync has brought in the change and the preview shows the new **Try the demo** link and footer pages.
+2. Open [the identified Lovable project](https://lovable.dev/projects/a1476705-7bf8-4dc6-9921-8408fece312c). Confirm the connected repository and branch before previewing; the `codex/dashboard-reliability` branch is not claimed to be published.
 3. Confirm the hosting environment has the app's existing configuration and server secrets. Names are listed in `.env.example`; the file contains placeholders, not working values.
 4. For team testing, use **Share → Share a preview link** and copy that link. The shared preview opens the in-progress app without granting editor/source access. Team members still need DENTBRIDGE accounts for authenticated student/doctor actions.
 5. To update the public website instead, use **Publish → Publish changes**, then send the published URL. A GitHub merge alone does not update the published website.
@@ -31,7 +31,7 @@ Record the page, account role, language, steps, expected result and actual resul
 Use a recent supported Node.js version (validated with Node 24). After cloning and checking out the branch, configure `.env` privately, then run:
 
 ```powershell
-npm ci --ignore-scripts
+bun install --frozen-lockfile
 npm run dev -- --host 127.0.0.1 --port 5179
 ```
 

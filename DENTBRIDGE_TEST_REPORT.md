@@ -1,20 +1,28 @@
 # DENTBRIDGE test report
 
-**Run date:** 2026-12-24  
-**Source under test:** `codex/dashboard-reliability`, based on private `main` revision `101fb1ff3a235859c1472ffd4f64372c39e52b7c`.
+**Run date:** 2026-12-24
 
-**Environment:** Windows local worktree; hosted AI, Storage and database services were not called.
+**Source:** `codex/dashboard-reliability`, starting at `01ee8fe86867022bc11ec46116f4e46c58ed8076`.
 
-| Command                                | Result                                                                                                    |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `npm test`                             | PASS — 23 files, 135 tests.                                                                               |
-| `npx tsc --noEmit`                     | PASS.                                                                                                     |
-| `npx eslint <changed files> --quiet`   | PASS.                                                                                                     |
-| `npx prettier --check <changed files>` | PASS.                                                                                                     |
-| `npm run lint -- --quiet`              | FAIL — 1,237 Prettier errors across legacy files in this source branch. Changed files pass targeted lint. |
-| `npx prettier --check .`               | FAIL — 19 files need formatting, including unchanged generated and source files.                          |
-| `npm run typecheck`                    | NOT AVAILABLE — no `typecheck` script is defined; direct TypeScript check passed.                         |
-| `npm run format:check`                 | NOT AVAILABLE — no `format:check` script is defined; direct Prettier check on changed files passed.       |
-| `npm run build -- --logLevel error`    | PASS — Nitro emitted its non-blocking `inlineDynamicImports` warning.                                     |
+**Environment:** Windows local checkout; no hosted AI, database, Storage or email request was made.
 
-Publication readiness now requires a fictional patient portrait and at least one doctor-reviewed case image. The portrait generation endpoint and private Storage write are implemented, but could not be exercised without making a hosted AI call. Tests do not verify hosted authentication, RLS, Storage, invitation email, generated-image quality, clinical accuracy or production data.
+| Command | Result |
+| --- | --- |
+| `npm test` | PASS — 24 test files, 143 tests. |
+| `npx tsc --noEmit` | PASS. |
+| Targeted ESLint on changed TypeScript files | PASS. |
+| Targeted Prettier check on changed source and Markdown | PASS. |
+| `npm run lint -- --quiet` | FAIL — 1,237 existing Prettier errors across legacy/generated files. The changed TypeScript files pass targeted ESLint. |
+| `npx prettier --check .` | FAIL — 12 files need formatting, including generated Supabase/AI files and unchanged repository files. |
+| `npm run typecheck` | NOT DEFINED in `package.json`; direct `npx tsc --noEmit` passed. |
+| `npm run format:check` | NOT DEFINED in `package.json`; direct full-repository `npx prettier --check .` ran and reported 12 files. |
+| `npm run build -- --logLevel error` | PASS — Nitro produced the Cloudflare build. Existing warning: `inlineDynamicImports` is ignored while code splitting is enabled. |
+
+The full Vitest suite includes new invitation-origin validation, prompt-injection boundary, Arabic guidance, provider-failure and answer-key-payload checks. Provider and database behavior in unit tests is mocked. No Playwright suite is configured. These results do not verify hosted authentication, invitation delivery, RLS, Storage policies, cross-university access, AI output quality, or clinical accuracy.
+
+## Known release blockers
+
+- No authorized student, doctor and university-admin staging credentials or two-university staging tenant were available.
+- Lovable-hosted secret status and Supabase Auth email delivery status are unknown. Local names-only inspection found `SUPABASE_SERVICE_ROLE_KEY`, `APP_URL` and `LOVABLE_API_KEY` missing.
+- The course document ingestion pipeline, approved-resource retrieval for Dinti, durable image/source provenance and radiograph annotation assessment are not implemented in the app. Database and Storage work is only a Lovable proposal.
+- No production database changes or deployments were performed.

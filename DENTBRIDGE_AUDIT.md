@@ -26,3 +26,14 @@
 ## Security and evidence limits
 
 No live login, invitation delivery, direct RLS/Storage request, production database query, or clinical review was performed. Unit tests use mocked data/provider behavior. No production SQL or deployment was applied.
+
+## Final continuation update — 2026-12-24
+
+- The canonical local source is `C:\Users\LENOVO\Desktop\New folder\DENTBRIDGE-CANONICAL-BASELINE`, branch `codex/dashboard-reliability`, starting commit `01ee8fe86867022bc11ec46116f4e46c58ed8076`. The matching private GitHub branch was fetched and confirmed at the same commit; private `main` remains `101fb1ff3a235859c1472ffd4f64372c39e52b7c`.
+- Added a server-only `APP_URL` origin validator for invitation links. It accepts HTTPS in hosted use and loopback HTTP only for local development. A configured canonical origin wins over the request host.
+- Added `.env.example` with blank values and ignore rules for `.env*`; the pre-existing local `.env` remains on disk, unchanged, and is removed from future Git tracking. No values were copied into documentation.
+- Local `.env` variable-name status: Supabase URL and publishable-key aliases are present; `SUPABASE_SERVICE_ROLE_KEY`, `APP_URL`, and `LOVABLE_API_KEY` are absent. Hosted secret and SMTP configuration remain unknown. Supabase Auth, rather than app-level SMTP variables, sends invitations.
+- Course-document ingestion, persistent source/image provenance, annotation assessment, fully conversational Dinti with authorized retrieval, Playwright end-to-end tests, and hosted role/tenant checks remain unimplemented or blocked. See the final delivery report for exact boundaries.
+- No Lovable schema change, production database write, or deployment was made.
+- A read-only visit to the hosted `/doctor` page restored an existing doctor session and showed zero assigned students, zero cases awaiting review, zero published cases, and zero assessments. The `/demo` page identifies itself as scripted, without an account, AI request, or saved grade; this review reached its examination stage but did not complete it. Neither view verifies a real student account or tenant isolation.
+- The current Lovable editor tab did not expose readable project/commit metadata, and the web reader could not access these hosts. A prior browser review observed Lovable `main` at `101fb1ff3a235859c1472ffd4f64372c39e52b7c`; this continuation did not re-confirm the deployed commit.
