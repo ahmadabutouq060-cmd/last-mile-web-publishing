@@ -8,10 +8,23 @@ describe("canonicalAppOrigin", () => {
     ).toBe("https://dentbridge.example");
   });
 
-  it("allows a loopback request origin for local development only", () => {
-    expect(canonicalAppOrigin(undefined, "http://localhost:5173/")).toBe("http://localhost:5173");
+  it("allows a loopback request origin only when local development is explicitly enabled", () => {
+    expect(canonicalAppOrigin(undefined, "http://localhost:5173/", true)).toBe(
+      "http://localhost:5173",
+    );
+    expect(() => canonicalAppOrigin(undefined, "http://localhost:5173/")).toThrow(
+      "APP_URL must be configured",
+    );
     expect(() => canonicalAppOrigin(undefined, "https://untrusted.example/")).toThrow(
       "APP_URL must be configured",
+    );
+  });
+
+  it("rejects a configured loopback origin outside local development", () => {
+    expect(() => canonicalAppOrigin("http://localhost:5173")).toThrow();
+    expect(() => canonicalAppOrigin("https://localhost:5173")).toThrow();
+    expect(canonicalAppOrigin("http://localhost:5173", undefined, true)).toBe(
+      "http://localhost:5173",
     );
   });
 

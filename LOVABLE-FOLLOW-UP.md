@@ -48,13 +48,24 @@ The local `.env` inspected for this task has `SUPABASE_URL`, `VITE_SUPABASE_URL`
 | `LOVABLE_DB_MIGRATION_URL`                        | **Missing; not required for runtime**      | Used only by local Drizzle tooling. The repository instructions prohibit local schema migration changes, so do not set/use it for this task.                                                     | No runtime verification needed; Lovable owns approved schema application.                                                                               |
 | `VITE_SUPPORT_EMAIL`                              | **Missing; optional**                      | Public support contact shown by the support route; it does not affect authentication/invitations.                                                                                                | Set to a verified support mailbox only if the owner wants a public contact link.                                                                        |
 
-The current environment passes alias-to-alias equality for the two Supabase URLs and public keys. The project-ID aliases do not match the URL host. A code search found no runtime use of `SUPABASE_PROJECT_ID` or `VITE_SUPABASE_PROJECT_ID` beyond the generated environment type, so this is not a confirmed runtime defect. Confirm the intended primary project in Lovable/Supabase before deployment. This workspace's `origin` is the primary `last` repository, and the checked local `main` commit matched its remote `main` during this audit. No identifiers or key material are recorded here.
+The current environment passes alias-to-alias equality for the two Supabase URLs and public keys. The project-ID aliases do not match the URL host. A code search found no runtime use of `SUPABASE_PROJECT_ID` or `VITE_SUPABASE_PROJECT_ID` beyond the generated environment type, so this is not a confirmed runtime defect. Confirm the intended primary project in Lovable/Supabase before deployment. This workspace's `origin` is the private canonical `last-mile-web-publishing` repository; the separate public `last` repository is unrelated. The relationship between either Lovable URL and the configured Supabase backend remains unverified. No identifiers or key material are recorded here.
 
 ## Current external dashboard access check
 
 On 2026-12-23, the signed-in Supabase dashboard showed one organization named DENTBRIDGE and no database project in its project list. The local Supabase URL therefore could not be matched to a project visible in that account. No organization, project, database, or user was created or changed during this check. Confirm access to the existing primary project before changing configuration or applying schema.
 
 The open Lovable project is titled `Last Mile Web Publishing` with project reference `a1476705-7bf8-4dc6-9921-8408fece312c`. The canonical repository established by Git history and remote branch comparison is the private `ahmadabutouq060-cmd/last-mile-web-publishing`; the public repository `ahmadabutouq060-cmd/last` is unrelated. The earlier statement that `last.git` is primary was incorrect and is superseded. The relationship between this Lovable Cloud and the differently referenced Supabase dashboard is still unverified. Do not apply schema or provision accounts there until the owner confirms the intended backend.
+
+## Evidence required before hosted configuration or migration
+
+Record these facts from the same Lovable project and deployment. Project IDs and commit IDs may be recorded; never copy key, password, bearer-token, invitation-token, or SMTP credential values into this file or screenshots.
+
+1. In Lovable, capture the project title/reference, connected GitHub owner/repository, connected branch, and sync status.
+2. In the published deployment view, capture the exact public URL and deployed commit/revision. A Git branch head or successful local build does not prove what is deployed.
+3. In Lovable Cloud/backend settings, identify the actual Supabase project reference and URL host. Compare them with the Supabase dashboard project's reference and the repository URL/project-ID aliases. If they differ, stop and have the owner identify the intended backend; do not repoint either system.
+4. In the hosting secret manager, record configured/missing status only for `SUPABASE_SERVICE_ROLE_KEY`, `APP_URL`, and `LOVABLE_API_KEY`. Confirm the first and third are server-only, `APP_URL` is the published HTTPS origin, and runtime `NODE_ENV` is not `development` in hosted use.
+5. In Supabase Auth, record the active email provider, sender verification, delivery/logging status, and exact allowed callback/reset-password redirect URLs. Do not record credentials or live invitation links containing tokens.
+6. Save these observations as owner-reviewed staging evidence before any schema or policy work. No dashboard evidence was available to this workspace during the current review.
 
 ## Full site verification snapshot
 
@@ -108,22 +119,22 @@ Every table above needs RLS for university isolation, participant/role access, s
 
 All primary keys below are UUIDs with `gen_random_uuid()`. Use `timestamptz` in UTC. Keep role checks against the existing `app_role`/`has_role` functions after confirming their hosted signatures. Do not add client-facing service-role access.
 
-| Table                            | Purpose and core fields                                                                                                                                                                    | Relationships and constraints                                                                                                                                                                                                             | Required indexes                                                                                                                     | RLS and authorized roles                                                                                                                                                                                                                                |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `doctor_help_requests`           | Student request, subject, `university_id`, `student_id`, nullable `case_id`, nullable `encounter_id`, nullable `assigned_doctor_id`, status, priority, created/updated/resolved timestamps | FKs to `universities`, `profiles` (student/doctor), `clinical_cases`, `encounters`; status check (`open`, `in_progress`, `resolved`, `closed`); priority check. The server creates the first message with the request in one transaction. | `(university_id,status,updated_at DESC)`, `(assigned_doctor_id,status,updated_at DESC)`, `(student_id,created_at DESC)`, `(case_id)` | Student reads/inserts own university request; assigned doctor reads/updates; same-university admin reads/assigns; no client delete. The server verifies student/case/encounter/doctor all belong to the same university and doctor assignment is valid. |
-| `doctor_help_messages`           | Append-only message: `request_id`, `author_id`, body, created timestamp                                                                                                                    | FKs to request and profile; non-empty bounded body; no update/delete for client roles                                                                                                                                                     | `(request_id,created_at,id)`, `(author_id,created_at DESC)`                                                                          | Participants read. Student may insert only on own request; assigned doctor or same-university admin may insert response. Author is always `auth.uid()` for user submissions.                                                                            |
-| `doctor_help_attachments`        | `request_id`, nullable `message_id`, uploader, object path, original filename, MIME, byte size, created timestamp                                                                          | FKs to request/message/profile; unique `object_path`; size and MIME allowlist checks                                                                                                                                                      | `(request_id,created_at)`, unique object path                                                                                        | Participants read only after request access check; uploader inserts against own/assigned request; no client update/delete. Private bucket policies mirror these checks.                                                                                 |
-| `doctor_help_notifications`      | Notification outbox/inbox: request, recipient, event key/type, delivery state, attempts, created/read/sent timestamps, minimal payload                                                     | FKs to request/profile; unique `event_key` for idempotent enqueue                                                                                                                                                                         | unique `(event_key)`, `(recipient_id,read_at,created_at DESC)`, `(delivery_state,created_at)`                                        | Recipient can read/update only their `read_at`; no client insert/delete. Server/service worker inserts and updates delivery state. Notification body must not duplicate clinical content.                                                               |
-| `clinical_case_sources`          | Source document metadata: university, uploader, private path, filename, MIME, bytes, checksum, extraction state, privacy-review state, extracted text, timestamps                          | FKs to university/profile; unique path; MIME/size/status checks. Extracted content stays under the same restricted RLS.                                                                                                                   | unique object path; `(university_id,uploaded_by,created_at DESC)`, `(university_id,processing_status)`                               | Authorized doctor/uploader and same-university admin only. Students receive no select or storage access. Server checks permission before AI processing and refuses sources not privacy-cleared.                                                         |
-| `clinical_case_source_links`     | Link from source to generated/authored case: source, case, university, linked_by, created timestamp                                                                                        | FKs to source/case/profile/university; unique `(source_id,case_id)`; source and case must share university (server check or integrity trigger)                                                                                            | unique pair; `(case_id,created_at)`, `(source_id)`                                                                                   | Authorized doctor/admin in same university only. No student reads. Link creation requires case author/reviewer permission.                                                                                                                              |
-| `radiograph_references`          | Approved reference set for a radiograph: case, examination, university, author, approval state, version, timestamps                                                                        | FK to case and `(case_id, examination_id)` to `examinations`; FK author profile; unique `(case_id,examination_id,version)`                                                                                                                | `(case_id,examination_id,approved_at DESC)`                                                                                          | Doctor author/authorized reviewer and same-university admin can manage. Students cannot select reference details/geometry. Server comparison reads approved references only.                                                                            |
-| `radiograph_reference_regions`   | Reference child: reference id, normalized geometry JSON, expected finding, explanation, sort order                                                                                         | FK to reference; geometry type/size check; unique `(reference_id,sort_order)`                                                                                                                                                             | `(reference_id,sort_order)`                                                                                                          | Same access as parent; no student access. Server validates coordinates are finite and within 0..1.                                                                                                                                                      |
-| `radiograph_student_annotations` | Student annotation: university, encounter, student, case/examination, geometry, finding, note, submitted/created timestamps                                                                | FKs to university/encounter/profile/case; validate student owns encounter and examination belongs to case; geometry bounds check; preserve revisions as separate rows or audit changes                                                    | `(encounter_id,examination_id,created_at)`, `(student_id,created_at DESC)`, `(university_id,case_id)`                                | Student reads/inserts own encounter annotations; assigned doctor/reviewer reads and reviews only within university. No client can set another student or university.                                                                                    |
-| `radiograph_annotation_results`  | Server comparison: annotation id, scoring algorithm version, overlap/result JSON, feedback, assessed timestamp                                                                             | FK to annotation; unique `(annotation_id,algorithm_version)` for deterministic retry; do not store hidden region coordinates in student-visible result                                                                                    | unique `(annotation_id,algorithm_version)`                                                                                           | Student may read their own result only; authorized doctor/admin may read in scope; service role writes. It is educational comparison, not autonomous diagnosis.                                                                                         |
-| `academic_programs`              | University program: university, name, stable code, academic year, version, active state, created/updated metadata                                                                          | FK to university; unique `(university_id,code,version)`                                                                                                                                                                                   | `(university_id,active,academic_year)`                                                                                               | Same-university student/doctor read active program summary; admin creates/updates/deactivates. Never delete historical versions used by records.                                                                                                        |
-| `academic_requirements`          | Program item: specialty, case category/activity key, label, required count, approval required, effective order/dates, active state                                                         | FK to program; count positive; unique `(program_id,requirement_key,version)`                                                                                                                                                              | `(program_id,active,sort_order)`, `(program_id,specialty,category)`                                                                  | Same-university members read; admin edits. Requirement versions are immutable after use; changes create a new version.                                                                                                                                  |
-| `student_requirement_records`    | Completion claim: university, program, requirement, student, source type/id (encounter/activity), status, submitted timestamp, decision timestamp                                          | FKs to university/program/requirement/profile; unique `(requirement_id,student_id,source_type,source_id)` prevents duplicate counting; status check                                                                                       | `(student_id,program_id,status)`, `(university_id,requirement_id,status)`, unique source key                                         | Student reads/inserts own records; authorized doctor reviews assigned student; admin reviews within university. Completion never means competence until the university's explicit approval.                                                             |
-| `student_requirement_reviews`    | Immutable approval history: record, reviewer, decision, note, review number, created timestamp                                                                                             | FKs to record/profile; decision check; unique `(record_id,review_number)`                                                                                                                                                                 | `(record_id,created_at)`, `(reviewer_id,created_at DESC)`                                                                            | Reviewer/admin inserts within their authorized scope; student reads review outcome for own record; no update/delete. Every decision is audited.                                                                                                         |
+| Table                            | Purpose and core fields                                                                                                                                                                    | Relationships and constraints                                                                                                                                                                                                             | Required indexes                                                                                                                     | RLS and authorized roles                                                                                                                                                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `doctor_help_requests`           | Student request, subject, `university_id`, `student_id`, nullable `case_id`, nullable `encounter_id`, nullable `assigned_doctor_id`, status, priority, created/updated/resolved timestamps | FKs to `universities`, `profiles` (student/doctor), `clinical_cases`, `encounters`; status check (`open`, `in_progress`, `resolved`, `closed`); priority check. The server creates the first message with the request in one transaction. | `(university_id,status,updated_at DESC)`, `(assigned_doctor_id,status,updated_at DESC)`, `(student_id,created_at DESC)`, `(case_id)` | Student reads/inserts own university request; assigned doctor reads/updates; same-university admin reads/assigns; no client delete. The server verifies student/case/encounter/doctor all belong to the same university and doctor assignment is valid.                |
+| `doctor_help_messages`           | Append-only message: `request_id`, `author_id`, body, created timestamp                                                                                                                    | FKs to request and profile; non-empty bounded body; no update/delete for client roles                                                                                                                                                     | `(request_id,created_at,id)`, `(author_id,created_at DESC)`                                                                          | Participants read. Student may insert only on own request; assigned doctor or same-university admin may insert response. Author is always `auth.uid()` for user submissions.                                                                                           |
+| `doctor_help_attachments`        | `request_id`, nullable `message_id`, uploader, object path, original filename, MIME, byte size, created timestamp                                                                          | FKs to request/message/profile; unique `object_path`; size and MIME allowlist checks                                                                                                                                                      | `(request_id,created_at)`, unique object path                                                                                        | Participants read only after request access check; uploader inserts against own/assigned request; no client update/delete. Private bucket policies mirror these checks.                                                                                                |
+| `doctor_help_notifications`      | Notification outbox/inbox: request, recipient, event key/type, delivery state, attempts, created/read/sent timestamps, minimal payload                                                     | FKs to request/profile; unique `event_key` for idempotent enqueue                                                                                                                                                                         | unique `(event_key)`, `(recipient_id,read_at,created_at DESC)`, `(delivery_state,created_at)`                                        | Recipient can read/update only their `read_at`; no client insert/delete. Server/service worker inserts and updates delivery state. Notification body must not duplicate clinical content.                                                                              |
+| `clinical_case_sources`          | Source document metadata: university, uploader, private path, filename, MIME, bytes, checksum, extraction state, privacy-review state, extracted text, timestamps                          | FKs to university/profile; unique path; MIME/size/status checks. Extracted content stays under the same restricted RLS.                                                                                                                   | unique object path; `(university_id,uploaded_by,created_at DESC)`, `(university_id,processing_status)`                               | Authorized doctor/uploader and same-university admin only. Students receive no select or storage access. Server checks permission before AI processing and refuses sources not privacy-cleared.                                                                        |
+| `clinical_case_source_links`     | Link from source to generated/authored case: source, case, university, linked_by, created timestamp                                                                                        | FKs to source/case/profile/university; unique `(source_id,case_id)`; source and case must share university (server check or integrity trigger)                                                                                            | unique pair; `(case_id,created_at)`, `(source_id)`                                                                                   | Authorized doctor/admin in same university only. No student reads. Link creation requires case author/reviewer permission.                                                                                                                                             |
+| `radiograph_references`          | Approved reference set for a radiograph: case, examination, university, author, approval state, version, timestamps                                                                        | FK to case and `(case_id, examination_id)` to `examinations`; FK author profile; unique `(case_id,examination_id,version)`                                                                                                                | `(case_id,examination_id,approved_at DESC)`                                                                                          | Doctor author/authorized reviewer and same-university admin can manage. Students cannot select reference details/geometry. Server comparison reads approved references only.                                                                                           |
+| `radiograph_reference_regions`   | Reference child: reference id, normalized geometry JSON, expected finding, explanation, sort order                                                                                         | FK to reference; geometry type/size check; unique `(reference_id,sort_order)`                                                                                                                                                             | `(reference_id,sort_order)`                                                                                                          | Same access as parent; no student access. Server validates coordinates are finite and within 0..1.                                                                                                                                                                     |
+| `radiograph_student_annotations` | Student annotation: university, encounter, student, case/examination, geometry, finding, note, submitted/created timestamps                                                                | FKs to university/encounter/profile/case; validate student owns encounter and examination belongs to case; geometry bounds check; preserve revisions as separate rows or audit changes                                                    | `(encounter_id,examination_id,created_at)`, `(student_id,created_at DESC)`, `(university_id,case_id)`                                | Student reads own encounter annotations; an authenticated server RPC derives student/university and validates encounter, case, and examination before insert. Assigned doctor/admin read only within scope. No client update/delete.                                   |
+| `radiograph_annotation_results`  | Server comparison: annotation id, scoring algorithm version, overlap/result JSON, feedback, assessed timestamp                                                                             | FK to annotation; unique `(annotation_id,algorithm_version)` for deterministic retry; do not store hidden region coordinates in student-visible result                                                                                    | unique `(annotation_id,algorithm_version)`                                                                                           | Student may read their own result only; authorized doctor/admin may read in scope; service role writes. It is educational comparison, not autonomous diagnosis.                                                                                                        |
+| `academic_programs`              | University program: university, name, stable code, academic year, version, active state, created/updated metadata                                                                          | FK to university; unique `(university_id,code,version)`                                                                                                                                                                                   | `(university_id,active,academic_year)`                                                                                               | Same-university student/doctor read active program summary; admin creates/updates/deactivates. Never delete historical versions used by records.                                                                                                                       |
+| `academic_requirements`          | Program item: specialty, case category/activity key, label, required count, approval required, effective order/dates, active state                                                         | FK to program; count positive; unique `(program_id,requirement_key,version)`                                                                                                                                                              | `(program_id,active,sort_order)`, `(program_id,specialty,category)`                                                                  | Same-university members read; admin edits. Requirement versions are immutable after use; changes create a new version.                                                                                                                                                 |
+| `student_requirement_records`    | Completion claim: university, program, requirement, student, source type/id (encounter/activity), status, submitted timestamp, decision timestamp                                          | FKs to university/program/requirement/profile; unique `(requirement_id,student_id,source_type,source_id)` prevents duplicate counting; status check                                                                                       | `(student_id,program_id,status)`, `(university_id,requirement_id,status)`, unique source key                                         | Student reads own records and submits an initial claim through an authenticated server RPC that validates active requirement/source ownership and tenant. Assigned doctor/admin review through a server RPC. Completion is not competence without university approval. |
+| `student_requirement_reviews`    | Immutable approval history: record, reviewer, decision, note, review number, created timestamp                                                                                             | FKs to record/profile; decision check; unique `(record_id,review_number)`                                                                                                                                                                 | `(record_id,created_at)`, `(reviewer_id,created_at DESC)`                                                                            | Reviewer/admin inserts within their authorized scope; student reads review outcome for own record; no update/delete. Every decision is audited.                                                                                                                        |
 
 ### Proposed additive SQL shape (handoff only; not applied)
 
@@ -454,7 +465,7 @@ Rollback: first disable new UI/server writes and notification workers. Keep addi
 
 ### Lovable RLS SQL patterns — proposal only
 
-The policy matrix above is normative. The snippets below show how to apply the checked-in helper functions, but are not a standalone migration: Lovable must adapt parent joins to the live schema and test them in staging. Do not grant `anon` access. Keep service-role writes behind server functions that repeat role, ownership, and university checks.
+The policy matrix above is normative. The snippets below show how to apply the checked-in helper functions, but are not a standalone migration: Lovable must adapt parent joins to the live schema and test them in staging. Do not grant `anon` access. Keep service-role writes behind server functions that repeat role, ownership, and university checks. Annotation, assessment-result, requirement-record, and review writes have no direct client table policy: use authenticated RPC/server functions that derive identity/tenant from the session and enforce role, parent ownership, assignment, eligibility, and atomic audit/history writes. Grant no client `UPDATE` or `DELETE` on these records.
 
 ```sql
 -- Pattern for private source metadata and extracted passages.
@@ -491,35 +502,156 @@ create policy case_media_provenance_insert on public.clinical_case_media_provena
 -- Case media review/version rows are append-only; reviewer_id must equal auth.uid().
 -- Case/source claims must verify that both parent rows belong to my_university().
 
--- Pattern for student-owned annotations and requirement records.
+-- Each SELECT policy below binds the caller's role, tenant, parent records,
+-- and (for clinicians) active student assignment.
 create policy student_annotations_read on public.radiograph_student_annotations
   for select to authenticated using (
     university_id = (select public.my_university())
-    and (student_id = (select auth.uid()) or (select public.is_clinician()))
-  );
-create policy student_annotations_insert on public.radiograph_student_annotations
-  for insert to authenticated with check (
-    university_id = (select public.my_university())
-    and student_id = (select auth.uid())
     and (select public.has_role((select auth.uid()), 'student'))
-    and exists (select 1 from public.encounters e
+    and student_id = (select auth.uid())
+    and exists (
+      select 1 from public.encounters e
       where e.id = public.radiograph_student_annotations.encounter_id
         and e.user_id = (select auth.uid())
+        and e.case_id = public.radiograph_student_annotations.case_id
+        and e.university_id = public.radiograph_student_annotations.university_id)
+    and exists (select 1 from public.clinical_cases c
+      where c.id = public.radiograph_student_annotations.case_id
+        and c.university_id = public.radiograph_student_annotations.university_id)
+  );
+create policy assigned_doctor_annotations_read on public.radiograph_student_annotations
+  for select to authenticated using (
+    university_id = (select public.my_university())
+    and (select public.has_role((select auth.uid()), 'doctor'))
+    and exists (select 1 from public.encounters e
+      where e.id = public.radiograph_student_annotations.encounter_id
+        and e.user_id = public.radiograph_student_annotations.student_id
         and e.university_id = public.radiograph_student_annotations.university_id
         and e.case_id = public.radiograph_student_annotations.case_id)
+    and exists (select 1 from public.clinical_cases c
+      where c.id = public.radiograph_student_annotations.case_id
+        and c.university_id = public.radiograph_student_annotations.university_id)
+    and exists (select 1 from public.doctor_students ds
+      join public.profiles s on s.id = ds.student_id
+      where ds.student_id = public.radiograph_student_annotations.student_id
+        and ds.doctor_id = (select auth.uid())
+        and ds.ended_at is null
+        and s.university_id = public.radiograph_student_annotations.university_id
+        and s.status = 'active')
+  );
+create policy university_admin_annotations_read on public.radiograph_student_annotations
+  for select to authenticated using (
+    university_id = (select public.my_university())
+    and (select public.has_role((select auth.uid()), 'admin'))
+    and exists (select 1 from public.encounters e
+      where e.id = public.radiograph_student_annotations.encounter_id
+        and e.user_id = public.radiograph_student_annotations.student_id
+        and e.university_id = public.radiograph_student_annotations.university_id
+        and e.case_id = public.radiograph_student_annotations.case_id)
+    and exists (select 1 from public.clinical_cases c
+      where c.id = public.radiograph_student_annotations.case_id
+        and c.university_id = public.radiograph_student_annotations.university_id)
   );
 create policy requirement_records_read on public.student_requirement_records
   for select to authenticated using (
     university_id = (select public.my_university())
-    and (student_id = (select auth.uid()) or (select public.is_clinician()))
-  );
-create policy requirement_records_insert on public.student_requirement_records
-  for insert to authenticated with check (
-    university_id = (select public.my_university())
-    and student_id = (select auth.uid())
     and (select public.has_role((select auth.uid()), 'student'))
+    and student_id = (select auth.uid())
+    and exists (select 1 from public.academic_programs p
+      join public.academic_requirements r on r.program_id = p.id
+      where p.id = public.student_requirement_records.program_id
+        and r.id = public.student_requirement_records.requirement_id
+        and p.university_id = public.student_requirement_records.university_id)
+    and exists (select 1 from public.profiles s
+      where s.id = public.student_requirement_records.student_id
+        and s.university_id = public.student_requirement_records.university_id)
   );
+create policy assigned_doctor_requirement_records_read on public.student_requirement_records
+  for select to authenticated using (
+    university_id = (select public.my_university())
+    and (select public.has_role((select auth.uid()), 'doctor'))
+    and exists (select 1 from public.doctor_students ds
+      join public.profiles s on s.id = ds.student_id
+      where ds.student_id = public.student_requirement_records.student_id
+        and ds.doctor_id = (select auth.uid())
+        and ds.ended_at is null
+        and s.university_id = public.student_requirement_records.university_id
+        and s.status = 'active')
+    and exists (
+      select 1 from public.academic_programs p
+      join public.academic_requirements r on r.program_id = p.id
+      where p.id = public.student_requirement_records.program_id
+        and r.id = public.student_requirement_records.requirement_id
+        and p.university_id = public.student_requirement_records.university_id)
+  );
+create policy university_admin_requirement_records_read on public.student_requirement_records
+  for select to authenticated using (
+    university_id = (select public.my_university())
+    and (select public.has_role((select auth.uid()), 'admin'))
+    and exists (select 1 from public.profiles s
+      where s.id = public.student_requirement_records.student_id
+        and s.university_id = public.student_requirement_records.university_id)
+    and exists (select 1 from public.academic_programs p
+      join public.academic_requirements r on r.program_id = p.id
+      where p.id = public.student_requirement_records.program_id
+        and r.id = public.student_requirement_records.requirement_id
+        and p.university_id = public.student_requirement_records.university_id)
+  );
+
+create policy student_annotation_results_read on public.radiograph_annotation_results
+  for select to authenticated using (exists (
+    select 1 from public.radiograph_student_annotations a
+    where a.id = public.radiograph_annotation_results.annotation_id
+      and a.student_id = (select auth.uid())
+      and a.university_id = (select public.my_university())
+  ));
+create policy clinician_annotation_results_read on public.radiograph_annotation_results
+  for select to authenticated using (exists (
+    select 1 from public.radiograph_student_annotations a
+    where a.id = public.radiograph_annotation_results.annotation_id
+      and a.university_id = (select public.my_university())
+      and (
+        (select public.has_role((select auth.uid()), 'admin'))
+        or (
+          (select public.has_role((select auth.uid()), 'doctor'))
+          and exists (select 1 from public.doctor_students ds
+            where ds.student_id = a.student_id
+              and ds.doctor_id = (select auth.uid())
+              and ds.ended_at is null)
+        )
+      )
+  ));
+
+create policy requirement_reviews_read on public.student_requirement_reviews
+  for select to authenticated using (exists (
+    select 1 from public.student_requirement_records r
+    where r.id = public.student_requirement_reviews.record_id
+      and r.university_id = (select public.my_university())
+  ));
+
+-- Do not grant clients direct INSERT/UPDATE/DELETE on annotation, result, or
+-- requirement tables. Authenticated server RPCs derive student_id and
+-- university_id from auth.uid(), validate the owned encounter/case/examination,
+-- confirm the active program/requirement and eligible completed source, and
+-- insert only an initial submitted claim. Review RPCs require the same-university
+-- admin or an active doctor_students assignment, append a review row, and update
+-- the current status atomically. Revoke execute from PUBLIC/anon and grant only
+-- authenticated; use a fixed search_path and repeat all authorization checks.
 -- No student update of status, reviewer, assignment, hidden region, or scoring fields.
 ```
 
 For help requests, policy predicates must bind the request to `my_university()` and allow only its student, assigned doctor, or same-university admin; messages and attachment metadata inherit the parent request's participant check. Notifications are recipient-only. Academic definition writes are admin-only and versioned. Radiograph references/regions have no student SELECT policy. Lovable must supply and test the corresponding policies for every remaining proposal table, validate the composite case/examination FK and assignment joins, and grant only the columns/actions used by the UI. For Storage, source-object SELECT must join `storage.objects.name` to a same-university source row; help attachment SELECT must join to a participant-authorized request. Inserts require a pre-authorized parent/upload ticket. No client delete policy is allowed.
+
+### Required staging verification matrix
+
+Use synthetic data and separate student, university-admin, assigned-doctor, and unassigned-doctor accounts in both University A and University B. Also include a super-admin only for explicitly authorized platform-wide operations. Verify each allowed and denied result using direct authenticated requests as well as the application UI; never use real student or patient data.
+
+| Area                | Allowed checks                                                                                                                                                                                                            | Denied checks                                                                                                                                                                                                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tenant and roles    | Each university's admin sees only its members; an assigned doctor sees assigned students; each student sees their own records.                                                                                            | Student cannot call doctor/admin operations; unassigned doctor cannot read student work; any University A identity cannot read or mutate University B data; same for the reverse.                                                                                                          |
+| Student annotations | Student submits an annotation only for their owned encounter and a real examination in the same published case; assigned doctor and same-university admin read it.                                                        | Other students, unassigned doctors, other-university clinicians/admins, and anonymous users cannot read it; forged student/university/case/examination IDs, preview/foreign encounters, direct table writes, edits, and deletes are rejected. Hidden reference regions remain unavailable. |
+| Requirement records | Student submits one eligible claim for their active university program; assigned doctor/admin reviews it; review history is append-only and duplicate retries are idempotent.                                             | Student cannot claim another student's activity, another university's program, an incomplete/ineligible encounter, or an arbitrary activity key; student cannot set approval/reviewer/status or alter a decision; unassigned doctors and other-university users are denied.                |
+| Invitations         | Admin in each university invites an approved doctor/student identity; recipient receives email and activates with the invited verified address; role, tenant, audit, and expiry/revocation behavior match the invitation. | Cross-university invite/acceptance, wrong or unverified recipient, expired/revoked invitation, unauthorized role assignment, and hosted loopback redirect are rejected.                                                                                                                    |
+| Storage             | Authorized doctor uploads to their university's private bucket; authorized signed read works only for the permitted case/participant and expires.                                                                         | Public/anonymous URL, cross-university path, student source/reference access, MIME/size/signature violations, unauthorized upload, direct delete, and expired signed URL are denied.                                                                                                       |
+
+Before enabling UI, record policy names, role used, tenant, operation, expected result, actual result, and request ID without tokens or secret headers. Any mismatch blocks the staged rollout.

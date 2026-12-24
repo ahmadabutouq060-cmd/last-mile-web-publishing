@@ -56,7 +56,7 @@ The project owner must have Lovable inspect the intended staging schema and help
 
 ## Verification results
 
-- `npm test`: **PASS — 24 files, 143 tests**.
+- `npm test`: **PASS — 25 files, 150 tests** after the independent review regressions were added.
 - `npx tsc --noEmit`: **PASS**.
 - Targeted ESLint on changed TypeScript files: **PASS**.
 - Targeted Prettier check on changed source and Markdown: **PASS**.

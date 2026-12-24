@@ -6,19 +6,19 @@
 
 **Environment:** Windows local checkout; no hosted AI, database, Storage or email request was made.
 
-| Command | Result |
-| --- | --- |
-| `npm test` | PASS — 24 test files, 143 tests. |
-| `npx tsc --noEmit` | PASS. |
-| Targeted ESLint on changed TypeScript files | PASS. |
-| Targeted Prettier check on changed source and Markdown | PASS. |
-| `npm run lint -- --quiet` | FAIL — 1,237 existing Prettier errors across legacy/generated files. The changed TypeScript files pass targeted ESLint. |
-| `npx prettier --check .` | FAIL — 12 files need formatting, including generated Supabase/AI files and unchanged repository files. |
-| `npm run typecheck` | NOT DEFINED in `package.json`; direct `npx tsc --noEmit` passed. |
-| `npm run format:check` | NOT DEFINED in `package.json`; direct full-repository `npx prettier --check .` ran and reported 12 files. |
-| `npm run build -- --logLevel error` | PASS — Nitro produced the Cloudflare build. Existing warning: `inlineDynamicImports` is ignored while code splitting is enabled. |
+| Command                                                | Result                                                                                                                           |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`                                             | PASS — 25 test files, 150 tests after the independent review regressions were added.                                             |
+| `npx tsc --noEmit`                                     | PASS.                                                                                                                            |
+| Targeted ESLint on changed TypeScript files            | PASS.                                                                                                                            |
+| Targeted Prettier check on changed source and Markdown | PASS.                                                                                                                            |
+| `npm run lint -- --quiet`                              | FAIL — 1,237 existing Prettier errors across legacy/generated files. The changed TypeScript files pass targeted ESLint.          |
+| `npx prettier --check .`                               | FAIL — 12 files need formatting, including generated Supabase/AI files and unchanged repository files.                           |
+| `npm run typecheck`                                    | NOT DEFINED in `package.json`; direct `npx tsc --noEmit` passed.                                                                 |
+| `npm run format:check`                                 | NOT DEFINED in `package.json`; direct full-repository `npx prettier --check .` ran and reported 12 files.                        |
+| `npm run build -- --logLevel error`                    | PASS — Nitro produced the Cloudflare build. Existing warning: `inlineDynamicImports` is ignored while code splitting is enabled. |
 
-The full Vitest suite includes new invitation-origin validation, prompt-injection boundary, Arabic guidance, provider-failure and answer-key-payload checks. Provider and database behavior in unit tests is mocked. No Playwright suite is configured. These results do not verify hosted authentication, invitation delivery, RLS, Storage policies, cross-university access, AI output quality, or clinical accuracy.
+The full Vitest suite includes invitation-origin validation for development and hosted modes, prompt-injection boundaries, Arabic guidance, provider failures, and answer-key-payload checks. Provider and database behavior in unit tests is mocked. No Playwright suite is configured. These results do not verify hosted authentication, invitation delivery, RLS, Storage policies, cross-university access, AI output quality, or clinical accuracy.
 
 ## Known release blockers
 

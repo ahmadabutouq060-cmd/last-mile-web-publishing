@@ -1,11 +1,15 @@
 /** Resolve the canonical application origin used in account emails. */
-export function canonicalAppOrigin(configured: string | undefined, requestUrl?: string): string {
+export function canonicalAppOrigin(
+  configured: string | undefined,
+  requestUrl?: string,
+  allowLocalDevelopment = false,
+): string {
   const value = configured?.trim();
-  if (value) return validateOrigin(value);
+  if (value) return validateOrigin(value, allowLocalDevelopment);
 
   // Local development can use its loopback origin. Never trust a hosted request
   // Host header to create account links when APP_URL has not been configured.
-  if (requestUrl) {
+  if (allowLocalDevelopment && requestUrl) {
     const request = new URL(requestUrl);
     const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
     if (localHosts.has(request.hostname) && request.protocol === "http:") return request.origin;
@@ -14,7 +18,7 @@ export function canonicalAppOrigin(configured: string | undefined, requestUrl?: 
   throw new Error("APP_URL must be configured before sending account emails.");
 }
 
-function validateOrigin(value: string): string {
+function validateOrigin(value: string, allowLocalDevelopment: boolean): string {
   let url: URL;
   try {
     url = new URL(value);
@@ -28,8 +32,10 @@ function validateOrigin(value: string): string {
     url.pathname !== "/" ||
     url.search ||
     url.hash ||
-    (url.protocol !== "https:" &&
-      !(url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))
+    (["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+      ? !allowLocalDevelopment
+      : url.protocol !== "https:") ||
+    (url.protocol !== "https:" && !(allowLocalDevelopment && url.protocol === "http:"))
   ) {
     throw new Error(
       "APP_URL must be an HTTPS origin (HTTP is allowed only for loopback development).",

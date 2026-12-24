@@ -17,7 +17,11 @@ export async function sendInvitationEmail(email: string): Promise<InvitationEmai
       const { getRequest } = await import("@tanstack/react-start/server");
       requestUrl = getRequest().url;
     }
-    const origin = canonicalAppOrigin(process.env["APP_URL"], requestUrl);
+    const origin = canonicalAppOrigin(
+      process.env["APP_URL"],
+      requestUrl,
+      process.env["NODE_ENV"] === "development",
+    );
     const result = await admin.auth.admin.inviteUserByEmail(email, {
       redirectTo: `${origin}/reset-password`,
     });
