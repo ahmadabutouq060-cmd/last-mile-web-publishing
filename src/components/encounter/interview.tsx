@@ -940,11 +940,11 @@ function GuidePanel({ view, onChange }: { view: EncounterView; onChange: () => P
     <section className="card">
       <h2 className="card-title flex items-center gap-2">
         <Lightbulb size={17} className="text-primary" />
-        {tr("Denti · Teaching guidance", "دينتي · إرشاد تعليمي")}
+        {tr("Dinti · Teaching guidance", "دينتي · إرشاد تعليمي")}
       </h2>
       <p className="muted mt-1 text-xs">
         {tr(
-          "Denti is your tutor, not the patient. Guidance stays outside the patient conversation and simulated inbox; it never gives the hidden diagnosis or results.",
+          "Dinti is your supportive tutor, not the patient. Guidance stays outside the patient conversation and simulated inbox; it never gives the hidden diagnosis or results.",
           "دينتي معلّمك وليس المريض. يبقى الإرشاد خارج محادثة المريض والبريد الافتراضي؛ ولا يكشف التشخيص أو النتائج المخفية.",
         )}
       </p>

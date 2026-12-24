@@ -20,7 +20,7 @@ async function visibleStudents(ctx: Ctx) {
     .limit(1000);
   if (error) throw new Error("Could not load your students.");
   if (!seen.length) return [];
-  const { data: roles } = await admin
+  const { data: roles, error: rolesError } = await admin
     .from("user_roles")
     .select("user_id")
     .eq("role", "student")
@@ -28,6 +28,7 @@ async function visibleStudents(ctx: Ctx) {
       "user_id",
       seen.map((s) => s.id),
     );
+  if (rolesError) throw new Error("Could not verify student roles.");
   const students = new Set((roles ?? []).map((r) => r.user_id));
   return seen.filter((s) => students.has(s.id));
 }
@@ -59,8 +60,10 @@ export async function myStudents(ctx: Ctx) {
           .eq("encounters.is_preview", false)
           .order("created_at")
           .limit(5000)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
   ]);
+  if (links.error) throw new Error("Could not load your student assignments.");
+  if (results.error) throw new Error("Could not load student assessment activity.");
   const direct = new Set((links.data ?? []).map((l) => l.student_id));
   const stats = new Map<
     string,
@@ -116,7 +119,8 @@ export async function studentDetail(ctx: Ctx, studentId: string) {
       .order("created_at", { ascending: false })
       .limit(100),
   ]);
-  if (encounters.error) throw new Error("Could not load this student's work.");
+  if (encounters.error || feedback.error)
+    throw new Error("Could not load this student's work and feedback.");
   return {
     student: {
       id: student.id,

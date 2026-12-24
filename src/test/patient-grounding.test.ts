@@ -14,7 +14,7 @@ vi.mock("@lovable.dev/ai-gateway", () => {
     transcribeAudio: vi.fn(),
   };
 });
-import { patientTurn, judgeChecklists } from "@/lib/clinical-ai.server";
+import { patientTurn, judgeChecklists, guideHint, plainHint } from "@/lib/clinical-ai.server";
 import { emptySubmission, type PatientFact } from "@/lib/clinical";
 
 const facts: PatientFact[] = Array.from({ length: 6 }, (_, i) => ({
@@ -53,6 +53,32 @@ function response(data: unknown) {
 }
 beforeEach(() => vi.clearAllMocks());
 describe("AI fact selection never authors clinical sentences", () => {
+  it("keeps Dinti guidance to one safe next step and falls back when the model leaks a diagnosis", async () => {
+    const guidance = {
+      lang: "en" as const,
+      specialty: "Restorative Dentistry",
+      chiefComplaint: "Tooth sensitivity",
+      openAreas: ["pain"],
+      exploredAreas: [],
+      pendingExaminations: ["pulp testing"],
+      examinationsDone: [],
+      studentQuestions: [],
+      question: "What should I do next?",
+      forbidden: ["pulpitis"],
+    };
+    response({
+      hint: "Ask the patient when the sensitivity began. This helps establish the timeline.",
+    });
+    expect(await guideHint(guidance)).toContain("when the sensitivity began");
+    expect(gateway.streamResponse.mock.calls[0]?.[0]?.instructions).toContain("You are Dinti");
+    expect(gateway.streamResponse.mock.calls[0]?.[0]?.instructions).toContain(
+      "exactly ONE next step",
+    );
+
+    response({ hint: "The diagnosis is pulpitis. Start root canal treatment." });
+    expect(await guideHint(guidance)).toBe(plainHint(guidance));
+  });
+
   it("ignores a hallucinated reply and unknown IDs even if the model returns them", async () => {
     response({
       intent: "history",
