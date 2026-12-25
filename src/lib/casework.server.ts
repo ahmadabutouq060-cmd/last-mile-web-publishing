@@ -566,7 +566,7 @@ export async function generateDraft(
   return saveCase(ctx, null, parsed.data, true);
 }
 
-/** Generate a clearly fictional, non-clinical patient portrait without sending case notes or names. */
+/** Generate a clearly fictional portrait without sending case notes, names, or clinical findings. */
 export async function generatePatientPortrait(
   ctx: Ctx,
   input: { age: number; sex: "male" | "female" },
@@ -590,7 +590,10 @@ export async function generatePatientPortrait(
       "Portrait generation is unavailable. Check the Lovable AI service and credits, or upload an approved fictional portrait.",
     );
   }
-  if (!encoded) throw new AiError("The AI service did not return an image. Please try again.");
+
+  const maxEncodedBytes = Math.ceil((8 * 1024 * 1024 * 4) / 3) + 4;
+  if (!encoded || encoded.length > maxEncodedBytes)
+    throw new AiError("The AI service did not return a supported portrait. Please try again.");
 
   let bytes: Uint8Array;
   try {
@@ -598,8 +601,20 @@ export async function generatePatientPortrait(
   } catch {
     throw new AiError("The generated portrait could not be read. Please try again.");
   }
-  if (!bytes.length || bytes.length > 8 * 1024 * 1024)
-    throw new AiError("The generated portrait is not a supported size. Please try again.");
+  const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+  const hasPngHeader =
+    bytes.length >= 24 &&
+    bytes[12] === 73 &&
+    bytes[13] === 72 &&
+    bytes[14] === 68 &&
+    bytes[15] === 82 &&
+    bytes.slice(16, 24).some((byte) => byte !== 0);
+  if (
+    !hasPngHeader ||
+    bytes.length > 8 * 1024 * 1024 ||
+    pngSignature.some((byte, index) => bytes[index] !== byte)
+  )
+    throw new AiError("The generated portrait is not a supported PNG image. Please try again.");
 
   const path = `${universityId}/${crypto.randomUUID()}.png`;
   const { error } = await ctx.supabase.storage.from("case-media").upload(path, bytes, {
@@ -607,7 +622,7 @@ export async function generatePatientPortrait(
     upsert: false,
   });
   if (error) {
-    console.error("[case] portrait upload failed", error.message);
+    console.error("[case] portrait upload failed");
     throw new Error(
       "The generated portrait could not be saved to your university's private storage.",
     );

@@ -166,7 +166,10 @@ export function ReportView({
         <ScoreRing value={a.score} />
         <div className="min-w-0 flex-1">
           <span className="eyebrow">
-            {tr("ACADEMIC CASE SCORE", "الدرجة الأكاديمية للحالة")} ·{" "}
+            {a.status === "Doctor Reviewed"
+              ? tr("REVIEWED PRACTICE SCORE", "درجة التدريب بعد المراجعة")
+              : tr("PROVISIONAL PRACTICE SCORE", "درجة تدريب أولية")}{" "}
+            ·{" "}
             {tr(
               `ATTEMPT ${view.encounter.attempt_number}`,
               `المحاولة ${view.encounter.attempt_number}`,

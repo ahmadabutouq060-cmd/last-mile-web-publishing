@@ -3,7 +3,6 @@ import { emptySubmission, type PatientFact, type PatientIdentity } from "@/lib/c
 import {
   bindEvidence,
   completeJudgement,
-  contextCoverageIds,
   contextFactIds,
   conversationFacts,
   type EvidenceItem,
@@ -57,13 +56,17 @@ describe("Canonical patient context", () => {
     expect(contextFactIds("What is the name of the medicine?")).not.toContain("__identity");
     expect(contextFactIds("ما اسمك وعمرك؟")).toContain("__identity");
   });
-  it("credits an existing identity item, never a fabricated medical item", () => {
-    expect(contextCoverageIds(["__identity"], [fact])).toEqual(["identity"]);
-    expect(contextCoverageIds(["__complaint"], [fact])).toEqual([]);
+  it("does not substitute the chief complaint for a pharmacy location", () => {
+    expect(contextFactIds("Where do you buy your medication?")).toEqual([]);
   });
 });
 
 describe("Evidence-bound assessment", () => {
+  it("does not credit a clipped diagnosis embedded in a question", () => {
+    const content = "Could this be reversible pulpitis?";
+    const claim = { ...item, verdict: "met" as const, evidence_quote: "reversible pulpitis" };
+    expect(bindEvidence("diagnosis", claim, emptySubmission, [content]).verdict).toBe("not_met");
+  });
   it("does not award reasoning points for merely asking a history question", () => {
     expect(bindEvidence("reasoning", item, emptySubmission, [item.evidence_quote]).verdict).toBe(
       "not_met",

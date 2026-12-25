@@ -144,7 +144,13 @@ describe("AI fact selection never authors clinical sentences", () => {
     expect(result.source).toBe("approved_wording");
   });
   it("answers a location question from the canonical complaint when selection misses it", async () => {
-    response({ intent: "history", fact_ids: [] });
+    gateway.streamResponse.mockImplementationOnce(async function* () {
+      yield {
+        type: "response.output_text.delta",
+        delta: JSON.stringify({ intent: "history", fact_ids: [] }),
+      };
+    });
+    response({ intent: "history", fact_ids: ["__complaint"] });
     expect(
       (await patientTurn({ ...input, question: "Which side is it, upper or lower?" })).reply,
     ).toBe(input.identity.chiefComplaint);
@@ -211,5 +217,49 @@ describe("AI fact selection never authors clinical sentences", () => {
         submission: emptySubmission,
       }),
     ).rejects.toThrow("every checklist item");
+  });
+
+  it("keeps the lower evidence-backed verdict and removes conflicting feedback", async () => {
+    const quote = "The symptoms follow the cold stimulus.";
+    const item = {
+      id: "r1",
+      verdict: "met",
+      evidence: "Complete reasoning",
+      evidence_source: "submission",
+      evidence_quote: quote,
+    };
+    gateway.streamResponse.mockImplementationOnce(async function* () {
+      yield {
+        type: "response.output_text.delta",
+        delta: JSON.stringify({
+          summary: "Perfect reasoning.",
+          strengths: ["Fully justified."],
+          weaknesses: [],
+          incorrect: [],
+          recommendations: [],
+          categories: [
+            { key: "reasoning", explanation: "Complete.", advice: "Keep it up.", items: [item] },
+          ],
+        }),
+      };
+    });
+    response({ categories: [{ key: "reasoning", items: [{ ...item, verdict: "partial" }] }] });
+    const result = await judgeChecklists({
+      lang: "en",
+      checklists: [
+        { key: "reasoning", items: [{ id: "r1", text: "Link signs to the conclusion." }] },
+      ],
+      answerKey: {},
+      transcript: [{ speaker: "patient", text: "I am the patient, not student evidence." }],
+      examinations: [],
+      submission: { ...emptySubmission, interpretation: quote },
+    });
+    expect(result.categories[0]?.items[0]?.verdict).toBe("partial");
+    expect(result.categories[0]?.items[0]?.evidence).toContain(quote);
+    expect(result.summary).toContain("pending doctor review");
+    expect(result.strengths).toEqual([]);
+    expect(result.categories[0]?.advice).toBe("");
+    expect(gateway.streamResponse.mock.calls[1]?.[0]?.input).not.toContain("Perfect reasoning");
+    expect(gateway.streamResponse.mock.calls[1]?.[0]?.input).not.toContain("I am the patient");
   });
 });

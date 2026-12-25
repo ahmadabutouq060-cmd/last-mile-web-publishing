@@ -426,7 +426,7 @@ export async function sendMessage(ctx: Ctx, input: { id: string; question: strin
       .select("role,content,parts")
       .eq("encounter_id", encounter.id)
       .order("created_at", { ascending: false })
-      .order("id")
+      .order("id", { ascending: false })
       .limit(400),
   ]);
   if (history.error) throw new Error("Could not load the conversation.");
@@ -459,6 +459,10 @@ export async function sendMessage(ctx: Ctx, input: { id: string; question: strin
   await requireLiveCase(encounter);
   const latest = await ownedEncounter(ctx, input.id);
   if (latest.status !== "Active" || (await closeIfExamOver(latest))) throw new Error(EXAM_OVER);
+  if (latest.language !== encounter.language)
+    throw new Error(
+      "The interview language changed. Please send the question again / تغيّرت لغة المقابلة؛ أرسل السؤال مرة أخرى.",
+    );
   const now = Date.now();
   const { error } = await admin.from("encounter_messages").insert([
     {
@@ -491,19 +495,24 @@ export async function requestExamination(ctx: Ctx, input: { id: string; examinat
     throw new Error("Examinations can only be requested during the interview.");
   if (await closeIfExamOver(encounter)) throw new Error(EXAM_OVER);
   await requireLiveCase(encounter);
-  const { data: existing } = await admin
+  const { data: existing, error: existingError } = await admin
     .from("encounter_actions")
     .select("id,details")
     .eq("encounter_id", encounter.id)
     .limit(200);
-  if ((existing ?? []).some((a) => asObject(a.details)["examination"] === input.examination))
-    return { available: true, repeated: true };
-  const { data: exam } = await admin
+  if (existingError) throw new Error("Could not load previous examination requests.");
+  const previous = (existing ?? []).find(
+    (a) => asObject(a.details)["examination"] === input.examination,
+  );
+  if (previous)
+    return { available: asObject(previous.details)["available"] !== false, repeated: true };
+  const { data: exam, error: examError } = await admin
     .from("examinations")
     .select("*")
     .eq("case_id", encounter.case_id)
     .eq("id", input.examination)
     .maybeSingle();
+  if (examError) throw new Error("Could not load the examination.");
   const catalog = EXAM_CATALOG.find((e) => e.id === input.examination);
   if (!exam) {
     if (!catalog) throw new Error("That examination does not exist.");
@@ -783,6 +792,7 @@ export async function submitEncounter(ctx: Ctx, input: { id: string; data: Submi
     }
   }
   const report = await assess(encounter, submission);
+  await requireLiveCase(encounter);
   const stored = await admin.from("assessment_results").insert({
     encounter_id: encounter.id,
     submission,
@@ -847,7 +857,14 @@ async function assess(encounter: EncounterRow, submission: Submission): Promise<
       .eq("id", encounter.case_id)
       .maybeSingle(),
   ]);
-  if (!keys.data || exams.error || messages.error || actions.error)
+  if (
+    !keys.data ||
+    keys.error ||
+    exams.error ||
+    messages.error ||
+    actions.error ||
+    clinicalCase.error
+  )
     throw new Error("Could not load the assessment evidence. Your submission is saved.");
   const rubric = rubricSchema.parse(keys.data.rubric);
   const problems = assessmentProblems(rubric);
@@ -859,12 +876,18 @@ async function assess(encounter: EncounterRow, submission: Submission): Promise<
   const requested = new Set<string>();
   const shown: { examination: string; result: string }[] = [];
   for (const a of actions.data ?? []) {
+    if (a.kind !== "examination") continue;
     const d = asObject(a.details);
     if (d["available"] === false || typeof d["examination"] !== "string") continue;
     requested.add(d["examination"]);
     shown.push({
       examination: a.description,
-      result: typeof d["result"] === "string" ? d["result"] : "",
+      result:
+        lang === "ar" && typeof d["result_ar"] === "string" && d["result_ar"]
+          ? d["result_ar"]
+          : typeof d["result"] === "string"
+            ? d["result"]
+            : "",
     });
   }
   const examList = exams.data ?? [];
