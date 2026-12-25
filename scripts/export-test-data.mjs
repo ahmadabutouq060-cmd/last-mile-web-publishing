@@ -91,7 +91,7 @@ await writeFile(
   JSON.stringify(
     {
       kind: "fictional-offline-fixtures",
-      sourceCommit: "e53bea5",
+      sourceCommit: "5f74a91",
       liveAccountsCreated: false,
       notes:
         "Faculty keys: keep outside public/. No passwords, real patients, real grades, or verified AI results. References remain unverified. Import through the doctor's existing starter-case action after account setup.",

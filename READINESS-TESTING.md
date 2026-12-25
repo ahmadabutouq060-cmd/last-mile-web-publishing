@@ -1,13 +1,13 @@
 # Readiness verification — 2026-12-25
 
-Base: team `main` at `e53bea5`. Repairs are on `codex/readiness-latest`, separate from the old readiness checkout. Existing XP, Denti, starter cases, replay, access fixes, migrations, generated contracts and public connection settings are retained.
+Base: team `main` at `5f74a91`. Repairs are on `codex/readiness-latest`, separate from the old readiness checkout. Existing XP, Denti, starter cases, replay, access fixes, migrations, generated contracts and public connection settings are retained.
 
 ## Verified locally
 
 - TypeScript: pass.
 - ESLint `--quiet`: pass (this checks errors; it does not claim zero warnings).
 - Prettier: pass.
-- Vitest: 34 files, 196 passed, 1 skipped live AI benchmark.
+- Vitest: 35 files, 198 passed, 1 skipped live AI benchmark.
 - Default Lovable/Cloudflare build: pass.
 - Explicit Node/Replit build: pass. Actual Replit hosting has not been exercised.
 - Forty unauthenticated route/resource shells responded successfully on the local Node build. This does not test signed-in workflows.
@@ -24,7 +24,7 @@ Base: team `main` at `e53bea5`. Repairs are on `codex/readiness-latest`, separat
 - Recheck interview language and live case state after long AI work; retain final answers on report failures.
 - Validate image headers and generated PNG output; preserve the team's private object-URL upload previews.
 - Prevent asynchronous portrait/exam uploads from overwriting newer editor fields.
-- Correct demo labels/typography, missing PNG favicon, and formatting errors. Existing team styling and feature scope are retained.
+- Correct demo labels/typography, the team’s SVG/ICO favicon repair, and formatting errors. Existing team styling and feature scope are retained.
 
 ## Live blockers and remaining checks
 
