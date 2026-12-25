@@ -39,15 +39,6 @@ const lower = [
   "38",
 ];
 const ids = new Set([...upper, ...lower]);
-const demoExams = {
-  bite: { en: "Bite test", ar: "اختبار العض" },
-  cold: { en: "Cold test", ar: "اختبار البرودة" },
-  probing: { en: "Periodontal probing", ar: "السبر" },
-  radiograph: { en: "Radiograph", ar: "الصورة الشعاعية" },
-};
-export function demoExamLabel(test: string, lang: Lang) {
-  return demoExams[test as keyof typeof demoExams]?.[lang] ?? test;
-}
 const toothKind = (fdi: string) => {
   const n = Number(fdi.charAt(1));
   return n >= 6 ? "molar" : n >= 4 ? "premolar" : n === 3 ? "canine" : "incisor";
@@ -154,7 +145,18 @@ export function Odontogram({
       </g>
     );
   };
-  const tests = Object.keys(demoExams);
+  const tests = [
+    "visual",
+    "cold",
+    "heat",
+    "ept",
+    "percussion",
+    "palpation",
+    "probing",
+    "mobility",
+    "bite",
+    "radiograph",
+  ];
   return (
     <section className="card" aria-label={tr("Tooth chart", "مخطط الأسنان")}>
       <div className="flex justify-between gap-3">
@@ -192,9 +194,7 @@ export function Odontogram({
         <div className="mt-3 rounded-lg border border-border p-3" aria-live="polite">
           <strong>{toothName(selected, lang)}</strong>
           {findings[selected]?.length ? (
-            <p className="muted mt-1 text-sm">
-              {findings[selected].map((test) => demoExamLabel(test, lang)).join(" · ")}
-            </p>
+            <p className="muted mt-1 text-sm">{findings[selected].join(" · ")}</p>
           ) : null}
           {mode === "demo" && onRunTest && (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -204,7 +204,16 @@ export function Odontogram({
                   className="outlined-button"
                   onClick={() => onRunTest(selected, test)}
                 >
-                  {demoExamLabel(test, lang)}
+                  {tr(
+                    test[0]!.toUpperCase() + test.slice(1),
+                    test === "cold"
+                      ? "اختبار البرد"
+                      : test === "bite"
+                        ? "اختبار العض"
+                        : test === "radiograph"
+                          ? "صورة شعاعية"
+                          : test,
+                  )}
                 </button>
               ))}
             </div>

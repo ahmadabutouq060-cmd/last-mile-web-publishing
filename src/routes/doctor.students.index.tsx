@@ -65,9 +65,7 @@ function Students() {
             <span className="muted text-xs">
               {[
                 s.academic_year,
-                s.assigned
-                  ? tr("Assigned to you", "معيَّن لك")
-                  : tr("Through a group", "عبر مجموعة"),
+                s.assigned ? tr("Assigned to you", "معيَّن لك") : tr("Through a group", "عبر مجموعة"),
               ]
                 .filter(Boolean)
                 .join(" · ")}

@@ -51,10 +51,7 @@ function History() {
     return (
       <EmptyState
         title={tr("No attempts yet", "لا توجد محاولات بعد")}
-        description={tr(
-          "Start an encounter and it will be saved here.",
-          "ابدأ مقابلة وستُحفظ هنا.",
-        )}
+        description={tr("Start an encounter and it will be saved here.", "ابدأ مقابلة وستُحفظ هنا.")}
         action={
           <Link to="/cases" className="primary-button">
             {tr("Meet a patient", "قابل مريضًا")}

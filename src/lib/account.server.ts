@@ -17,17 +17,9 @@ export async function isSuperAdmin(ctx: Ctx) {
 }
 /** Suspended accounts keep their records but cannot use the app. */
 export async function assertActive(userId: string) {
-  const { data, error } = await admin
-    .from("profiles")
-    .select("status")
-    .eq("id", userId)
-    .maybeSingle();
-  if (error || !data)
-    throw new Error("Could not verify your account status. Please sign in again.");
+  const { data } = await admin.from("profiles").select("status").eq("id", userId).maybeSingle();
   if (data?.status === "suspended")
     throw new Error("This account is suspended. Contact your administrator.");
-  if (data.status !== "active")
-    throw new Error("Could not verify your account status. Please sign in again.");
 }
 export async function requireClinician(ctx: Ctx) {
   if (!(await isClinician(ctx)))
@@ -124,13 +116,11 @@ export async function joinUniversity(ctx: Ctx, code: string) {
     .maybeSingle();
   if (!uni)
     throw new Error("That university code was not recognised. Check it with your instructor.");
-  const { data: profile, error: profileError } = await admin
+  const { data: profile } = await admin
     .from("profiles")
     .select("university_id")
     .eq("id", ctx.userId)
     .maybeSingle();
-  if (profileError || !profile)
-    throw new Error("Could not verify your university membership. Please try again.");
   if (profile?.university_id && profile.university_id !== uni.id)
     throw new Error(
       "Your account already belongs to a university. Ask your administrator to move you.",
