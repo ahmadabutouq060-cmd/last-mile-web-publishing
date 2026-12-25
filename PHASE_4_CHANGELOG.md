@@ -20,6 +20,6 @@ Read-only Lovable SQL verified 28 existing RLS-enabled public tables, all thirte
 
 ## Verification and limits
 
-See `audit/verification.json`, `audit/unit-tests.log`, `audit/dependency-audit.json`, `audit/tenant-isolation-probe.json`, and the production report. The successful unit suite does not turn the failing policy probe or deferred authenticated/AI/voice/email tests into successes.
+See `audit/verification.json`, `audit/unit-tests.txt`, `audit/dependency-audit.json`, `audit/tenant-isolation-probe.json`, and the production report. The successful unit suite does not turn the failing policy probe or deferred authenticated/AI/voice/email tests into successes.
 
 No destructive reset, force push, rewritten published history, production publish, main merge, generated contract edit, schema migration or backend repointing was performed. Remaining High findings are release blockers, not completed features.
