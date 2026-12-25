@@ -115,8 +115,8 @@ function Briefing({ id }: { id: string }) {
             />
             <figcaption className="muted bg-card px-5 py-2 text-xs">
               {tr(
-                "Specialty educational visual ? not a clinical finding or diagnostic image.",
-                "صورة تعليمية للتخصص ? وليست نتيجة سريرية أو صورة تشخيصية.",
+                "Specialty educational visual — not a clinical finding or diagnostic image.",
+                "صورة تعليمية للتخصص — وليست نتيجة سريرية أو صورة تشخيصية.",
               )}
             </figcaption>
           </figure>
@@ -133,7 +133,7 @@ function Briefing({ id }: { id: string }) {
               </strong>
               <span className="muted block text-xs">{p ? (ar ? p.ar : p.en) : ""}</span>
               <p className="mt-2 text-sm">
-                ?{(ar && c.patient.chiefComplaint_ar) || c.patient.chiefComplaint}?
+                “{(ar && c.patient.chiefComplaint_ar) || c.patient.chiefComplaint}”
               </p>
             </div>
           </div>

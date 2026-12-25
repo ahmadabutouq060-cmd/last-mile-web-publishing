@@ -579,8 +579,8 @@ function DraftDialog() {
         >
           {m.isPending
             ? tr(
-                "Writing the draft? this can take a minute",
-                "جارٍ كتابة المسودة? قد يستغرق ذلك دقيقة",
+                "Writing the draft… this can take a minute",
+                "جارٍ كتابة المسودة… قد يستغرق ذلك دقيقة",
               )
             : tr("Create AI draft", "إنشاء المسودة")}
         </button>

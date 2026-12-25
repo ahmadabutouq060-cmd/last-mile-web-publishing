@@ -5,7 +5,7 @@ DENTBRIDGE is a bilingual dental education platform built with TanStack Start, R
 ## Canonical source
 
 - Private repository: [ahmadabutouq060-cmd/last-mile-web-publishing](https://github.com/ahmadabutouq060-cmd/last-mile-web-publishing)
-- Current working branch: `codex/dashboard-reliability`
+- Primary branch: `main` (Phase 4 audit branch: `codex/phase-4-full-audit`)
 - Lovable editor: [project a1476705-7bf8-4dc6-9921-8408fece312c](https://lovable.dev/projects/a1476705-7bf8-4dc6-9921-8408fece312c)
 - Candidate hosted app: [last-mile-web-publishing.lovable.app](https://last-mile-web-publishing.lovable.app/)
 
