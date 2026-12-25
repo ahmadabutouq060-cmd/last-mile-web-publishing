@@ -34,7 +34,7 @@ npm run lint -- --quiet
 npm run build -- --logLevel error
 ```
 
-لا يحتوي `package.json` على سكربتي `typecheck` أو `format:check`. راجع `DENTBRIDGE_TEST_REPORT.md` للنتائج الفعلية الحالية وأي تعثرات تنسيق موجودة مسبقًا.
+لا يحتوي `package.json` على سكربتي `typecheck` أو `format:check`؛ شُغّل `npx tsc --noEmit` و`npx prettier --check .` مباشرة. راجع `DENTBRIDGE_TEST_REPORT.md` لنتائج الفحوصات الحالية.
 
 ## قاعدة البيانات والنشر
 

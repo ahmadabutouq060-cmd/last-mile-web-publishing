@@ -1,6 +1,6 @@
 # DENTBRIDGE final delivery report
 
-**Report date:** 2026-12-24
+**Report date:** 2026-12-25
 
 **Canonical repository:** [ahmadabutouq060-cmd/last-mile-web-publishing](https://github.com/ahmadabutouq060-cmd/last-mile-web-publishing)
 
@@ -8,13 +8,13 @@
 
 **Starting commit:** `01ee8fe86867022bc11ec46116f4e46c58ed8076`
 
-**Ending implementation and test commit:** `8bc858ae62bbf4c0d9b1641d24783cdefdcc2034`
+**Current delivery:** Existing open Draft PR #1; this update will be added to the same branch.
 
 **Lovable project:** `a1476705-7bf8-4dc6-9921-8408fece312c`
 
 **Candidate live site:** [last-mile-web-publishing.lovable.app](https://last-mile-web-publishing.lovable.app/)
 
-The final documentation-only commit and pushed branch head are recorded in the sibling `DENTBRIDGE-FINAL-DELIVERY-MANIFEST.txt`. The separate `ahmadabutouq060-cmd/last` repository is unrelated. No merge to `main` or production deployment was made.
+The separate `ahmadabutouq060-cmd/last` repository is unrelated. No merge to `main` or production deployment was made.
 
 ## Completed in the delivery branch
 
@@ -60,18 +60,19 @@ The project owner must have Lovable inspect the intended staging schema and help
 - `npx tsc --noEmit`: **PASS**.
 - Targeted ESLint on changed TypeScript files: **PASS**.
 - Targeted Prettier check on changed source and Markdown: **PASS**.
-- `npm run lint -- --quiet`: **FAIL — 1,237 existing Prettier errors** in legacy/generated files. Changed TypeScript files pass targeted ESLint.
-- `npx prettier --check .`: **FAIL — 12 existing files** need formatting; all are unchanged/generated files outside this delivery's targeted formatting.
-- `npm run typecheck` and `npm run format:check`: **not defined** in `package.json`; direct TypeScript and Prettier checks were run.
+- `npm run lint -- --quiet`: **PASS**. ESLint's non-format rules remain enabled on generated integrations; the generated AI `.cts` contract is excluded because the TypeScript parser cannot parse it.
+- `npx prettier --check .`: **PASS**. Generated Supabase/AI files are excluded from manual formatting; the remaining repository files pass.
+- `npm run typecheck` and `npm run format:check`: **not defined** in `package.json`; `npx tsc --noEmit` and `npx prettier --check .` both pass.
 - `npm run build -- --logLevel error`: **PASS**. Nitro emitted the existing non-blocking warning that `inlineDynamicImports` is ignored when code splitting is enabled.
+- `npm audit --omit=dev`: **BLOCKED** because npm requires `package-lock.json` and the repository uses `bun.lock`; no lockfile or dependency changes were made.
 - Clean dependency install from `bun.lock` was not tested because Bun is not installed on this computer. The manifest and `bun.lock` are included in the archive.
 
 No hosted AI, image-storage write, invitation email, role grant, password setup, account mutation, production database query/write, or deployment was performed. No cross-university isolation result is claimed. Unit tests mock provider/database behavior and are not live E2E evidence.
 
 ## Final archive and handoff
 
-- ZIP: `C:\Users\LENOVO\Desktop\New folder\DENTBRIDGE-FINAL-COMPLETE.zip`
-- Manifest: `C:\Users\LENOVO\Desktop\New folder\DENTBRIDGE-FINAL-DELIVERY-MANIFEST.txt`
+- ZIP: `C:\Users\LENOVO\Desktop\DENTBRIDGE-FINAL-CLEAN-20261225.zip`
+- Verification report: `C:\Users\LENOVO\Desktop\DENTBRIDGE-VERIFICATION-20261225.md`
 - The archive is a complete Git source snapshot with application source, assets, tests, lockfile, configuration, `AGENTS.md`, `.env.example`, and documentation. It excludes `.env`, `.git`, `node_modules`, build output and local caches. The manifest records final branch SHA, file count, size, SHA-256, contents and archive-integrity checks.
 
 ## Owner's next steps

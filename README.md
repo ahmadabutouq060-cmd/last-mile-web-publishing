@@ -34,7 +34,7 @@ npm run lint -- --quiet
 npm run build -- --logLevel error
 ```
 
-The package does not define `typecheck` or `format:check` scripts. See `DENTBRIDGE_TEST_REPORT.md` for the latest actual results and any existing repository-wide lint/format failures.
+The package does not define `typecheck` or `format:check` scripts; run `npx tsc --noEmit` and `npx prettier --check .` directly. See `DENTBRIDGE_TEST_REPORT.md` for current verification results.
 
 ## Database and deployment
 
