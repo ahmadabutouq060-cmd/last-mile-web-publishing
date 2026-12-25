@@ -1,0 +1,1 @@
+REVOKE SELECT (specialties) ON public.profiles FROM authenticated;

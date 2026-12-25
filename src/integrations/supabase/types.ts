@@ -1176,6 +1176,28 @@ export type Database = {
           },
         ]
       }
+      study_assistant_replies: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       universities: {
         Row: {
           created_at: string
@@ -1225,10 +1247,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_role_invitation: {
+        Args: { invitation_id: string; recipient_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
+        }
+        Returns: boolean
+      }
+      invitation_issuer_authorized: {
+        Args: {
+          invited_role: Database["public"]["Enums"]["app_role"]
+          issuer: string
+          target_university: string
         }
         Returns: boolean
       }
@@ -1255,6 +1289,29 @@ export type Database = {
           note: string
         }
         Returns: string
+      }
+      valid_role_invitations: {
+        Args: { address: string }
+        Returns: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          email: string
+          email_sent_at: string | null
+          expires_at: string
+          id: string
+          invited_by: string | null
+          note: string
+          revoked_at: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          university_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "role_invitations"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       visible_student_ids: {
         Args: Record<PropertyKey, never>

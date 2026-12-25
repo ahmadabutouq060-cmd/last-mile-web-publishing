@@ -22,6 +22,27 @@
       "when": 1798037313358,
       "tag": "0002_restore_private_assistant_attachments",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798197552969,
+      "tag": "0003_fix_selected_access_and_assistant_findings",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798197766492,
+      "tag": "0004_keep_specialty_preferences_private",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798197827087,
+      "tag": "0005_restrict_assistant_reply_writes",
+      "breakpoints": true
     }
   ]
 }

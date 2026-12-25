@@ -25,10 +25,23 @@ export async function studyInput(ctx: Ctx, request: StudyRequest): Promise<Study
   const input: StudyInput[] = [];
   for (const message of request.messages) {
     const attachments = message.attachments ?? [];
-    if (message.role === "assistant" && attachments.length)
-      throw new Error("Only your own study questions can include attachments.");
+    if (message.role === "assistant") {
+      if (attachments.length)
+        throw new Error("Only your own study questions can include attachments.");
+      if (!message.replyId) throw new Error("Start a new question to continue this conversation.");
+      const { data: reply, error } = await ctx.supabase
+        .from("study_assistant_replies")
+        .select("content")
+        .eq("id", message.replyId)
+        .eq("user_id", ctx.userId)
+        .maybeSingle();
+      if (error || !reply || reply.content.trim() !== message.content.trim())
+        throw new Error("That assistant reply could not be verified. Start a new question.");
+      input.push({ role: "assistant", content: reply.content });
+      continue;
+    }
     if (!attachments.length) {
-      input.push({ role: message.role, content: message.content });
+      input.push({ role: "user", content: message.content });
       continue;
     }
     const content: StudyContent[] = [{ type: "input_text", text: message.content }];

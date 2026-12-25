@@ -8,6 +8,14 @@ const db = vi.hoisted(() => ({
 
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
+    rpc(name: string) {
+      const table = name === "valid_role_invitations" ? "role_invitations" : name;
+      db.calls.push({ table, operations: [{ name: "rpc", args: [name] }] });
+      const idx = db.queue.findIndex((q) => q.table === table);
+      if (idx === -1) throw new Error("Unexpected RPC: " + name);
+      const [item] = db.queue.splice(idx, 1);
+      return Promise.resolve({ data: item!.data, error: item!.error });
+    },
     from(table: string) {
       const call = { table, operations: [] as { name: string; args: unknown[] }[] };
       db.calls.push(call);
@@ -87,6 +95,18 @@ beforeEach(() => {
 });
 
 describe("provisionAccount fail-closed behavior", () => {
+  it("never grants a role outside atomic invitation acceptance", async () => {
+    db.queue.push(
+      row("profiles", { id: "u", email: "u@example.edu", status: "active", university_id: null }),
+      row("role_invitations", [{ id: "invite", role: "doctor", university_id: "uni" }]),
+      row("accept_role_invitation", false),
+    );
+    expect(await provisionAccount({ id: "u", email: "u@example.edu" }, { signIn: false })).toBe(
+      "active",
+    );
+    expect(db.calls.some((c) => c.table === "user_roles")).toBe(false);
+    expect(db.calls.filter((c) => c.table === "profiles")).toHaveLength(1);
+  });
   it("closes registration when platform_settings returns null", async () => {
     db.queue.push(
       row("profiles", null),

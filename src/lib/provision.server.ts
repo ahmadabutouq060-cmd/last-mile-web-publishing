@@ -114,15 +114,9 @@ export async function provisionAccount(
   const now = new Date().toISOString();
   const openInvites = async () => {
     if (!email) return [];
-    const { data, error } = await admin
-      .from("role_invitations")
-      .select("*")
-      .eq("email", email)
-      .is("accepted_at", null)
-      .is("revoked_at", null)
-      .gt("expires_at", now);
+    const { data, error } = await admin.rpc("valid_role_invitations", { address: email });
     if (error) throw new Error("Could not read invitations.");
-    return data;
+    return data ?? [];
   };
   let { data: profile } = await admin
     .from("profiles")
@@ -168,31 +162,15 @@ export async function provisionAccount(
   for (const inv of invites ?? (await openInvites())) {
     if (profile.university_id && inv.university_id && profile.university_id !== inv.university_id)
       continue;
-    await grantRole(
-      user.id,
-      inv.role,
-      inv.invited_by,
-      "invitation",
-      inv.note || "Accepted invitation",
-    );
-    if (!profile.university_id && inv.university_id) {
-      await admin.from("profiles").update({ university_id: inv.university_id }).eq("id", user.id);
+    // The transaction rechecks and locks the issuer, recipient and invitation before granting.
+    const { data: accepted, error } = await admin.rpc("accept_role_invitation", {
+      invitation_id: inv.id,
+      recipient_id: user.id,
+    });
+    if (error) throw new Error("Could not accept the invitation. Please try again.");
+    if (accepted && !profile.university_id && inv.university_id) {
       profile = { ...profile, university_id: inv.university_id };
     }
-    await admin
-      .from("role_invitations")
-      .update({ accepted_by: user.id, accepted_at: now })
-      .eq("id", inv.id)
-      .is("accepted_at", null);
-    await audit({
-      actor: user.id,
-      action: "invitation.accepted",
-      targetType: "user",
-      targetId: user.id,
-      targetLabel: email,
-      notes: `Role: ${inv.role}`,
-      details: { invitation: inv.id, invited_by: inv.invited_by },
-    });
   }
   if (opts.signIn) await admin.from("profiles").update({ last_login_at: now }).eq("id", user.id);
   return "active";

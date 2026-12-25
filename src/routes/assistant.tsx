@@ -31,6 +31,7 @@ import {
   ATTACHMENT_TOTAL_BYTES,
   attachmentExtension,
   attachmentProblem,
+  studyRequestMessages,
   type StudyAttachment,
 } from "@/lib/assistant-attachments";
 import { PageHeading } from "@/components/clinical-shell";
@@ -76,9 +77,10 @@ function Chat() {
   const ask = useServerFn(askStudyAssistant);
   const m = useMutation({
     mutationFn: (messages: Turn[]) =>
-      ask({ data: { messages: messages.slice(-20), deidentified: confirmed } }),
+      ask({ data: { messages: studyRequestMessages(messages), deidentified: confirmed } }),
     onSuccess: (r) => {
-      if (r.ok) setTurns((t) => [...t, { role: "assistant", content: r.reply }]);
+      if (r.ok)
+        setTurns((t) => [...t, { role: "assistant", content: r.reply, replyId: r.replyId }]);
       else setError(r.error);
     },
     onError: (e: Error) => setError(e.message),

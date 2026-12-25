@@ -21,6 +21,7 @@ export const studyTurnSchema = z
   .object({
     role: z.enum(["user", "assistant"]),
     content: z.string().trim().min(1).max(12000),
+    replyId: z.string().uuid().optional(),
     attachments: z.array(attachmentSchema).max(3).optional(),
   })
   .refine(
@@ -32,6 +33,15 @@ export const studyRequestSchema = z.object({
   deidentified: z.boolean().optional(),
 });
 export type StudyRequest = z.infer<typeof studyRequestSchema>;
+
+/** Old tab-local replies remain visible/exportable, but cannot become trusted model history. */
+export function studyRequestMessages(messages: StudyRequest["messages"]) {
+  let start = 0;
+  messages.forEach((message, index) => {
+    if (message.role === "assistant" && !message.replyId) start = index + 1;
+  });
+  return messages.slice(start).slice(-19);
+}
 
 export function attachmentExtension(mime: string) {
   return (

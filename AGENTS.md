@@ -34,3 +34,4 @@ use the editor.
 ## Architecture
 
 - Preserve the imported DentBridge TanStack Start structure and its verified-email, university-scoped access rules; the app uses Lovable Cloud for persistence.
+- Invitation role grants are atomic, service-only database operations that revalidate the issuer; study-assistant history trusts only owner-scoped server-saved replies, to prevent stale authority and forged model turns.

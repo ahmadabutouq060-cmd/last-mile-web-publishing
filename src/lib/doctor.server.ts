@@ -472,5 +472,12 @@ export async function studyAssistant(ctx: Ctx, input: StudyRequest) {
     throw error;
   }
   if (!text) throw new AiError("No answer was returned. Please try again.");
-  return { reply: text };
+  const { data: saved, error: saveError } = await admin
+    .from("study_assistant_replies")
+    .insert({ user_id: ctx.userId, content: text })
+    .select("id")
+    .single();
+  if (saveError || !saved)
+    throw new AiError("The answer could not be saved. Your question is kept; please try again.");
+  return { reply: text, replyId: saved.id };
 }
