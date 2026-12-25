@@ -24,7 +24,7 @@ function Page() {
 
 function Detail() {
   const { id } = Route.useParams();
-  const { tr } = useI18n();
+  const { tr, lang } = useI18n();
   const label = useLabel();
   const { date, dateTime } = useDates();
   const load = useServerFn(getStudentDetail);
@@ -57,7 +57,11 @@ function Detail() {
         <Stat
           label={tr("VERIFIED XP", "نقاط الخبرة")}
           value={`${data.summary.totalXp} XP`}
-          hint={`Level ${data.summary.level.level}: ${data.summary.level.title}`}
+          hint={
+            lang === "ar"
+              ? `المستوى ${data.summary.level.level}: ${data.summary.level.title_ar}`
+              : `Level ${data.summary.level.level}: ${data.summary.level.title}`
+          }
         />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
