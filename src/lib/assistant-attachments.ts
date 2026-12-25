@@ -31,8 +31,10 @@ export const studyTurnSchema = z
 export const studyRequestSchema = z.object({
   messages: z.array(studyTurnSchema).min(1).max(30),
   deidentified: z.boolean().optional(),
+  mode: z.enum(["ask", "explain", "quiz", "study", "clinical"]).default("ask"),
+  level: z.enum(["simple", "bds", "advanced", "exam"]).default("bds"),
 });
-export type StudyRequest = z.infer<typeof studyRequestSchema>;
+export type StudyRequest = z.input<typeof studyRequestSchema>;
 
 /** Old tab-local replies remain visible/exportable, but cannot become trusted model history. */
 export function studyRequestMessages(messages: StudyRequest["messages"]) {

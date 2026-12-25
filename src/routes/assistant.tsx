@@ -5,7 +5,6 @@ import { FileText, Paperclip, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { useStudyHistory } from "@/hooks/use-study-history";
 import { studyTranscript, type StudyTurn } from "@/lib/study-history";
-import { BrandMark } from "@/components/brand";
 import {
   Conversation,
   ConversationContent,
@@ -48,6 +47,8 @@ export const Route = createFileRoute("/assistant")({
 });
 
 type Turn = StudyTurn;
+type TutorMode = "ask" | "explain" | "quiz" | "study" | "clinical";
+type TutorLevel = "simple" | "bds" | "advanced" | "exam";
 
 function Page() {
   const { tr } = useI18n();
@@ -71,13 +72,23 @@ function Chat() {
   const { user } = useClinicalAuth();
   const { turns, setTurns, ready, storageError } = useStudyHistory(user?.id);
   const [text, setText] = useState("");
+  const [mode, setMode] = useState<TutorMode>("ask");
+  const [level, setLevel] = useState<TutorLevel>("bds");
+  const [useRecentContext, setUseRecentContext] = useState(true);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const ask = useServerFn(askStudyAssistant);
   const m = useMutation({
     mutationFn: (messages: Turn[]) =>
-      ask({ data: { messages: studyRequestMessages(messages), deidentified: confirmed } }),
+      ask({
+        data: {
+          messages: useRecentContext ? studyRequestMessages(messages) : messages.slice(-1),
+          deidentified: confirmed,
+          mode,
+          level,
+        },
+      }),
     onSuccess: (r) => {
       if (r.ok)
         setTurns((t) => [...t, { role: "assistant", content: r.reply, replyId: r.replyId }]);
@@ -156,11 +167,16 @@ function Chat() {
   return (
     <div className="card study-chat mx-auto max-w-4xl">
       <div className="mb-4 flex items-center gap-3 border-b border-border pb-4">
-        <BrandMark size={36} />
+        <img src="/denti-mascot.svg" alt="" className="h-11 w-11 shrink-0" />
         <div className="min-w-0 flex-1">
-          <strong>{tr("Your dental study companion", "رفيقك في دراسة طب الأسنان")}</strong>
+          <strong>
+            {tr("Denti · your dental study companion", "دينتي · رفيقك في دراسة طب الأسنان")}
+          </strong>
           <p className="muted text-xs">
-            {tr("Concepts, reasoning and educational attachments", "مفاهيم وتفكير وملفات تعليمية")}
+            {tr(
+              "A friendly tutor for concepts, quizzes and study files",
+              "مساعد ودود للمفاهيم والاختبارات والملفات الدراسية",
+            )}
           </p>
         </div>
         <ShieldCheck size={18} className="shrink-0 text-primary" />
@@ -186,6 +202,7 @@ function Chat() {
               setTurns([]);
               setError("");
               setConfirmed(false);
+              setUseRecentContext(true);
             }}
           >
             {tr("New chat", "محادثة جديدة")}
@@ -216,6 +233,12 @@ function Chat() {
               <div className="assistant-empty-icon mx-auto mb-4" aria-hidden="true">
                 <Sparkles size={23} />
               </div>
+              <p className="mb-2 font-semibold">
+                {tr(
+                  "Hi, I’m Denti. What are we learning today?",
+                  "يا هلا، أنا دينتي. شو بدنا نتعلم اليوم؟",
+                )}
+              </p>
               <p className="muted text-sm">{tr("Try one of these:", "جرّب أحد هذه الأسئلة:")}</p>
               <div className="assistant-suggestions mt-3 grid gap-2.5 sm:grid-cols-3">
                 {ideas.map((i) => (
@@ -272,6 +295,53 @@ function Chat() {
         />
       </Conversation>
       <div className="study-composer">
+        <div className="mb-3 grid gap-3 sm:grid-cols-2">
+          <label className="field text-sm">
+            <span>{tr("Denti mode", "طريقة دينتي")}</span>
+            <select
+              className="select-input"
+              value={mode}
+              onChange={(event) => setMode(event.target.value as TutorMode)}
+              disabled={m.isPending || uploading}
+            >
+              <option value="ask">{tr("Ask Denti", "اسأل دينتي")}</option>
+              <option value="explain">{tr("Explain a topic", "اشرحلي موضوع")}</option>
+              <option value="quiz">{tr("Quiz me", "اختبرني")}</option>
+              <option value="study">{tr("Study with me", "ادرس معي")}</option>
+              <option value="clinical">
+                {tr("Clinical reasoning coach", "مدرب التفكير السريري")}
+              </option>
+            </select>
+          </label>
+          <label className="field text-sm">
+            <span>{tr("Explanation level", "مستوى الشرح")}</span>
+            <select
+              className="select-input"
+              value={level}
+              onChange={(event) => setLevel(event.target.value as TutorLevel)}
+              disabled={m.isPending || uploading}
+            >
+              <option value="simple">{tr("Simple", "مبسّط")}</option>
+              <option value="bds">{tr("BDS student", "طالب طب أسنان")}</option>
+              <option value="advanced">{tr("Advanced clinical", "سريري متقدم")}</option>
+              <option value="exam">{tr("Exam focused", "تركيز امتحاني")}</option>
+            </select>
+          </label>
+        </div>
+        <label className="mb-3 flex items-center gap-2 text-xs">
+          <input
+            type="checkbox"
+            checked={useRecentContext}
+            onChange={(event) => setUseRecentContext(event.target.checked)}
+            disabled={m.isPending || uploading}
+          />
+          <span>
+            {tr(
+              "Use recent turns from this chat as learning context. Turn off to send only your latest message; New chat clears this tab's history.",
+              "استخدم الرسائل الأخيرة من هذه المحادثة كسياق تعليمي. أوقفه لإرسال رسالتك الأخيرة فقط؛ «محادثة جديدة» تمسح سجل هذا التبويب.",
+            )}
+          </span>
+        </label>
         <p className="muted mb-3 text-xs">
           {tr(
             "Files are stored privately in Lovable Cloud and sent to Lovable AI with your question. Use fictional or de-identified educational material only. PNG, JPG, WebP, PDF, TXT · 3 per message · 5 MB each.",

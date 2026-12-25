@@ -73,7 +73,7 @@ export async function studyInput(ctx: Ctx, request: StudyRequest): Promise<Study
         const encoded = `data:${file.mime};base64,${Buffer.from(bytes).toString("base64")}`;
         content.push(
           file.mime === "application/pdf"
-            ? { type: "input_file", filename: "study-document.pdf", file_data: encoded }
+            ? { type: "input_file", filename: file.name, file_data: encoded }
             : { type: "input_image", image_url: encoded, detail: "auto" },
         );
       }

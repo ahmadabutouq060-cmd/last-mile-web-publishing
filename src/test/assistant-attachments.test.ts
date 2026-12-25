@@ -58,4 +58,12 @@ describe("private educational attachments", () => {
       }).success,
     ).toBe(false);
   });
+  it("defaults Denti to ask mode at BDS level and validates explicit learning modes", () => {
+    const base = { messages: [{ role: "user" as const, content: "Explain pulpitis" }] };
+    expect(studyRequestSchema.parse(base)).toMatchObject({ mode: "ask", level: "bds" });
+    expect(studyRequestSchema.safeParse({ ...base, mode: "quiz", level: "exam" }).success).toBe(
+      true,
+    );
+    expect(studyRequestSchema.safeParse({ ...base, mode: "diagnose" }).success).toBe(false);
+  });
 });

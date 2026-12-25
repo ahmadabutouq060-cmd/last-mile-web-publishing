@@ -370,6 +370,16 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
           </span>
         </footer>
       </div>
+      {user && kind === "student" && (
+        <Link
+          to="/assistant"
+          aria-label={tr("Open Denti learning companion", "افتح رفيق التعلّم دينتي")}
+          title={tr("Ask Denti", "اسأل دينتي")}
+          className="fixed bottom-5 end-5 z-50 grid size-14 place-items-center rounded-full border border-primary/20 bg-card shadow-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          <img src="/denti-mascot.svg" alt="" className="size-11" />
+        </Link>
+      )}
     </div>
   );
 }
