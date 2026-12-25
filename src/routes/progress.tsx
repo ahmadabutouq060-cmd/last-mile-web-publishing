@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   CartesianGrid,
   Line,
@@ -9,7 +9,7 @@ import {
   YAxis,
 } from "recharts";
 import { EmptyState, PageHeading, Stat } from "@/components/clinical-shell";
-import { RolePage, Section, privateHead } from "@/components/role-ui";
+import { DataTable, RolePage, Section, privateHead, useDates } from "@/components/role-ui";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { PASS_MARK } from "@/lib/clinical";
 import { useI18n, useLabel } from "@/lib/i18n";
@@ -38,11 +38,17 @@ function Page() {
 }
 
 function Progress() {
-  const { tr } = useI18n();
+  const { tr, lang } = useI18n();
   const label = useLabel();
+  const { date } = useDates();
   const data = useDashboard();
   const scored = data.attempts.filter((a) => a.score != null).reverse();
-  if (!scored.length)
+  const successfulCount = data.myClinicalCases.filter(
+    (c) => c.bestScore != null && c.bestScore >= PASS_MARK,
+  ).length;
+  const needsImprovementCount = data.myClinicalCases.filter((c) => c.needsImprovement).length;
+  const xp = data.xp;
+  if (!data.attempts.length)
     return (
       <EmptyState
         title={tr("Nothing to show yet", "لا شيء لعرضه بعد")}
@@ -52,22 +58,117 @@ function Progress() {
         )}
       />
     );
-  const average =
-    Math.round((10 * scored.reduce((t, a) => t + (a.score ?? 0), 0)) / scored.length) / 10;
+  const average = scored.length
+    ? Math.round((10 * scored.reduce((t, a) => t + (a.score ?? 0), 0)) / scored.length) / 10
+    : 0;
   return (
     <>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat label={tr("CASES ATTEMPTED", "حالات مُحاولة")} value={data.myClinicalCases.length} />
         <Stat label={tr("COMPLETED", "مكتملة")} value={scored.length} />
-        <Stat label={tr("AVERAGE SCORE", "متوسط الدرجات")} value={average} />
+        <Stat
+          label={tr("SUCCESSFUL CASES", "حالات ناجحة")}
+          value={successfulCount}
+          hint={tr(
+            `${needsImprovementCount} need improvement`,
+            `${needsImprovementCount} تحتاج تحسينًا`,
+          )}
+        />
+        <Stat
+          label={tr("VERIFIED XP", "نقاط الخبرة")}
+          value={`${xp.totalXp} XP`}
+          hint={
+            lang === "ar"
+              ? `المستوى ${xp.level.level}: ${xp.level.title_ar}`
+              : `Level ${xp.level.level}: ${xp.level.title}`
+          }
+        />
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat label={tr("AVERAGE SCORE", "متوسط الدرجات")} value={scored.length ? average : "—"} />
         <Stat
           label={tr("BEST SCORE", "أفضل درجة")}
-          value={Math.max(...scored.map((a) => a.score ?? 0))}
+          value={scored.length ? Math.max(...scored.map((a) => a.score ?? 0)) : "—"}
         />
         <Stat
           label={tr("CURRENT LEVEL", "المستوى الحالي")}
           value={<RankEmblem level={data.adaptive.target} compact />}
         />
+        <Stat
+          label={tr("NEXT LEVEL PROGRESS", "التقدّم للمستوى التالي")}
+          value={`${xp.progressPercent}%`}
+          hint={
+            xp.nextLevel
+              ? tr(
+                  `${xp.xpToNext} XP to Level ${xp.nextLevel.level}`,
+                  `${xp.xpToNext} نقطة للمستوى ${xp.nextLevel.level}`,
+                )
+              : tr("Max level reached", "تم بلوغ أعلى مستوى")
+          }
+        />
       </div>
+
+      {data.myClinicalCases.length > 0 && (
+        <section className="card mt-6">
+          <h2 className="card-title mb-3">{tr("My Clinical Cases", "حالاتي السريرية")}</h2>
+          <DataTable
+            head={[
+              tr("Case", "الحالة"),
+              tr("Specialty", "التخصص"),
+              tr("Date", "التاريخ"),
+              tr("Attempts", "المحاولات"),
+              tr("Latest", "الأحدث"),
+              tr("Best", "الأفضل"),
+              tr("Comm.", "التواصل"),
+              tr("Reasoning", "التفكير"),
+              tr("Status", "الحالة"),
+              "",
+            ]}
+            min={920}
+          >
+            {data.myClinicalCases.map((c) => (
+              <tr key={c.caseId}>
+                <td className="font-semibold">{c.title}</td>
+                <td>{c.specialty ? label(c.specialty) : "—"}</td>
+                <td>{c.completedAt ? date(c.completedAt) : "—"}</td>
+                <td>{c.attemptCount}</td>
+                <td>{c.latestScore ?? "—"}</td>
+                <td>
+                  <strong className={(c.bestScore ?? 0) >= PASS_MARK ? "text-primary" : ""}>
+                    {c.bestScore ?? "—"}
+                  </strong>
+                </td>
+                <td>{c.communicationPercent != null ? `${c.communicationPercent}%` : "—"}</td>
+                <td>{c.reasoningPercent != null ? `${c.reasoningPercent}%` : "—"}</td>
+                <td>
+                  <span
+                    className={`status-badge text-[11px] ${
+                      c.bestScore == null ? "neutral" : c.needsImprovement ? "pending" : "approved"
+                    }`}
+                  >
+                    {c.bestScore == null
+                      ? label(c.status)
+                      : c.needsImprovement
+                        ? tr("Needs improvement", "يحتاج تحسينًا")
+                        : tr("Passed", "ناجحة")}
+                  </span>
+                </td>
+                <td className="text-end">
+                  <Link
+                    to="/encounters/$id"
+                    params={{ id: c.latestEncounterId }}
+                    className="text-button"
+                  >
+                    {c.bestScore == null
+                      ? tr("Continue", "متابعة")
+                      : tr("Open report", "فتح التقرير")}
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </DataTable>
+        </section>
+      )}
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Section title={tr("Score over time", "الدرجة عبر الزمن")}>
           <div className="h-60" dir="ltr">
