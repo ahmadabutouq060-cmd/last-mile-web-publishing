@@ -439,18 +439,42 @@ export async function moveUniversity(ctx: Ctx, input: { userId: string; universi
     .eq("id", input.universityId)
     .maybeSingle();
   if (!uni) throw new Error("That university was not found.");
+  const changingUniversity = target.university_id !== uni.id;
+  const now = new Date().toISOString();
   const { error } = await admin
     .from("profiles")
     .update({ university_id: uni.id })
     .eq("id", input.userId);
   if (error) throw new Error("Could not move the account.");
+  if (changingUniversity && target.university_id) {
+    const [endStudentLinks, endDoctorLinks, removeGroups] = await Promise.all([
+      admin
+        .from("doctor_students")
+        .update({ ended_at: now })
+        .eq("student_id", input.userId)
+        .is("ended_at", null),
+      admin
+        .from("doctor_students")
+        .update({ ended_at: now })
+        .eq("doctor_id", input.userId)
+        .is("ended_at", null),
+      admin.from("clinical_group_members").delete().eq("user_id", input.userId),
+    ]);
+    if (endStudentLinks.error || endDoctorLinks.error || removeGroups.error)
+      throw new Error(
+        "The account moved, but previous university links could not be fully closed. Please retry.",
+      );
+  }
   await audit({
     actor: ctx.userId,
     action: "account.moved",
     targetType: "user",
     targetId: input.userId,
     targetLabel: target.email,
-    notes: `University: ${uni.name}`,
+    notes:
+      changingUniversity && target.university_id
+        ? `University: ${uni.name} (previous links closed)`
+        : `University: ${uni.name}`,
   });
   return { saved: true };
 }
