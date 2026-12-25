@@ -1,4 +1,4 @@
-﻿import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Odontogram } from "@/components/encounter/odontogram";
 import { PublicPage } from "@/components/public-page";
