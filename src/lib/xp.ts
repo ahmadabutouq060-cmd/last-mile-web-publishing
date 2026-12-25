@@ -148,7 +148,10 @@ export function computeStudentXp(
 
   // Process chronologically so improvement bonuses evaluate against prior attempts accurately.
   const completed = attempts
-    .filter((a) => a.status === "Completed" && a.score != null)
+    .flatMap((a) => {
+      const score = assessmentScore(a.score);
+      return a.status === "Completed" && score != null ? [{ ...a, score }] : [];
+    })
     .sort((a, b) => {
       const ta = new Date(a.completed_at ?? a.created_at).getTime();
       const tb = new Date(b.completed_at ?? b.created_at).getTime();
@@ -159,7 +162,7 @@ export function computeStudentXp(
   const bestByCase = new Map<string, number>();
 
   for (const a of completed) {
-    const score = Number(a.score ?? 0);
+    const score = a.score;
     const occurredAt = a.completed_at ?? a.created_at;
 
     // Award base case completion XP once per distinct case to prevent farming repeated attempts.

@@ -57,12 +57,12 @@ const results: Record<string, { en: string; ar: string }> = {
     ar: "اختبار Tooth Slooth: ألم عند رفع العضّة عن الحدبة الحنكية للسن 25؛ والسنّان 24 و26 طبيعيان.",
   },
   cold: {
-    en: "Tooth 25: brief response, about 2?3 seconds. Adjacent teeth respond normally.",
-    ar: "السن 25: استجابة قصيرة نحو 2?3 ثوانٍ. استجابة الأسنان المجاورة طبيعية.",
+    en: "Tooth 25: brief response, about 2–3 seconds. Adjacent teeth respond normally.",
+    ar: "السن 25: استجابة قصيرة نحو 2–3 ثوانٍ. استجابة الأسنان المجاورة طبيعية.",
   },
   probing: {
-    en: "Tooth 25: circumferential probing depths 2?3 mm, with no isolated deep pocket.",
-    ar: "السن 25: أعماق السبر حول السن 2?3 مم دون جيب عميق موضّع.",
+    en: "Tooth 25: circumferential probing depths 2–3 mm, with no isolated deep pocket.",
+    ar: "السن 25: أعماق السبر حول السن 2–3 مم دون جيب عميق موضّع.",
   },
   radiograph: {
     en: "No diagnostic image is supplied. A hairline crack often does not appear on a 2D radiograph; this written description is not an X-ray.",
@@ -118,8 +118,8 @@ export function Demo() {
     <PublicPage
       title={tr("Sara, 34 / tooth 25", "سارة، 34 عامًا / السن 25")}
       description={tr(
-        "Fictional educational case ? scripted preview, no account, no AI call, and no saved grade.",
-        "حالة تعليمية خيالية ? عرض تجريبي مكتوب، بلا حساب أو استدعاء للذكاء الاصطناعي أو حفظ لدرجة.",
+        "Fictional educational case — scripted preview, no account, no AI call, and no saved grade.",
+        "حالة تعليمية خيالية — عرض تجريبي مكتوب، بلا حساب أو استدعاء للذكاء الاصطناعي أو حفظ لدرجة.",
       )}
     >
       <div className="mb-5 flex flex-wrap gap-2">
@@ -322,7 +322,7 @@ export function Demo() {
               <ol className="mt-4 grid gap-2 text-xs">
                 <li>
                   American Association of Endodontists (2008).{" "}
-                  <i>Endodontics: Colleagues for Excellence ? Cracking the Cracked Tooth Code.</i>
+                  <i>Endodontics: Colleagues for Excellence — Cracking the Cracked Tooth Code.</i>
                 </li>
                 <li>
                   Banerji S, Mehta B, Millar JB (2010).{" "}
@@ -330,7 +330,7 @@ export function Demo() {
                     Cracked tooth syndrome. Part 2: restorative options for the management of
                     cracked tooth syndrome.
                   </i>{" "}
-                  Br Dent J 208:503?514.
+                  Br Dent J 208:503–514.
                 </li>
               </ol>
               <div className="mt-5 flex flex-wrap gap-3">

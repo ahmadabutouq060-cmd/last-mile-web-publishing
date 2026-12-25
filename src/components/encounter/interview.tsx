@@ -417,7 +417,7 @@ export function InterviewRoom({ view }: { view: EncounterView }) {
             </label>
           </div>
           <p className="muted w-full border-t border-border pt-3 text-xs">
-            ?{(ar && view.patient.chiefComplaint_ar) || view.patient.chiefComplaint}? ·{" "}
+            “{(ar && view.patient.chiefComplaint_ar) || view.patient.chiefComplaint}” ·{" "}
             {tr(
               `Attempt ${view.encounter.attempt_number}`,
               `المحاولة ${view.encounter.attempt_number}`,
@@ -488,8 +488,8 @@ export function InterviewRoom({ view }: { view: EncounterView }) {
           {mailView && (
             <p className="muted px-4 pt-3 text-xs">
               {tr(
-                "Simulated correspondence only ? no email is sent. Chat and inbox share the same saved history and approved case facts.",
-                "مراسلات محاكاة فقط ? لا تُرسل رسائل بريد حقيقية. تشترك المحادثة والبريد في السجل المحفوظ نفسه ومعلومات الحالة المعتمدة.",
+                "Simulated correspondence only — no email is sent. Chat and inbox share the same saved history and approved case facts.",
+                "مراسلات محاكاة فقط — لا تُرسل رسائل بريد حقيقية. تشترك المحادثة والبريد في السجل المحفوظ نفسه ومعلومات الحالة المعتمدة.",
               )}
             </p>
           )}
@@ -543,7 +543,7 @@ export function InterviewRoom({ view }: { view: EncounterView }) {
                       <button
                         aria-label={tr("Add to notes", "إضافة إلى الملاحظات")}
                         onClick={() => {
-                          setNotes((n) => `${n.trimEnd()}\n? ${m.content}\n`);
+                          setNotes((n) => `${n.trimEnd()}\n• ${m.content}\n`);
                           toast.success(tr("Added to your notes.", "أُضيفت إلى ملاحظاتك."));
                         }}
                       >
@@ -617,12 +617,12 @@ export function InterviewRoom({ view }: { view: EncounterView }) {
               dir={ar ? "rtl" : "ltr"}
               placeholder={
                 voice === "recording"
-                  ? tr("Listening? press stop when you finish.", "أستمع? اضغط إيقاف عند الانتهاء.")
+                  ? tr("Listening… press stop when you finish.", "أستمع… اضغط إيقاف عند الانتهاء.")
                   : voice === "transcribing"
-                    ? tr("Writing down what you said?", "جارٍ كتابة ما قلته?")
+                    ? tr("Writing down what you said…", "جارٍ كتابة ما قلته…")
                     : mailView
-                      ? tr("Write a message to the patient?", "اكتب رسالة للمريض?")
-                      : tr("Ask the patient a question?", "اسأل المريض?")
+                      ? tr("Write a message to the patient…", "اكتب رسالة للمريض…")
+                      : tr("Ask the patient a question…", "اسأل المريض…")
               }
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
