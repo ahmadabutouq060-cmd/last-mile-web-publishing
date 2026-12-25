@@ -118,8 +118,8 @@ export function Demo() {
     <PublicPage
       title={tr("Sara, 34 / tooth 25", "سارة، 34 عامًا / السن 25")}
       description={tr(
-        "Fictional educational case · scripted preview, no account, no AI call, and no saved grade.",
-        "حالة تعليمية خيالية · عرض تجريبي مكتوب، بلا حساب أو استدعاء للذكاء الاصطناعي أو حفظ لدرجة.",
+        "Fictional educational case — scripted preview, no account, no AI call, and no saved grade.",
+        "حالة تعليمية خيالية — عرض تجريبي مكتوب، بلا حساب أو استدعاء للذكاء الاصطناعي أو حفظ لدرجة.",
       )}
     >
       <div className="mb-5 flex flex-wrap gap-2">
