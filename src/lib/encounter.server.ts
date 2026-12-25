@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { assessmentProblems } from "./case-readiness";
+import { buildMyClinicalCases, computeStudentXp } from "./xp";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { supabaseAdmin as admin } from "@/integrations/supabase/client.server";
 import { type Ctx, isClinician, mediaUrl, requireUniversity } from "./account.server";
@@ -1146,10 +1147,12 @@ export async function studentDashboard(ctx: Ctx) {
         bySpecialty.set(specialty, s);
       }
     }
+    const specialty = metaOf.get(e.case_id)?.specialty ?? null;
     return {
       id: e.id,
       case_id: e.case_id,
       title: e.title,
+      specialty,
       status: e.status,
       mode: asMode(e.mode),
       language: e.language,
@@ -1208,10 +1211,14 @@ export async function studentDashboard(ctx: Ctx) {
   ]
     .sort((a, b) => b.count / b.of - a.count / a.of)
     .slice(0, 6);
+  const xp = computeStudentXp(attempts);
+  const myClinicalCases = buildMyClinicalCases(attempts);
   return {
     cases: caseList,
     attempts,
     skills,
+    xp,
+    myClinicalCases,
     adaptive: {
       target,
       weak: skills.filter((s) => s.percent < PASS_MARK).reverse(),

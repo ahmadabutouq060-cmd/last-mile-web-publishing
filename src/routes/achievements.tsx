@@ -25,8 +25,91 @@ function Page() {
         )}
       />
       <CurrentRank />
+      <XpOverview />
       <Badges />
+      <XpHistory />
     </RolePage>
+  );
+}
+
+function XpOverview() {
+  const { tr, lang } = useI18n();
+  const { xp } = useDashboard();
+  return (
+    <section className="card mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="eyebrow">{tr("VERIFIED EXPERIENCE & LEVEL", "الخبرة الموثّقة والمستوى")}</p>
+          <h2 className="mt-1 font-heading text-xl font-bold">
+            {lang === "ar"
+              ? `المستوى ${xp.level.level}: ${xp.level.title_ar}`
+              : `Level ${xp.level.level}: ${xp.level.title}`}
+          </h2>
+          <p className="muted mt-1 text-xs">
+            {tr(
+              "XP is calculated server-side from verified completed encounters with duplicate prevention. It tracks educational engagement, not clinical competence.",
+              "تُحسب نقاط الخبرة من الخادم وفق مقابلات مكتملة موثّقة مع منع التكرار، لقياس التفاعل التعليمي وليس الكفاءة السريرية الفعلية.",
+            )}
+          </p>
+        </div>
+        <div className="text-end">
+          <strong className="font-heading text-2xl text-primary" dir="ltr">
+            {xp.totalXp} XP
+          </strong>
+          <p className="muted text-xs">
+            {xp.nextLevel
+              ? tr(
+                  `${xp.xpToNext} XP to Level ${xp.nextLevel.level} (${xp.nextLevel.title})`,
+                  `${xp.xpToNext} نقطة للمستوى ${xp.nextLevel.level} (${xp.nextLevel.title_ar})`,
+                )
+              : tr("Maximum level reached", "تم بلوغ أعلى مستوى")}
+          </p>
+        </div>
+      </div>
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-accent">
+        <div
+          className="h-full rounded-full bg-primary transition-all"
+          style={{ width: `${xp.progressPercent}%` }}
+        />
+      </div>
+    </section>
+  );
+}
+
+function XpHistory() {
+  const { tr, lang } = useI18n();
+  const { xp } = useDashboard();
+  return (
+    <section className="card mt-6">
+      <h2 className="card-title">{tr("Recent XP transactions", "سجل نقاط الخبرة الأخير")}</h2>
+      {xp.transactions.length === 0 ? (
+        <p className="muted mt-2 text-sm">
+          {tr("Complete an encounter to earn verified XP.", "أكمل مقابلة لاكتساب نقاط خبرة موثّقة.")}
+        </p>
+      ) : (
+        <ul className="mt-3 grid divide-y divide-border text-sm">
+          {xp.transactions.slice(0, 12).map((tx) => (
+            <li
+              key={tx.eventId}
+              className="flex flex-wrap items-center justify-between gap-2 py-2.5"
+            >
+              <div className="min-w-0">
+                <strong className="block truncate">{tx.caseTitle}</strong>
+                <span className="muted text-xs">
+                  {tx.reason} ·{" "}
+                  {new Date(tx.occurredAt).toLocaleDateString(lang === "ar" ? "ar" : "en-GB", {
+                    dateStyle: "medium",
+                  })}
+                </span>
+              </div>
+              <span className="status-badge approved shrink-0" dir="ltr">
+                +{tx.xp} XP
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
