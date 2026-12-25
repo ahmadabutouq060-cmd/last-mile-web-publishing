@@ -756,6 +756,10 @@ export async function assignStudent(
     profileOf(input.doctorId),
     profileOf(input.studentId),
   ]);
+  if (!doctor.university_id || doctor.university_id !== student.university_id)
+    throw new Error("Doctor and student must belong to the same university.");
+  if (doctor.status !== "active" || student.status !== "active")
+    throw new Error("Doctor and student must both have active accounts.");
   if (!(await hasRole(input.doctorId, ["doctor"])))
     throw new Error("That account is not a doctor.");
   if (!(await hasRole(input.studentId, ["student"])))
@@ -902,12 +906,14 @@ export async function setGroupMember(
   await requireSuperAdmin(ctx);
   const { data: group } = await admin
     .from("clinical_groups")
-    .select("id,name")
+    .select("id,name,university_id")
     .eq("id", input.groupId)
     .maybeSingle();
   if (!group) throw new Error("That group was not found.");
   const target = await profileOf(input.userId);
   if (input.add) {
+    if (target.status !== "active" || target.university_id !== group.university_id)
+      throw new Error("Only active members of this university can join the group.");
     const role = (await hasRole(input.userId, ["doctor"]))
       ? "doctor"
       : (await hasRole(input.userId, ["student"]))

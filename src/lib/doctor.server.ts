@@ -12,10 +12,11 @@ const one = <T>(v: T | T[] | null | undefined): T | undefined =>
   Array.isArray(v) ? v[0] : (v ?? undefined);
 
 /** Students the caller is allowed to see: read as the caller, so the database rules decide. */
-async function visibleStudents(ctx: Ctx) {
+async function visibleStudents(ctx: Ctx, university: string) {
   const { data: seen, error } = await ctx.supabase
     .from("profiles")
-    .select("id,display_name,email,academic_year,status,last_login_at")
+    .select("id,display_name,email,academic_year,status,last_login_at,university_id")
+    .eq("university_id", university)
     .neq("id", ctx.userId)
     .order("email")
     .limit(1000);
@@ -31,21 +32,23 @@ async function visibleStudents(ctx: Ctx) {
     );
   if (rolesError) throw new Error("Could not verify student roles.");
   const students = new Set((roles ?? []).map((r) => r.user_id));
-  return seen.filter((s) => students.has(s.id));
+  return seen.filter((s) => s.university_id === university && students.has(s.id));
 }
 async function assertVisible(ctx: Ctx, studentId: string) {
-  const { data } = await ctx.supabase
+  const university = await requireUniversity(ctx);
+  const { data, error } = await ctx.supabase
     .from("profiles")
-    .select("id,display_name,email,academic_year,status")
+    .select("id,display_name,email,academic_year,status,university_id")
     .eq("id", studentId)
     .maybeSingle();
-  if (!data || studentId === ctx.userId) throw new Error("That student is not assigned to you.");
+  if (error || !data || data.university_id !== university || studentId === ctx.userId)
+    throw new Error("That student is not assigned to you.");
   return data;
 }
 
 export async function myStudents(ctx: Ctx) {
-  await requireClinician(ctx);
-  const students = await visibleStudents(ctx);
+  const university = await requireClinician(ctx);
+  const students = await visibleStudents(ctx, university);
   const ids = students.map((s) => s.id);
   const [links, results] = await Promise.all([
     ctx.supabase
@@ -198,10 +201,11 @@ export async function addFeedback(
 }
 
 export async function myGroups(ctx: Ctx) {
-  await requireClinician(ctx);
+  const university = await requireClinician(ctx);
   const { data: groups, error } = await ctx.supabase
     .from("clinical_groups")
     .select("id,name,description,archived_at")
+    .eq("university_id", university)
     .is("archived_at", null)
     .order("name")
     .limit(200);
@@ -249,7 +253,7 @@ export async function myAssignments(ctx: Ctx) {
       .order("title")
       .limit(300),
     myGroups(ctx),
-    visibleStudents(ctx),
+    visibleStudents(ctx, uni),
   ]);
   if (rows.error) throw new Error("Could not load your assignments.");
   const caseTitle = new Map((cases.data ?? []).map((c) => [c.id, c.title]));
@@ -345,7 +349,7 @@ export async function archiveAssignment(ctx: Ctx, id: string) {
 /* ---------- Student side ---------- */
 
 export async function myLearning(ctx: Ctx) {
-  await requireUniversity(ctx);
+  const university = await requireUniversity(ctx);
   const [groups, work, feedback, links, done] = await Promise.all([
     ctx.supabase
       .from("clinical_group_members")
@@ -356,6 +360,7 @@ export async function myLearning(ctx: Ctx) {
       .from("assignments")
       .select("id,kind,title,instructions,case_id,doctor_id,due_at,created_at")
       .neq("doctor_id", ctx.userId)
+      .eq("university_id", university)
       .is("archived_at", null)
       .order("created_at", { ascending: false })
       .limit(200),

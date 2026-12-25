@@ -39,13 +39,14 @@ import {
 const strings = (j: Json | null | undefined) => z.array(z.string()).catch([]).parse(j);
 
 export async function doctorDashboard(ctx: Ctx) {
-  await requireClinician(ctx);
+  const university = await requireClinician(ctx);
   const [cases, assessments, students] = await Promise.all([
     ctx.supabase
       .from("clinical_cases")
       .select(
         "id,title,title_ar,specialty,difficulty,status,version,ai_generated,updated_at,patient_public,university_id,topic,case_type,summary,summary_ar,estimated_minutes,learning_objectives",
       )
+      .eq("university_id", university)
       .order("updated_at", { ascending: false })
       .order("id")
       .limit(300),
@@ -55,10 +56,15 @@ export async function doctorDashboard(ctx: Ctx) {
         "id,encounter_id,status,score,original_score,clinical_rating,created_at,encounters!inner(title,user_id,case_id,attempt_number,is_preview)",
       )
       .eq("encounters.is_preview", false)
+      .eq("encounters.university_id", university)
       .order("created_at", { ascending: false })
       .order("id")
       .limit(500),
-    ctx.supabase.from("profiles").select("id,display_name,email,academic_year").limit(1000),
+    ctx.supabase
+      .from("profiles")
+      .select("id,display_name,email,academic_year")
+      .eq("university_id", university)
+      .limit(1000),
   ]);
   if (cases.error || assessments.error || students.error)
     throw new Error("Could not load the doctor workspace.");
@@ -631,21 +637,24 @@ export async function generatePatientPortrait(
 }
 
 async function reviewable(ctx: Ctx, assessmentId: string) {
-  await requireClinician(ctx);
+  const university = await requireClinician(ctx);
   const { data } = await ctx.supabase
     .from("assessment_results")
-    .select("id,report,score,encounters!inner(user_id,is_preview)")
+    .select("id,report,score,encounters!inner(user_id,is_preview,university_id)")
     .eq("id", assessmentId)
     .maybeSingle();
   if (!data) throw new Error("Assessment not found in your university.");
   const e = Array.isArray(data.encounters) ? data.encounters[0]! : data.encounters;
+  if (!e || e.university_id !== university)
+    throw new Error("Assessment not found in your university.");
   if (e.user_id === ctx.userId && !e.is_preview)
     throw new Error("You cannot review your own assessment.");
-  const { data: perms } = await admin
+  const { data: perms, error: permissionsError } = await admin
     .from("doctor_settings")
     .select("can_review_assessments")
     .eq("doctor_id", ctx.userId)
     .maybeSingle();
+  if (permissionsError) throw new Error("Could not verify assessment review permissions.");
   if (perms && !perms.can_review_assessments)
     throw new Error("Your account is not permitted to review assessments.");
   return data;

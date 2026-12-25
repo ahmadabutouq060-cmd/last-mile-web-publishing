@@ -162,6 +162,11 @@ export async function encounterView(ctx: Ctx, id: string) {
     .maybeSingle();
   if (!found) throw new Error("Encounter not found or not available to this account.");
   const owner = found.user_id === ctx.userId;
+  if (
+    !owner &&
+    (!(await isClinician(ctx)) || found.university_id !== (await requireUniversity(ctx)))
+  )
+    throw new Error("Encounter not found or not available to this account.");
   const encounter =
     owner && (await closeIfExamOver(found)) ? { ...found, status: "Reasoning" } : found;
   const mode = asMode(encounter.mode);
