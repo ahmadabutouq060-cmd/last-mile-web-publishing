@@ -1,0 +1,7 @@
+{
+  "scope": "offline PGlite reproduction of repository policies; not live Supabase",
+  "check": "doctor must not read a student moved to another university through stale direct/group relationships",
+  "passed": false,
+  "crossUniversityRowsVisible": 1,
+  "requiredAction": "Lovable-managed RLS repair and staging validation; see SECURITY_AUDIT.md"
+}

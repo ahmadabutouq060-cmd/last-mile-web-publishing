@@ -224,7 +224,8 @@ export function CaseEditor({
         return;
       }
       setMedia((current) => ({ ...current, [result.path]: result.url }));
-      set("identity", { ...p.identity, portrait: result.path });
+      setP((current) => ({ ...current, identity: { ...current.identity, portrait: result.path } }));
+      setDirty(true);
       toast.success(
         tr(
           "Fictional patient portrait generated. Review it before publication.",
@@ -513,7 +514,9 @@ export function CaseEditor({
             }
           >
             <Play size={15} />
-            {test.isPending ? tr("Opening…", "جارٍ الفتح…") : tr("Test the patient", "تجربة المريض")}
+            {test.isPending
+              ? tr("Opening…", "جارٍ الفتح…")
+              : tr("Test the patient", "تجربة المريض")}
           </button>
         )}
         <button
@@ -733,7 +736,13 @@ export function CaseEditor({
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   if (f)
-                    void upload(f, (path) => set("identity", { ...p.identity, portrait: path }));
+                    void upload(f, (path) => {
+                      setP((current) => ({
+                        ...current,
+                        identity: { ...current.identity, portrait: path },
+                      }));
+                      setDirty(true);
+                    });
                   e.target.value = "";
                 }}
               />
@@ -1100,7 +1109,16 @@ export function CaseEditor({
                       disabled={Boolean(uploading)}
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f) void upload(f, (path) => upd({ image_path: path }));
+                        if (f)
+                          void upload(f, (path) => {
+                            setP((current) => ({
+                              ...current,
+                              examinations: current.examinations.map((exam) =>
+                                exam.id === x.id ? { ...exam, image_path: path } : exam,
+                              ),
+                            }));
+                            setDirty(true);
+                          });
                         e.target.value = "";
                       }}
                     />

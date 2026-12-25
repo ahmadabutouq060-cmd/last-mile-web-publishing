@@ -56,7 +56,13 @@ vi.mock("@/lib/invitation-email.server", () => ({
   sendInvitationEmail: db.sendInvite,
 }));
 
-import { inviteMember, joinUniversity, loadAccount, type Ctx } from "@/lib/account.server";
+import {
+  assertActive,
+  inviteMember,
+  joinUniversity,
+  loadAccount,
+  type Ctx,
+} from "@/lib/account.server";
 import { provisionAccount } from "@/lib/provision.server";
 
 const row = (table: string, data: unknown, error: unknown = null) => ({ table, data, error });
@@ -95,6 +101,13 @@ beforeEach(() => {
 });
 
 describe("provisionAccount fail-closed behavior", () => {
+  it("does not provision a replacement profile after a profile lookup error", async () => {
+    db.queue.push(row("profiles", null, { message: "database unavailable" }));
+    await expect(
+      provisionAccount({ id: "u", email: "u@example.edu" }, { signIn: false }),
+    ).rejects.toThrow("verify your profile");
+    expect(db.calls).toHaveLength(1);
+  });
   it("never grants a role outside atomic invitation acceptance", async () => {
     db.queue.push(
       row("profiles", { id: "u", email: "u@example.edu", status: "active", university_id: null }),
@@ -151,6 +164,29 @@ describe("provisionAccount fail-closed behavior", () => {
 });
 
 describe("account.server hardening", () => {
+  it.each([
+    [null, { message: "database unavailable" }],
+    [null, null],
+    [{ status: "unknown" }, null],
+  ])("rejects an unverified account status (%j)", async (data, error) => {
+    db.queue.push(row("profiles", data, error));
+    await expect(assertActive("user-1")).rejects.toThrow("verify your account status");
+  });
+  it("rejects suspended accounts and allows a verified active account", async () => {
+    db.queue.push(row("profiles", { status: "suspended" }), row("profiles", { status: "active" }));
+    await expect(assertActive("user-1")).rejects.toThrow("suspended");
+    await expect(assertActive("user-1")).resolves.toBeUndefined();
+  });
+  it("does not move university membership when the existing profile cannot be read", async () => {
+    db.queue.push(
+      row("universities", { id: "uni-1", name: "Test U" }),
+      row("profiles", null, { message: "unavailable" }),
+    );
+    await expect(joinUniversity(makeCtx(), "abcd")).rejects.toThrow(
+      "verify your university membership",
+    );
+    expect(db.calls.some((c) => c.operations.some((op) => op.name === "update"))).toBe(false);
+  });
   const activeProfile = {
     id: "user-1",
     email: "student@example.edu",

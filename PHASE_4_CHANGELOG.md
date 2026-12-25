@@ -1,26 +1,25 @@
-# DENTBRIDGE — Phase 4 Changelog
+# Phase 4 master audit changelog — 2026-12-25
 
-- **Branch**: `codex/phase-4-full-audit` (branched cleanly from `origin/main` at `d3887e6`)
+Base main: `5f74a919e2a600db9739f50ae808cb78a4328fb9`. Current work: `codex/master-engineering-audit`; recovery ref preserves the prior readiness checkout.
 
-## Code & Test Changes
+## Incremental repairs
 
-- **`src/components/doctor/case-editor.tsx`**: Fixed Prettier formatting error at line 516 introduced on `origin/main` (`d3887e6`) so `npm run lint` passes with **0 errors**.
-- **Local verification environment**: Restored cached `@electric-sql/pglite@0.3.16` into gitignored `node_modules/@electric-sql/pglite` (no `package.json` or lockfile changes) so `npx tsc --noEmit` and `src/test/selected-security-policies.test.ts` (8/8 PostgreSQL RLS tests) pass locally.
+- Retained reviewed patient relevance, independent rubric evidence review, exam/report recovery, byte validation, async editor state and bilingual demo fixes from the separate readiness work.
+- Retained all team PR #1–#5 work: trusted assistant replies, atomic invitations, Denti/case pack/replay/XP, SVG/ICO favicon and punctuation fixes.
+- AUTH-01 (High): fail closed on profile/status/membership lookup failures; six added account regressions, including five observed pre-fix failures.
+- DATA-01 (Medium): propagate dashboard and dependent lookup failures instead of false empty/count/default settings; 22 dashboard regressions.
+- TENANT-01 (High): active/same-university relationship guards, explicit feedback/encounter/assessment guards and scoped doctor queries; five denial tests. Added offline policy probe showing unresolved direct RLS exposure.
+- VOICE-01 (Medium): release microphone tracks if MediaRecorder construction/start fails; two regressions.
+- SETUP-01 (Low): remove rejected hardcoded `.test` identities; seeder takes private real-email environment values. Account creation deferred.
+- Added private fictional fixtures, Arabic architecture/AI explanation, repeatable metadata SELECTs and audit evidence; refreshed all eight required reports.
+- Kept explicit Node/Replit commands separate from default Lovable build; no hosting migration performed.
 
-## Documentation & Audit Deliverables Added
+## Actual live observations
 
-1. `GITHUB_SYNC_REPORT.md`
-2. `FULL_CODE_AUDIT.md`
-3. `DATABASE_AUDIT.md`
-4. `SECURITY_AUDIT.md`
-5. `FEATURE_COMPLETION_REPORT.md`
-6. `PERFORMANCE_AND_AI_COST_REPORT.md`
-7. `PRODUCTION_READINESS_REPORT.md`
-8. `PHASE_4_CHANGELOG.md`
+Read-only Lovable SQL verified 28 existing RLS-enabled public tables, all thirteen requested structures absent, private case/assistant buckets and the current relationship function definitions. APP_URL/AI secret names were visible; values were not retrieved. No live records, roles, policies, schema or credentials changed.
 
-## Verification Summary
+## Verification and limits
 
-- `npm run lint`: **0 errors**, 28 pre-existing warnings.
-- `npx tsc --noEmit`: **0 errors**.
-- `npm test`: **31/31 test files passed (180/180 tests)**.
-- `npm run build`: Executed prior to pushing branch (see final report).
+See `audit/verification.json`, `audit/unit-tests.txt`, `audit/dependency-audit.json`, `audit/tenant-isolation-probe.json`, and the production report. The successful unit suite does not turn the failing policy probe or deferred authenticated/AI/voice/email tests into successes.
+
+No destructive reset, force push, rewritten published history, production publish, main merge, generated contract edit, schema migration or backend repointing was performed. Remaining High findings are release blockers, not completed features.

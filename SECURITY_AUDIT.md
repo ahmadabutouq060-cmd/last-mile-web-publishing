@@ -1,32 +1,31 @@
-# DENTBRIDGE — Security Audit (Phase 4)
+# Security audit — 2026-12-25
 
-## Summary
+**Production approval is blocked.** App-level fixes are tested; a live policy definition still permits stale relationship paths across universities. This replaces the earlier overly broad statement that the security boundary was fully verified.
 
-Code-level and isolated PostgreSQL RLS security controls are strong. **Zero** server secrets or service-role keys are exposed in `src/` or `.env`. All 73 server functions enforce authentication middleware. Live 2-university staging verification remains pending Lovable Cloud access.
+## Confirmed findings
 
-## Controls Verified
+| ID / severity                 | Root cause and affected surface                                                                                                                  | Repair / evidence                                                                                                                                                                                                                          | Residual limit                                                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| AUTH-01 / High, fixed in code | Active-account check ignored lookup errors/missing profiles.                                                                                     | Fail-closed `assertActive`, provisioning and membership checks; added regression failures observed before fix, then passed.                                                                                                                | Not deployed automatically.                                                                                               |
+| TENANT-01 / High, open DB     | Live `visible_student_ids()` and `my_group_ids()` contain relationship branches without current university equality; admin moves preserve links. | App guards reject cross-university assignment/group addition, feedback, encounter reads and assessment reviews. Offline PGlite query reads one moved student's profile. Live function definitions were read and match the deficient logic. | Direct database access is not fixed by app filters. Lovable RLS repair and two-university staging are release gates.      |
+| COST-01 / Medium, open        | No durable per-user/university AI quota or reservation flow.                                                                                     | Existing input caps, limited context and gateway errors inspected.                                                                                                                                                                         | Gateway throttling alone does not enforce institutional budgets; add managed quotas after requirements/schema review.     |
+| DEP-01 / Low, open            | Transitive installed KaTeX matches GHSA-238p-pmpm-9mq7, vulnerable range `>=0.11.0 <0.18.2`.                                                     | Fresh `bun audit --production --json` recorded in `audit/dependency-audit.json`.                                                                                                                                                           | One low advisory; no exploit path demonstrated here. Upgrade and render-test compatible math dependencies before release. |
 
-1. **Server Function Authorization**: **73 / 73** `createServerFn` handlers in `src/lib/dentbridge.functions.ts` use `.middleware([requireAccount])` or `.middleware([requireSupabaseAuth])`.
-2. **Role & University Enforcement (`src/lib/account.server.ts`)**:
-   - `loadAccount` verifies `auth.getUser()`, matching `userId`, and `email_confirmed_at` before provisioning or loading roles.
-   - `assertActive` / `requireUniversity` fail closed for suspended accounts or accounts without a university.
-   - `requireClinician`, `requireAdmin`, and `requireSuperAdmin` execute RPC role checks (`is_clinician`, `has_role`, `is_super_admin`) as the caller before privileged operations.
-3. **Secret Hygiene & `.env`**:
-   - Tracked `.env` contains **only public/publishable client identifiers**: `SUPABASE_PROJECT_ID`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `VITE_SUPABASE_PROJECT_ID`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_URL` (intentionally added in `8186805` for Lovable builds).
-   - Zero occurrences of `SUPABASE_SERVICE_ROLE_KEY`, `LOVABLE_API_KEY`, `VITE_*SECRET*`, or `VITE_*SERVICE_ROLE*` in `src/`.
-4. **Private Storage & Attachments (`src/lib/assistant-attachments.server.ts`, `src/lib/case-readiness.ts`)**:
-   - `studyInput` uses caller-scoped `ctx.supabase.storage.download()` only (no admin client, external URLs, or public links), checks MIME/magic bytes (`attachmentBytesMatch`), enforces de-identification confirmation, and verifies assistant reply ownership against `study_assistant_replies`.
-   - `uploadCaseImage` (`d3887e6`) rejects SVG/empty/oversized files (`> 8 MB`) and stores immutable images without issuing transferable signed links.
-5. **Isolated PostgreSQL RLS Test (`src/test/selected-security-policies.test.ts`)**:
-   - **8/8 tests passed** in WASM PostgreSQL (`@electric-sql/pglite@0.3.16`) verifying migration `0003_fix_selected_access_and_assistant_findings.sql`.
-6. **AI Answer-Key Protection & Prompt-Injection Defense**:
-   - `patientTurn` selects approved doctor fact IDs only; AI cannot invent clinical sentences or reveal hidden diagnoses/rubrics.
-   - `studyAssistant` (Denti) has no access to cases, answer keys, rubrics, or scores, and treats all user/attachment content as untrusted data.
+Advisory: https://github.com/advisories/GHSA-238p-pmpm-9mq7. No broad dependency upgrades were applied without regression evidence.
 
-## Findings & Remaining Limitations
+## Controls actually inspected
 
-| Severity              | Finding                                                                                                                        | Status                                       |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| **High (External)**   | Live 2-university staging RLS testing (`U1`/`U2`, `D1`/`D2`, `S1`/`S2`) has not been executed against hosted Supabase.         | Blocked on Lovable Cloud staging credentials |
-| **Medium (External)** | `SUPABASE_SERVICE_ROLE_KEY`, `LOVABLE_API_KEY`, and `APP_URL` must be verified in Lovable Cloud Secrets (not present locally). | Owner action required                        |
-| **Low**               | Transitive `npm audit --omit=dev` notices in `@streamdown/mermaid` -> `mermaid` -> `katex` (previously documented).            | Review before major bump                     |
+- 73/73 server entry points have account/auth middleware. Role and per-record checks remain necessary beyond authentication.
+- Bearer token and confirmed email checked server-side; suspended/unverifiable status now stops protected functions.
+- Service-role client remains server-only. The public `.env` contains six public connection aliases, not service/AI keys; generated files are unchanged. Secret **names** in source are not secret **values**: earlier claims of zero name occurrences were inaccurate.
+- Live catalog: RLS enabled on all 28 tables. Case reads require current university; clinical keys require clinician access through visible cases. Owner/visible-student policies govern encounters. Those policies inherit TENANT-01 where relationship helpers are too broad.
+- Cloud buckets `case-media` and `assistant-attachments` are private. Read/insert case-media policies have clinician/current-university folder checks. Duplicate equivalent case-media read/insert policy names exist; they were not deleted. Counts and bucket privacy do not prove all storage behavior.
+- Attachments are caller-scoped, size/type/header checked, ownership checked and de-identification acknowledged. Previous assistant turns require an owner-scoped server-saved reply ID/content. No new real patient data was used.
+- Patient output uses approved fact text; candidate relevance and evidence binding reduce model errors. Prompts/filters are not a proof against all prompt injection.
+- No new raw HTML renderer was introduced. The chart theme component's CSS injection is a code-owned UI primitive; no new user input path into it was established.
+
+## Test boundaries
+
+The eight existing PGlite security tests pass for their covered rules (suspension, removed/archived relationships, former-doctor access, feedback, immutable media, invitation authority and saved replies). The **separate tenant probe fails**, correctly reporting the uncovered stale-university issue; it is not hidden or relabeled as a passing test.
+
+Accounts were deferred. Student/doctor/university-admin/platform-admin isolation, recovery/email and real private-file reads were not exercised as live users. No account, role, credential or policy was modified. Follow `DATABASE_AUDIT.md` before publishing.

@@ -12,11 +12,20 @@ const esc = (q: string) => q.replace(/[%_,()\\]/g, " ").trim();
 async function nameMap(ids: string[]) {
   const unique = [...new Set(ids.filter(Boolean))];
   if (!unique.length) return new Map<string, string>();
-  const { data } = await admin.from("profiles").select("id,display_name,email").in("id", unique);
+  const { data, error } = await admin
+    .from("profiles")
+    .select("id,display_name,email")
+    .in("id", unique);
+  if (error) throw new Error("Could not load account names.");
   return new Map((data ?? []).map((p) => [p.id, p.display_name || p.email || "—"]));
 }
 async function idsWithRole(role: Role) {
-  const { data } = await admin.from("user_roles").select("user_id").eq("role", role).limit(5000);
+  const { data, error } = await admin
+    .from("user_roles")
+    .select("user_id")
+    .eq("role", role)
+    .limit(5000);
+  if (error) throw new Error("Could not load account roles.");
   return (data ?? []).map((r) => r.user_id);
 }
 async function profileOf(userId: string) {
@@ -78,6 +87,23 @@ export async function overview(ctx: Ctx) {
       .order("created_at")
       .limit(5000),
   ]);
+  if (
+    [
+      students,
+      doctors,
+      admins,
+      cases,
+      published,
+      pending,
+      encounters,
+      completed,
+      invites,
+      suspended,
+      recent,
+      activity,
+    ].some((result) => result.error)
+  )
+    throw new Error("Could not load the platform overview. Please try again.");
   const names = await nameMap((recent.data ?? []).map((r) => r.actor_id ?? ""));
   const days = new Map<string, number>();
   for (let d = 13; d >= 0; d--)
@@ -117,6 +143,8 @@ export async function analytics(ctx: Ctx) {
     admin.from("universities").select("id,name").order("name"),
     admin.from("profiles").select("university_id").limit(5000),
   ]);
+  if (results.error || cases.error || unis.error || profiles.error)
+    throw new Error("Could not load platform analytics. Please try again.");
   const specialtyOf = new Map((cases.data ?? []).map((c) => [c.id, c.specialty]));
   const bySpecialty = new Map<string, { total: number; n: number }>();
   const bands = [0, 0, 0, 0];
@@ -192,12 +220,15 @@ export async function listUsers(ctx: Ctx, input: { tab: UserTab; q: string; page
     .range(from, from + PAGE - 1);
   if (error) throw new Error("Could not load the users.");
   const ids = data.map((p) => p.id);
-  const [{ data: roles }, { data: unis }] = await Promise.all([
+  const [roleRows, universityRows] = await Promise.all([
     ids.length
       ? admin.from("user_roles").select("user_id,role").in("user_id", ids)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
     admin.from("universities").select("id,name"),
   ]);
+  if (roleRows.error || universityRows.error) throw new Error("Could not load user details.");
+  const roles = roleRows.data;
+  const unis = universityRows.data;
   const uni = new Map((unis ?? []).map((u) => [u.id, u.name]));
   return {
     total: total ?? 0,
@@ -267,7 +298,7 @@ export async function userDetail(ctx: Ctx, userId: string) {
         .maybeSingle(),
       profile.university_id
         ? admin.from("universities").select("name").eq("id", profile.university_id).maybeSingle()
-        : Promise.resolve({ data: null }),
+        : Promise.resolve({ data: null, error: null }),
       admin
         .from("clinical_cases")
         .select("id,title,status,updated_at")
@@ -275,6 +306,12 @@ export async function userDetail(ctx: Ctx, userId: string) {
         .order("updated_at", { ascending: false })
         .limit(200),
     ]);
+  if (
+    [roles, history, asDoctor, asStudent, groups, encounters, logs, settings, uni, authored].some(
+      (result) => result.error,
+    )
+  )
+    throw new Error("Could not load account activity. Please try again.");
   const names = await nameMap([
     ...(history.data ?? []).map((h) => h.actor_id ?? ""),
     ...(asDoctor.data ?? []).map((a) => a.student_id),
@@ -573,7 +610,7 @@ export async function listDoctors(ctx: Ctx) {
           .from("profiles")
           .select("id,display_name,email,status,university_id,last_login_at,created_at")
           .in("id", ids)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
     admin
       .from("role_invitations")
       .select("id,email,university_id,created_at,accepted_at,revoked_at,expires_at,email_sent_at")
@@ -586,6 +623,15 @@ export async function listDoctors(ctx: Ctx) {
     admin.from("doctor_settings").select("doctor_id,specialties"),
     admin.from("universities").select("id,name"),
   ]);
+  if (
+    profiles.error ||
+    invitations.error ||
+    links.error ||
+    cases.error ||
+    settings.error ||
+    unis.error
+  )
+    throw new Error("Could not load doctor management data.");
   const uni = new Map((unis.data ?? []).map((u) => [u.id, u.name]));
   const spec = new Map((settings.data ?? []).map((s) => [s.doctor_id, s.specialties]));
   const active = (profiles.data ?? []).map((p) => {
@@ -689,14 +735,16 @@ export async function assignmentBoard(ctx: Ctx) {
       .limit(5000),
   ]);
   const everyone = [...new Set([...doctorIds, ...studentIds])];
-  const { data: people } = everyone.length
+  if (links.error) throw new Error("Could not load student assignments.");
+  const { data: people, error: peopleError } = everyone.length
     ? await admin
         .from("profiles")
         .select("id,display_name,email,status")
         .in("id", everyone)
         .order("email")
         .limit(5000)
-    : { data: [] };
+    : { data: [], error: null };
+  if (peopleError) throw new Error("Could not load assignment accounts.");
   const person = (id: string) => {
     const p = (people ?? []).find((x) => x.id === id);
     return {
@@ -728,6 +776,10 @@ export async function assignStudent(
     profileOf(input.doctorId),
     profileOf(input.studentId),
   ]);
+  if (!doctor.university_id || doctor.university_id !== student.university_id)
+    throw new Error("Doctor and student must belong to the same university.");
+  if (doctor.status !== "active" || student.status !== "active")
+    throw new Error("Doctor and student must both have active accounts.");
   if (!(await hasRole(input.doctorId, ["doctor"])))
     throw new Error("That account is not a doctor.");
   if (!(await hasRole(input.studentId, ["student"])))
@@ -818,7 +870,7 @@ export async function listGroups(ctx: Ctx) {
     admin.from("clinical_group_members").select("group_id,user_id,member_role").limit(10000),
     admin.from("universities").select("id,name").order("name"),
   ]);
-  if (groups.error) throw new Error("Could not load the groups.");
+  if (groups.error || members.error || unis.error) throw new Error("Could not load the groups.");
   const names = await nameMap((members.data ?? []).map((m) => m.user_id));
   const uni = new Map((unis.data ?? []).map((u) => [u.id, u.name]));
   return {
@@ -874,12 +926,14 @@ export async function setGroupMember(
   await requireSuperAdmin(ctx);
   const { data: group } = await admin
     .from("clinical_groups")
-    .select("id,name")
+    .select("id,name,university_id")
     .eq("id", input.groupId)
     .maybeSingle();
   if (!group) throw new Error("That group was not found.");
   const target = await profileOf(input.userId);
   if (input.add) {
+    if (target.status !== "active" || target.university_id !== group.university_id)
+      throw new Error("Only active members of this university can join the group.");
     const role = (await hasRole(input.userId, ["doctor"]))
       ? "doctor"
       : (await hasRole(input.userId, ["student"]))
@@ -921,7 +975,8 @@ export async function listUniversities(ctx: Ctx) {
     admin.from("profiles").select("university_id").limit(10000),
     admin.from("clinical_cases").select("university_id").limit(5000),
   ]);
-  if (unis.error) throw new Error("Could not load the universities.");
+  if (unis.error || profiles.error || cases.error)
+    throw new Error("Could not load the universities.");
   return unis.data.map((u) => ({
     ...u,
     members: (profiles.data ?? []).filter((p) => p.university_id === u.id).length,
@@ -978,17 +1033,12 @@ export async function auditLog(ctx: Ctx, input: { q: string; page: number }) {
 
 export async function getSettings(ctx: Ctx) {
   await requireSuperAdmin(ctx);
-  const { data } = await admin
+  const { data, error } = await admin
     .from("platform_settings")
     .select("student_signup_open,invitation_expiry_days,updated_at")
     .maybeSingle();
-  return (
-    data ?? {
-      student_signup_open: true,
-      invitation_expiry_days: 14,
-      updated_at: new Date().toISOString(),
-    }
-  );
+  if (error || !data) throw new Error("Could not load platform settings. Please try again.");
+  return data;
 }
 
 export async function saveSettings(

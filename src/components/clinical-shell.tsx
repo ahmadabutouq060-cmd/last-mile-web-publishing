@@ -106,7 +106,11 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
       label: tr("My assessments", "تقييماتي"),
       icon: ClipboardCheck,
     },
-    { link: linkOptions({ to: "/progress" }), label: tr("My progress", "تقدّمي"), icon: TrendingUp },
+    {
+      link: linkOptions({ to: "/progress" }),
+      label: tr("My progress", "تقدّمي"),
+      icon: TrendingUp,
+    },
     {
       link: linkOptions({ to: "/assistant" }),
       label: tr("AI study assistant", "مساعد الدراسة الذكي"),
@@ -447,7 +451,10 @@ function JoinUniversity() {
             aria-describedby="join-code-help"
           />
           <span id="join-code-help" className="muted text-xs sm:hidden">
-            {tr("Letters and numbers only; spaces are removed.", "أحرف وأرقام فقط؛ تُحذف المسافات.")}
+            {tr(
+              "Letters and numbers only; spaces are removed.",
+              "أحرف وأرقام فقط؛ تُحذف المسافات.",
+            )}
           </span>
         </div>
         <button className="primary-button" disabled={m.isPending}>

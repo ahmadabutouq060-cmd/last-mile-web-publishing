@@ -19,7 +19,16 @@ import { myStudents } from "@/lib/doctor.server";
 
 function resultFor(table: string) {
   if (table === "profiles")
-    return { data: [{ id: "student-a", display_name: "Student A", email: "a@example.test" }] };
+    return {
+      data: [
+        {
+          id: "student-a",
+          display_name: "Student A",
+          email: "a@example.test",
+          university_id: "university-a",
+        },
+      ],
+    };
   if (table === "user_roles") return { data: [{ user_id: "student-a" }] };
   if (table === "doctor_students")
     return mocks.failedTable === table

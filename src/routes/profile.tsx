@@ -183,7 +183,9 @@ function ProfileForm() {
           </Select>
         </div>
         <div className="field">
-          <label htmlFor="specialties">{tr("Specialties of interest", "التخصصات التي تهمّك")}</label>
+          <label htmlFor="specialties">
+            {tr("Specialties of interest", "التخصصات التي تهمّك")}
+          </label>
           <input
             id="specialties"
             value={form.specialties}

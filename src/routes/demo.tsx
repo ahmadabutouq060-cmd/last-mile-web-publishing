@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Odontogram } from "@/components/encounter/odontogram";
+import { demoExamLabel, Odontogram } from "@/components/encounter/odontogram";
 import { PublicPage } from "@/components/public-page";
 import { useI18n } from "@/lib/i18n";
 import { meta } from "@/lib/clinical";
@@ -199,14 +199,17 @@ export function Demo() {
               <div className="mt-3 grid gap-2">
                 {tests.map((test) => (
                   <div key={test} className="rounded-lg border border-border p-3">
-                    <span className="status-badge neutral">{test}</span>
+                    <span className="status-badge neutral">{demoExamLabel(test, lang)}</span>
                     {examResults[tooth]?.includes(test) ? (
                       <p className="mt-2 text-sm" dir="auto">
                         {resultText(tooth, test)}
                       </p>
                     ) : (
                       <button className="outlined-button mt-2" onClick={() => runTest(tooth, test)}>
-                        {tr(`Request ${test}`, `طلب فحص ${test}`)}
+                        {tr(
+                          `Request ${demoExamLabel(test, lang)}`,
+                          `طلب ${demoExamLabel(test, lang)}`,
+                        )}
                       </button>
                     )}
                   </div>
@@ -299,17 +302,7 @@ export function Demo() {
               <ul className="mt-2 grid gap-1 text-sm">
                 {tests.map((test) => (
                   <li key={test}>
-                    {examResults["25"]?.includes(test) ? "✓" : "○"}{" "}
-                    {tr(
-                      test,
-                      test === "cold"
-                        ? "اختبار البرودة"
-                        : test === "bite"
-                          ? "اختبار العض"
-                          : test === "probing"
-                            ? "السبر"
-                            : "الصورة الشعاعية",
-                    )}
+                    {examResults["25"]?.includes(test) ? "✓" : "○"} {demoExamLabel(test, lang)}
                   </li>
                 ))}
               </ul>
