@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { refreshLearning } from "@/lib/learning-cache";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ArrowRight, Check, CircleDashed, Minus, RotateCcw, X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
   Accordion,
@@ -26,8 +26,9 @@ import {
   type Teaching,
 } from "@/lib/clinical";
 import { adjustAssessment, rateAssessment, startEncounter } from "@/lib/dentbridge.functions";
+import { linkFeedbackToMessages } from "@/lib/replay";
 import { useI18n, useLabel } from "@/lib/i18n";
-import { type EncounterView, ExamResults, Transcript } from "./shared";
+import { ConversationReplay, type EncounterView, ExamResults } from "./shared";
 
 export const AREA: Record<(typeof FACT_CATEGORIES)[number], { en: string; ar: string }> = {
   chief_complaint: { en: "Chief complaint", ar: "الشكوى الرئيسية" },
@@ -112,6 +113,18 @@ export function ReportView({
   const qc = useQueryClient();
   const a = view.assessment;
   const report = a?.report;
+  const [highlightMessageId, setHighlightMessageId] = useState<string | null>(null);
+  const { messageIdByItemId } = useMemo(
+    () => linkFeedbackToMessages(view.messages, report?.categories ?? []),
+    [view.messages, report?.categories],
+  );
+  const jumpToTurn = (messageId: string) => {
+    setHighlightMessageId(messageId);
+    document.getElementById(`replay-turn-${messageId}`)?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+  };
   const start = useServerFn(startEncounter);
   const retry = useMutation({
     mutationFn: start,
@@ -217,6 +230,43 @@ export function ReportView({
         )}
       </section>
 
+      {report.incorrect.length > 0 && (
+        <section
+          className="card border-destructive/40 bg-destructive/5"
+          role="alert"
+          aria-label={tr("Patient safety alerts", "تنبيهات سلامة المريض")}
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle size={20} className="mt-0.5 shrink-0 text-destructive" />
+            <div className="min-w-0 flex-1">
+              <span className="eyebrow text-destructive">
+                {tr(
+                  "PATIENT SAFETY & RED FLAGS (SEPARATE FROM SCORE)",
+                  "سلامة المريض وعلامات الخطر (منفصلة عن الدرجة)",
+                )}
+              </span>
+              <h2 className="mt-1 font-heading text-lg font-semibold">
+                {tr(
+                  "Critical safety mistakes or red-flag omissions",
+                  "أخطاء سلامة حرجة أو إغفال لعلامات الخطر",
+                )}
+              </h2>
+              <p className="muted mt-1 text-xs">
+                {tr(
+                  "Highlighted separately from your numeric score so unsafe clinical decisions are never hidden by partial credit.",
+                  "تُعرض بشكل منفصل عن درجتك الرقمية حتى لا تُخفى القرارات السريرية غير الآمنة خلف الدرجات الجزئية.",
+                )}
+              </p>
+              <ul className="mt-3 grid list-disc gap-2 ps-5 text-sm" dir="auto">
+                {report.incorrect.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="card">
         <h2 className="card-title">{tr("Clinical rating", "التقييم السريري")}</h2>
         <p className="muted mt-1 text-xs">
@@ -246,6 +296,43 @@ export function ReportView({
         )}
       </section>
 
+      {report.incorrect.length > 0 && (
+        <section
+          className="card border-destructive/40 bg-destructive/5"
+          role="alert"
+          aria-label={tr("Patient safety alerts", "تنبيهات سلامة المريض")}
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle size={20} className="mt-0.5 shrink-0 text-destructive" />
+            <div className="min-w-0 flex-1">
+              <span className="eyebrow text-destructive">
+                {tr(
+                  "PATIENT SAFETY & RED FLAGS (SEPARATE FROM SCORE)",
+                  "سلامة المريض وعلامات الخطر (منفصلة عن الدرجة)",
+                )}
+              </span>
+              <h2 className="mt-1 font-heading text-lg font-semibold">
+                {tr(
+                  "Critical safety mistakes or red-flag omissions",
+                  "أخطاء سلامة حرجة أو إغفال لعلامات الخطر",
+                )}
+              </h2>
+              <p className="muted mt-1 text-xs">
+                {tr(
+                  "Highlighted separately from your numeric score so unsafe clinical decisions are never hidden by partial credit.",
+                  "تُعرض بشكل منفصل عن درجتك الرقمية حتى لا تُخفى القرارات السريرية غير الآمنة خلف الدرجات الجزئية.",
+                )}
+              </p>
+              <ul className="mt-3 grid list-disc gap-2 ps-5 text-sm" dir="auto">
+                {report.incorrect.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="card">
         <h2 className="card-title">
           {tr("Score by rubric criterion", "الدرجة حسب معايير التقييم")}
@@ -268,7 +355,11 @@ export function ReportView({
                 </div>
               </AccordionTrigger>
               <AccordionContent>
-                <CategoryDetail c={c} />
+                <CategoryDetail
+                  c={c}
+                  messageIdByItemId={messageIdByItemId}
+                  onJumpToTurn={jumpToTurn}
+                />
                 {canReview && (
                   <AdjustForm assessmentId={a.id} encounterId={view.encounter.id} category={c} />
                 )}
@@ -344,6 +435,17 @@ export function ReportView({
       )}
 
       <section className="card">
+        <h2 className="card-title">{tr("Conversation replay", "إعادة عرض المحادثة")}</h2>
+        <p className="muted mb-4 mt-1 text-xs">
+          {tr(
+            "Review your full transcript, questions asked, missed questions, examinations, and rubric feedback linked to each turn.",
+            "راجع المحادثة الكاملة، والأسئلة التي طرحتها، والأسئلة الفائتة، والفحوص، وتغذية التقييم المرتبطة بكل مداخلة.",
+          )}
+        </p>
+        <ConversationReplay view={view} highlightMessageId={highlightMessageId} />
+      </section>
+
+      <section className="card">
         <h2 className="card-title">{tr("Attempt record", "سجل المحاولة")}</h2>
         <Accordion type="multiple" className="mt-2">
           <AccordionItem value="submission">
@@ -367,14 +469,6 @@ export function ReportView({
             <AccordionTrigger>{tr("Examinations requested", "الفحوص المطلوبة")}</AccordionTrigger>
             <AccordionContent>
               <ExamResults view={view} />
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="chat">
-            <AccordionTrigger>{tr("Conversation", "المحادثة")}</AccordionTrigger>
-            <AccordionContent>
-              <div className="max-h-[520px] overflow-auto pe-1">
-                <Transcript view={view} />
-              </div>
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="notes">
@@ -511,7 +605,15 @@ function TeachingReport({ t }: { t: Teaching }) {
   );
 }
 
-function CategoryDetail({ c }: { c: ReportCategory }) {
+function CategoryDetail({
+  c,
+  messageIdByItemId = {},
+  onJumpToTurn,
+}: {
+  c: ReportCategory;
+  messageIdByItemId?: Record<string, string>;
+  onJumpToTurn?: (messageId: string) => void;
+}) {
   const { tr } = useI18n();
   const icon = {
     met: <Check size={15} className="text-primary" />,
@@ -541,6 +643,18 @@ function CategoryDetail({ c }: { c: ReportCategory }) {
                 {i.evidence && (
                   <p className="muted mt-1 text-xs">
                     {tr("Evidence:", "الدليل:")} {i.evidence}
+                    {messageIdByItemId[i.id] && onJumpToTurn && (
+                      <>
+                        {" "}
+                        <button
+                          type="button"
+                          className="text-button !inline !p-0 text-xs"
+                          onClick={() => onJumpToTurn(messageIdByItemId[i.id]!)}
+                        >
+                          {tr("View in replay", "عرض في المحادثة")}
+                        </button>
+                      </>
+                    )}
                   </p>
                 )}
               </div>

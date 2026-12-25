@@ -39,6 +39,13 @@ import {
 import { Switch } from "@/components/ui/switch";
 import type { Lang } from "@/lib/clinical";
 import {
+  buildSpeechFormData,
+  decodeAudioObjectUrl,
+  startBrowserVoiceCapture,
+  voiceRecordingSupported,
+  type VoiceState,
+} from "@/lib/voice";
+import {
   endInterview,
   requestExamination,
   requestHint,
@@ -146,8 +153,7 @@ export function InterviewRoom({ view }: { view: EncounterView }) {
             toast.error(r.error);
             return;
           }
-          const bytes = Uint8Array.from(atob(r.base64), (c) => c.charCodeAt(0));
-          url = URL.createObjectURL(new Blob([bytes], { type: r.contentType }));
+          url = decodeAudioObjectUrl(r.base64, r.contentType);
           audioCache.current.set(messageId, url);
         } catch (e) {
           toast.error(
@@ -195,15 +201,11 @@ export function InterviewRoom({ view }: { view: EncounterView }) {
   }, [last, pending, autoSpeak, play]);
 
   /* Voice input */
-  const [voice, setVoice] = useState<"idle" | "recording" | "transcribing">("idle");
-  const recorder = useRef<MediaRecorder | null>(null);
+  const [voice, setVoice] = useState<VoiceState>("idle");
+  const recorder = useRef<{ stop: () => void } | null>(null);
   const transcribeFn = useServerFn(transcribeVoice);
   async function startRecording() {
-    if (
-      typeof navigator === "undefined" ||
-      !navigator.mediaDevices?.getUserMedia ||
-      typeof MediaRecorder === "undefined"
-    ) {
+    if (!voiceRecordingSupported()) {
       toast.error(
         tr(
           "Voice input is not supported in this browser. You can still type your question.",
@@ -213,47 +215,30 @@ export function InterviewRoom({ view }: { view: EncounterView }) {
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const rec = new MediaRecorder(stream);
-      const chunks: Blob[] = [];
-      rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-      rec.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
-        if (blob.size < 1024) {
+      recorder.current = await startBrowserVoiceCapture({
+        onTooShort: () => {
           setVoice("idle");
           toast.error(
             tr("That recording was too short. Try again.", "التسجيل قصير جدًا. حاول مرة أخرى."),
           );
-          return;
-        }
-        setVoice("transcribing");
-        try {
-          const form = new FormData();
-          form.append(
-            "file",
-            new File(
-              [blob],
-              `question.${(rec.mimeType || "audio/webm").includes("mp4") ? "mp4" : "webm"}`,
-              { type: blob.type },
-            ),
-          );
-          form.append("lang", lang);
-          const r = await transcribeFn({ data: form });
-          if (r.ok) setQuestion((q) => (q ? `${q} ${r.text}` : r.text));
-          else toast.error(r.error);
-        } catch (e) {
-          toast.error(
-            e instanceof Error
-              ? e.message
-              : tr("Could not understand the recording.", "تعذّر فهم التسجيل."),
-          );
-        } finally {
-          setVoice("idle");
-        }
-      };
-      recorder.current = rec;
-      rec.start();
+        },
+        onReady: async (file) => {
+          setVoice("transcribing");
+          try {
+            const r = await transcribeFn({ data: buildSpeechFormData(file, lang) });
+            if (r.ok) setQuestion((q) => (q ? `${q} ${r.text}` : r.text));
+            else toast.error(r.error);
+          } catch (e) {
+            toast.error(
+              e instanceof Error
+                ? e.message
+                : tr("Could not understand the recording.", "تعذّر فهم التسجيل."),
+            );
+          } finally {
+            setVoice("idle");
+          }
+        },
+      });
       setVoice("recording");
     } catch {
       toast.error(
@@ -653,6 +638,28 @@ export function InterviewRoom({ view }: { view: EncounterView }) {
               <Send size={17} className="flip-rtl" />
             </button>
           </form>
+          {(voice !== "idle" || speakingId) && (
+            <div
+              className="muted flex items-center justify-between gap-2 px-4 pt-2 text-xs"
+              role="status"
+            >
+              <span>
+                {voice === "recording"
+                  ? tr(
+                      "Microphone active — recording your question.",
+                      "الميكروفون نشط — جارٍ تسجيل سؤالك.",
+                    )
+                  : voice === "transcribing"
+                    ? tr("Transcribing voice input…", "جارٍ تحويل الصوت إلى نص…")
+                    : tr("Playing patient response audio…", "جارٍ تشغيل صوت رد المريض…")}
+              </span>
+              {speakingId && (
+                <button type="button" className="text-button !p-0 text-xs" onClick={stopAudio}>
+                  {tr("Stop audio", "إيقاف الصوت")}
+                </button>
+              )}
+            </div>
+          )}
           <p className="chat-caption !text-xs">
             {tr(
               "Simulated patient for education. Never enter real patient information.",

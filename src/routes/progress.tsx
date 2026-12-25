@@ -11,6 +11,7 @@ import {
 import { EmptyState, PageHeading, Stat } from "@/components/clinical-shell";
 import { RolePage, Section, privateHead } from "@/components/role-ui";
 import { useDashboard } from "@/hooks/use-dashboard";
+import { PASS_MARK } from "@/lib/clinical";
 import { useI18n, useLabel } from "@/lib/i18n";
 import { RankEmblem } from "@/components/rank-emblem";
 
@@ -92,21 +93,54 @@ function Progress() {
         </Section>
         <Section title={tr("Skills", "المهارات")}>
           <ul className="grid gap-3 text-sm">
-            {data.skills.map((s) => (
-              <li key={s.key}>
-                <div className="flex justify-between gap-3">
-                  <span>{s.category}</span>
-                  <strong>{s.percent}%</strong>
-                </div>
-                <div className="mt-1 h-1.5 rounded-full bg-accent">
-                  <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${s.percent}%` }}
-                  />
-                </div>
-              </li>
-            ))}
+            {data.skills.map((s) => {
+              const strong = s.percent >= PASS_MARK;
+              return (
+                <li key={s.key}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium">{s.category}</span>
+                    <span className="flex items-center gap-2">
+                      <span className="muted text-xs">
+                        {tr(`${s.attempts} assessed`, `${s.attempts} تقييمات`)}
+                        {s.low_count > 0
+                          ? ` · ${tr(`${s.low_count} low`, `${s.low_count} منخفض`)}`
+                          : ""}
+                      </span>
+                      <span
+                        className={`status-badge text-[11px] ${strong ? "approved" : "pending"}`}
+                      >
+                        {strong ? tr("On track", "مسار جيد") : tr("Needs focus", "يحتاج تركيزًا")}
+                      </span>
+                      <strong>{s.percent}%</strong>
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 rounded-full bg-accent">
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${s.percent}%` }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
           </ul>
+          {data.adaptive.repeated.length > 0 && (
+            <div className="mt-5 border-t border-border pt-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {tr("Repeatedly missed areas", "جوانب تكرّر إغفالها")}
+              </h3>
+              <ul className="mt-2 grid gap-1.5 text-xs">
+                {data.adaptive.repeated.map((r) => (
+                  <li key={`${r.kind}-${r.key}`} className="flex justify-between gap-2">
+                    <span>{r.label}</span>
+                    <span className="muted">
+                      {r.count} / {r.of} {tr("attempts", "محاولات")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </Section>
         <Section title={tr("By specialty", "حسب التخصص")}>
           <ul className="grid gap-2 text-sm">

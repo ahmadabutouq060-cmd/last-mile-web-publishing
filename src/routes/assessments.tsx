@@ -49,10 +49,12 @@ function List() {
         tr("Attempt", "المحاولة"),
         tr("Date", "التاريخ"),
         tr("Score", "الدرجة"),
+        tr("Communication", "التواصل"),
+        tr("Clinical reasoning", "التفكير السريري"),
         tr("Doctor review", "مراجعة الطبيب"),
         "",
       ]}
-      min={720}
+      min={860}
     >
       {rows.map((a) => (
         <tr key={a.id}>
@@ -62,6 +64,8 @@ function List() {
           <td>
             <strong className={(a.score ?? 0) >= PASS_MARK ? "text-primary" : ""}>{a.score}</strong>
           </td>
+          <td>{a.communication_percent != null ? `${a.communication_percent}%` : "—"}</td>
+          <td>{a.reasoning_percent != null ? `${a.reasoning_percent}%` : "—"}</td>
           <td>
             {a.review ? label(a.review) : "—"}
             {a.clinical_rating ? ` · ${label(a.clinical_rating)}` : ""}

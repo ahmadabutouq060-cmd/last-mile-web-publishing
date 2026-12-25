@@ -1113,6 +1113,8 @@ export async function studentDashboard(ctx: Ctx) {
   const bySpecialty = new Map<string, { total: number; count: number }>();
   const attempts = encounters.data.map((e) => {
     const a = Array.isArray(e.assessment_results) ? e.assessment_results[0] : e.assessment_results;
+    let communication_percent: number | null = null;
+    let reasoning_percent: number | null = null;
     if (a) {
       const report = reportSchema.safeParse(a.report);
       if (report.success) {
@@ -1123,6 +1125,10 @@ export async function studentDashboard(ctx: Ctx) {
           s.seen += 1;
           if (c.maximum > 0 && c.score / c.maximum < 0.6) s.low += 1;
           sums.set(c.key, s);
+          if (c.key === "communication" && c.maximum > 0)
+            communication_percent = Math.round((100 * c.score) / c.maximum);
+          if (c.key === "reasoning" && c.maximum > 0)
+            reasoning_percent = Math.round((100 * c.score) / c.maximum);
         }
         for (const [area, v] of Object.entries(report.data.coverage)) {
           if (!v.total) continue;
@@ -1153,6 +1159,8 @@ export async function studentDashboard(ctx: Ctx) {
       score: a ? Number(a.score) : null,
       review: a?.status ?? null,
       clinical_rating: a?.clinical_rating ?? null,
+      communication_percent,
+      reasoning_percent,
     };
   });
   const skills = [...sums.entries()]
@@ -1160,6 +1168,8 @@ export async function studentDashboard(ctx: Ctx) {
       key,
       category: s.category,
       percent: s.max ? Math.round((100 * s.got) / s.max) : 0,
+      attempts: s.seen,
+      low_count: s.low,
     }))
     .sort((a, b) => b.percent - a.percent);
   const scored = attempts.filter((a) => a.score != null).reverse();
