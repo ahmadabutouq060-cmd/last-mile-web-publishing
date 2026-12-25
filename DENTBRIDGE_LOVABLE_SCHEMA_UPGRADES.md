@@ -2,6 +2,7 @@
 
 > **IMPORTANT (`AGENTS.md`)**: Do **not** manually add or edit files in `supabase/migrations/` or `drizzle/`.
 > Schema changes, RLS policies, and Storage buckets must be applied through **Lovable Cloud** (staging first, then verified before production).
+> **Ready-to-apply SQL reference**: [`docs/LOVABLE_CLOUD_ADDITIVE_SCHEMA.sql`](./docs/LOVABLE_CLOUD_ADDITIVE_SCHEMA.sql) (syntax, FKs, `UNIQUE` constraints, indexes, and 2-university RLS validated in isolated PGlite via `src/test/additive-schema-proposal.test.ts`).
 > **Status**: Proposal only — **NOT applied to any live database yet.**
 
 ---
