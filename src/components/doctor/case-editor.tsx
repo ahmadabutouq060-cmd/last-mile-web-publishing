@@ -514,9 +514,7 @@ export function CaseEditor({
             }
           >
             <Play size={15} />
-            {test.isPending
-              ? tr("Opening…", "جارٍ الفتح…")
-              : tr("Test the patient", "تجربة المريض")}
+            {test.isPending ? tr("Opening…", "جارٍ الفتح…") : tr("Test the patient", "تجربة المريض")}
           </button>
         )}
         <button

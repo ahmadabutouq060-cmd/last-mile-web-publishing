@@ -451,10 +451,7 @@ function JoinUniversity() {
             aria-describedby="join-code-help"
           />
           <span id="join-code-help" className="muted text-xs sm:hidden">
-            {tr(
-              "Letters and numbers only; spaces are removed.",
-              "أحرف وأرقام فقط؛ تُحذف المسافات.",
-            )}
+            {tr("Letters and numbers only; spaces are removed.", "أحرف وأرقام فقط؛ تُحذف المسافات.")}
           </span>
         </div>
         <button className="primary-button" disabled={m.isPending}>

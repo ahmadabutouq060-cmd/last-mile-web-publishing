@@ -157,10 +157,7 @@ function XpHistory() {
       <h2 className="card-title">{tr("Recent XP transactions", "سجل نقاط الخبرة الأخير")}</h2>
       {xp.transactions.length === 0 ? (
         <p className="muted mt-2 text-sm">
-          {tr(
-            "Complete an encounter to earn verified XP.",
-            "أكمل مقابلة لاكتساب نقاط خبرة موثّقة.",
-          )}
+          {tr("Complete an encounter to earn verified XP.", "أكمل مقابلة لاكتساب نقاط خبرة موثّقة.")}
         </p>
       ) : (
         <ul className="mt-3 grid divide-y divide-border text-sm">

@@ -1,0 +1,21 @@
+# DENTBRIDGE — Final Security Audit
+
+**Production approval remains BLOCKED until TENANT-01 is applied in Lovable Cloud staging and verified against live 2-university accounts.**
+
+## Findings Summary
+
+| ID            | Severity                   | Status                                                | Evidence / Action                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------- | -------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **TENANT-01** | **High (Release Blocker)** | **SQL Repair Validated Offline — Pending Live Apply** | Live `my_group_ids()` and `visible_student_ids()` omit current university equality on direct (`doctor_students`) and group (`clinical_group_members`/`clinical_groups`) links. Prepared `docs/TENANT_01_RLS_REPAIR.sql` and validated via `src/test/tenant-01-repair-proposal.test.ts` (confirmed **1 leaked row before repair → 0 leaked rows after repair**, and moved student loses old group membership immediately). **Not yet applied to live Supabase.** |
+| **AUTH-01**   | High                       | **Fixed in code (`de6f21b`)**                         | Fail-closed `assertActive` and provisioning checks verified by `account-hardening.test.ts`.                                                                                                                                                                                                                                                                                                                                                                     |
+| **COST-01**   | Medium                     | **Open (External)**                                   | No durable per-user/university AI quota table yet; gateway throttling only.                                                                                                                                                                                                                                                                                                                                                                                     |
+| **DEP-01**    | Low                        | **Open**                                              | Transitive `katex` advisory (`GHSA-238p-pmpm-9mq7`, `<0.18.2`) documented in `audit/dependency-audit.json`.                                                                                                                                                                                                                                                                                                                                                     |
+
+## Security Controls Verified
+
+- **73/73** server functions enforce `.middleware([requireAccount])` or `.middleware([requireSupabaseAuth])`.
+- App-level cross-university guards verified by `src/test/tenant-guards.test.ts`.
+- Migration `0003` existing RLS checks verified by `src/test/selected-security-policies.test.ts` (8/8).
+- Additive 13-structure schema RLS verified by `src/test/additive-schema-proposal.test.ts` (5/5).
+- Public `.env` contains only publishable client identifiers (`SUPABASE_PROJECT_ID`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, and `VITE_*` mirrors); zero server secrets in `src/`.
+- Live buckets `case-media` and `assistant-attachments` are confirmed private in `audit/live-observations.json`.
