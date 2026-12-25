@@ -93,8 +93,12 @@ function Home() {
           className="h-40 w-full object-cover md:h-full"
         />
       </section>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <Stat label={tr("MY STUDENTS", "طلابي")} value={students.length} />
+        <Stat
+          label={tr("DRAFT CASES", "حالات مسودة")}
+          value={data.cases.filter((c) => c.status === "Draft").length}
+        />
         <Stat
           label={tr("CASES AWAITING REVIEW", "حالات بانتظار المراجعة")}
           value={data.cases.filter((c) => c.status === "Under Review").length}

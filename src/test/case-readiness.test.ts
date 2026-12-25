@@ -18,6 +18,7 @@ const complete = casePayloadSchema.parse({
     age: 23,
     chiefComplaint: "A fictional complaint.",
     chiefComplaint_ar: "شكوى خيالية.",
+    portrait: "/test/fictional-patient.webp",
   },
   personality: "Calm and cooperative.",
   facts: ["medical", "medications", "allergies", "hpi", "pain"].map((category) => ({
@@ -33,6 +34,7 @@ const complete = casePayloadSchema.parse({
       name: "Cold test",
       result: "A predefined educational result.",
       result_ar: "نتيجة تعليمية محددة مسبقًا.",
+      image_path: "/test/fictional-case-image.webp",
     },
   ],
   pulpal_diagnosis: "Fictional teaching key",
@@ -51,6 +53,15 @@ const complete = casePayloadSchema.parse({
 describe("Case readiness before publication and grading", () => {
   it("accepts an author-completed bilingual case without inventing medical facts", () => {
     expect(publicationProblems(complete)).toEqual([]);
+  });
+  it("requires a patient portrait and at least one case image before publication", () => {
+    const problems = publicationProblems({
+      ...complete,
+      identity: { ...complete.identity, portrait: "" },
+      examinations: complete.examinations.map((exam) => ({ ...exam, image_path: "" })),
+    });
+    expect(problems.some((problem) => problem.includes("fictional patient portrait"))).toBe(true);
+    expect(problems.some((problem) => problem.includes("doctor-reviewed case image"))).toBe(true);
   });
   it("blocks the incomplete legacy rubric before the final answer is locked", () => {
     expect(assessmentProblems(DEFAULT_RUBRIC)).toHaveLength(5);

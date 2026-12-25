@@ -178,6 +178,8 @@ function Workspace() {
                           references: "Verified ref",
                           arabic: "Arabic",
                           rubric: "Rubric",
+                          patient_image: "Patient image",
+                          case_image: "Case image",
                           other: "Review details",
                         } as const
                       )[key],
@@ -190,6 +192,8 @@ function Workspace() {
                           references: "مرجع موثق",
                           arabic: "العربية",
                           rubric: "التقييم",
+                          patient_image: "صورة المريض",
+                          case_image: "صورة الحالة",
                           other: "تفاصيل المراجعة",
                         } as const
                       )[key],

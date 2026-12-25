@@ -222,8 +222,9 @@ export function verifiedReferences(list: unknown): string[] {
 export function reviewChecklist(p: {
   topic: string;
   objectives: string[];
+  identity: { portrait: string };
   facts: { critical: boolean; answer_ar: string }[];
-  examinations: { recommended: boolean }[];
+  examinations: { recommended: boolean; image_path: string }[];
   negative_findings: string[];
   common_mistakes: string[];
   references: { verified: boolean }[];
@@ -234,6 +235,12 @@ export function reviewChecklist(p: {
     { key: "topic", tab: "overview", ok: p.topic.trim().length > 0 },
     { key: "objectives", tab: "overview", ok: p.objectives.length > 0 },
     { key: "critical", tab: "facts", ok: p.facts.some((f) => f.critical) },
+    { key: "patient_image", tab: "patient", ok: Boolean(p.identity.portrait.trim()) },
+    {
+      key: "case_image",
+      tab: "exams",
+      ok: p.examinations.some((e) => Boolean(e.image_path.trim())),
+    },
     { key: "arabic", tab: "facts", ok: p.facts.every((f) => f.answer_ar.trim().length > 0) },
     { key: "indicated", tab: "exams", ok: p.examinations.some((e) => e.recommended) },
     { key: "negatives", tab: "key", ok: p.negative_findings.length > 0 },

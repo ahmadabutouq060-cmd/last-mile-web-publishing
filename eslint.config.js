@@ -6,7 +6,16 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi", ".oj-cache"] },
+  {
+    ignores: [
+      "dist",
+      ".output",
+      ".vinxi",
+      ".oj-cache",
+      // The generated CommonJS model contract is not accepted by the TS parser.
+      "src/generated/ai-gateway/models.d.cts",
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -37,4 +46,22 @@ export default tseslint.config(
     },
   },
   eslintPluginPrettier,
+  {
+    // Keep generated integration files available to ESLint's other rules, but
+    // leave their formatting to the generators that own them.
+    files: [
+      "src/generated/ai-gateway/models.d.cts",
+      "src/generated/ai-gateway/models.d.ts",
+      "src/integrations/supabase/auth-attacher.ts",
+      "src/integrations/supabase/auth-middleware.ts",
+      "src/integrations/supabase/client.server.ts",
+      "src/integrations/supabase/client.ts",
+      "src/integrations/supabase/cron-auth.ts",
+      "src/integrations/supabase/previewAuthStorage.ts",
+      "src/integrations/supabase/types.ts",
+    ],
+    rules: {
+      "prettier/prettier": "off",
+    },
+  },
 );

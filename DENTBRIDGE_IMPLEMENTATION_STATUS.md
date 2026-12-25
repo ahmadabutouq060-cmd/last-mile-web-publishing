@@ -1,0 +1,27 @@
+# DENTBRIDGE implementation status
+
+**Canonical source:** private `ahmadabutouq060-cmd/last-mile-web-publishing` repository.
+
+**Working branch:** `codex/dashboard-reliability`.
+
+**Starting revision for this continuation:** `01ee8fe86867022bc11ec46116f4e46c58ed8076`.
+
+**Final revision:** recorded in `DENTBRIDGE_FINAL_DELIVERY_REPORT.md` after the final verification commit.
+
+| Area                                    | Status                                                | Evidence and limit                                                                                                                                                                                                              |
+| --------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Doctor dashboard reliability            | COMPLETE AND TESTED LOCALLY                           | Assignment and assessment query errors are surfaced instead of becoming false zero counts; draft counts and empty-state actions are present. Unit tests cover these paths.                                                      |
+| Canonical invitation redirect           | IMPLEMENTED AND TESTED LOCALLY                        | Server helper accepts configured HTTPS `APP_URL`, rejects non-loopback HTTP and path/query/userinfo variants, and ignores hosted request-host origins. Hosted mail delivery is unverified.                                      |
+| Authentication and university roles     | IMPLEMENTED — HOSTED VERIFICATION REQUIRED            | Existing server authorization and tenant checks remain. No authorized student/doctor/admin credentials or two-university staging environment were available.                                                                    |
+| Case lifecycle and faculty approval     | IMPLEMENTED — HOSTED VERIFICATION REQUIRED            | Existing draft/review/approve/publish flow remains. No live RLS test or clinician review was performed.                                                                                                                         |
+| Case images                             | IMPLEMENTED — HOSTED STORAGE/CLINICAL REVIEW REQUIRED | Patient portrait generation and examination image upload exist. Publication requires a portrait and reviewed examination image. This does not prove an image is radiographic evidence or clinically correct.                    |
+| Rank emblems                            | IMPLEMENTED AND TESTED LOCALLY                        | Four responsive vector rank emblems appear on progress and achievement screens.                                                                                                                                                 |
+| Dinti                                   | PARTIALLY IMPLEMENTED                                 | A one-step English/Arabic guided hint is kept separate from the patient, does not receive answer-key content in its model payload, and has leakage/error regressions. Source retrieval and post-submission tutoring are absent. |
+| Course material ingestion               | NOT IMPLEMENTED — LOVABLE/PROVIDER WORK REQUIRED      | There is no PDF/DOCX/PPTX upload, extraction job, passage review, source-to-field citation, malware scan or OCR pipeline in the current app. A staged additive schema and RLS/Storage proposal is in `LOVABLE-FOLLOW-UP.md`.    |
+| Image provenance and annotation         | PARTIALLY IMPLEMENTED                                 | Current image association/readiness exists. Durable origin, case-version review history, radiograph reference regions and student annotation comparison require Lovable schema plus server/UI work.                             |
+| Academic requirements and help requests | NOT IMPLEMENTED                                       | Detailed additive table, role, index, RLS and storage requirements are proposed; not applied or wired into the app.                                                                                                             |
+| Playwright end-to-end tests             | NOT IMPLEMENTED                                       | No Playwright configuration or isolated hosted test accounts were available. Unit tests cannot stand in for authenticated E2E tests.                                                                                            |
+| Production configuration and deployment | BLOCKED BY OWNER CONFIRMATION                         | The Lovable app and Supabase dashboard identifiers differ. The working branch is not claimed to be deployed; no routing, database or production setting was changed.                                                            |
+| Secret hygiene                          | IMPLEMENTED LOCALLY                                   | Blank `.env.example` and ignore rules added. Existing `.env` file remains on disk; its Git tracking is removed on this branch and the ZIP excludes it. No secret values were printed.                                           |
+
+See `DENTBRIDGE_TEST_REPORT.md` for actual local checks and `DENTBRIDGE_FINAL_DELIVERY_REPORT.md` for the hosted-verification and owner-action boundaries.

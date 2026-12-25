@@ -1,4 +1,5 @@
 import { supabaseAdmin as admin } from "@/integrations/supabase/client.server";
+import { canonicalAppOrigin } from "@/lib/app-url.server";
 
 export type InvitationEmailResult = {
   sent: boolean;
@@ -11,8 +12,16 @@ export type InvitationEmailResult = {
  */
 export async function sendInvitationEmail(email: string): Promise<InvitationEmailResult> {
   try {
-    const { getRequest } = await import("@tanstack/react-start/server");
-    const origin = new URL(getRequest().url).origin;
+    let requestUrl: string | undefined;
+    if (!process.env["APP_URL"]?.trim()) {
+      const { getRequest } = await import("@tanstack/react-start/server");
+      requestUrl = getRequest().url;
+    }
+    const origin = canonicalAppOrigin(
+      process.env["APP_URL"],
+      requestUrl,
+      process.env["NODE_ENV"] === "development",
+    );
     const result = await admin.auth.admin.inviteUserByEmail(email, {
       redirectTo: `${origin}/reset-password`,
     });

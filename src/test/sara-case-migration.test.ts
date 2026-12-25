@@ -37,7 +37,7 @@ describe("approveAndPublishCase partial-failure handling", () => {
 });
 
 describe("Sara, 34 — tooth 25 SQL migration readiness", () => {
-  it("parses cleanly against casePayloadSchema and has zero publicationProblems", () => {
+  it("keeps the imported draft blocked until its patient and case images are added", () => {
     const jsonbBlocks = [...sql.matchAll(/\$dbj\$([\s\S]*?)\$dbj\$::jsonb/g)].map((m) =>
       JSON.parse(m[1]!),
     );
@@ -138,6 +138,11 @@ describe("Sara, 34 — tooth 25 SQL migration readiness", () => {
 
     expect(references).toHaveLength(2);
     expect(references.every((r: { verified: boolean }) => r.verified)).toBe(true);
-    expect(publicationProblems(payload)).toEqual([]);
+    expect(publicationProblems(payload)).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("fictional patient portrait"),
+        expect.stringContaining("doctor-reviewed case image"),
+      ]),
+    );
   });
 });

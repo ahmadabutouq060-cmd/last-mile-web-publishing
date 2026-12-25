@@ -26,6 +26,11 @@ export function CaseQueue() {
           "Cases submitted for review, and approved cases not yet published, appear here.",
           "تظهر هنا الحالات المرسلة للمراجعة والحالات المعتمدة غير المنشورة بعد.",
         )}
+        action={
+          <Link to="/review/$id" params={{ id: "new" }} className="primary-button">
+            {tr("Create a case", "أنشئ حالة")}
+          </Link>
+        }
       />
     );
   return (
@@ -73,6 +78,11 @@ export function AssessmentList({ onlyPending = false }: { onlyPending?: boolean 
           "When your students submit an encounter, it appears here.",
           "عندما يرسل طلابك مقابلة تظهر هنا.",
         )}
+        action={
+          <Link to="/doctor/students" className="outlined-button">
+            {tr("View my students", "عرض طلابي")}
+          </Link>
+        }
       />
     );
   return (

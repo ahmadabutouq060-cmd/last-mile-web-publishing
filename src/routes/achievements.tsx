@@ -5,6 +5,7 @@ import { RolePage, privateHead } from "@/components/role-ui";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { earnedAchievements } from "@/lib/clinical";
 import { useI18n } from "@/lib/i18n";
+import { RankEmblem } from "@/components/rank-emblem";
 
 export const Route = createFileRoute("/achievements")({
   component: Page,
@@ -23,8 +24,28 @@ function Page() {
           "تُكتسب من مقابلاتك المكتملة.",
         )}
       />
+      <CurrentRank />
       <Badges />
     </RolePage>
+  );
+}
+
+function CurrentRank() {
+  const { tr } = useI18n();
+  const data = useDashboard();
+  return (
+    <section className="card mb-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p className="eyebrow">{tr("CURRENT PRACTICE RANK", "رتبة التدريب الحالية")}</p>
+        <p className="muted mt-1 text-sm">
+          {tr(
+            "Your suggested case level adapts to your recent scores.",
+            "يتكيّف مستوى الحالات المقترح مع درجاتك الأخيرة.",
+          )}
+        </p>
+      </div>
+      <RankEmblem level={data.adaptive.target} />
+    </section>
   );
 }
 

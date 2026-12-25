@@ -195,6 +195,12 @@ export const generateCaseDraft = createServerFn({ method: "POST" })
     }),
   )
   .handler(({ data, context }) => recoverable(() => casework.generateDraft(context, data)));
+export const generatePatientPortrait = createServerFn({ method: "POST" })
+  .middleware([requireAccount])
+  .validator(z.object({ age: z.number().int().min(1).max(110), sex: z.enum(["male", "female"]) }))
+  .handler(({ data, context }) =>
+    recoverable(() => casework.generatePatientPortrait(context, data)),
+  );
 export const adjustAssessment = createServerFn({ method: "POST" })
   .middleware([requireAccount])
   .validator(
