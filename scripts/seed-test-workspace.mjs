@@ -7,13 +7,13 @@ for (const path of [".env.local", ".env"]) if (existsSync(path)) process.loadEnv
 const tag = "dentbridge-qa-20261225";
 const accounts = [
   {
-    email: "qa.student.20261225@dentbridge.test",
+    email: process.env.TEST_STUDENT_EMAIL?.trim().toLowerCase(),
     name: "QA Student / طالب تجريبي",
     role: "student",
     password: process.env.TEST_STUDENT_PASSWORD,
   },
   {
-    email: "qa.doctor.20261225@dentbridge.test",
+    email: process.env.TEST_DOCTOR_EMAIL?.trim().toLowerCase(),
     name: "QA Doctor / دكتور تجريبي",
     role: "doctor",
     password: process.env.TEST_DOCTOR_PASSWORD,
@@ -39,6 +39,8 @@ for (const name of [
   "SUPABASE_URL",
   "SUPABASE_SERVICE_ROLE_KEY",
   "TEST_UNIVERSITY_ID",
+  "TEST_STUDENT_EMAIL",
+  "TEST_DOCTOR_EMAIL",
   "TEST_STUDENT_PASSWORD",
   "TEST_DOCTOR_PASSWORD",
 ])
@@ -46,6 +48,18 @@ for (const name of [
     throw new Error(
       `Missing ${name}. Configure locally or in server Secrets; never paste values into chat or git.`,
     );
+if (
+  accounts.some(
+    ({ email }) =>
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email) ||
+      /\.(test|invalid|localhost|example)$/iu.test(email),
+  )
+)
+  throw new Error(
+    "Use real email addresses you control. Lovable rejects reserved placeholder domains.",
+  );
+if (accounts[0].email === accounts[1].email)
+  throw new Error("Use distinct student and doctor addresses.");
 if (accounts.some(({ password }) => password.length < 16))
   throw new Error("Use separate test passwords of at least 16 characters.");
 const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {

@@ -19,7 +19,13 @@ export async function startBrowserVoiceCapture(handlers: {
   onTooShort: () => void;
 }): Promise<{ stop: () => void }> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const rec = new MediaRecorder(stream);
+  let rec: MediaRecorder;
+  try {
+    rec = new MediaRecorder(stream);
+  } catch (error) {
+    stream.getTracks().forEach((track) => track.stop());
+    throw error;
+  }
   const chunks: Blob[] = [];
   rec.ondataavailable = (e) => {
     if (e.data.size) chunks.push(e.data);
@@ -35,7 +41,12 @@ export async function startBrowserVoiceCapture(handlers: {
     const ext = mime.includes("mp4") ? "mp4" : "webm";
     await handlers.onReady(new File([blob], `question.${ext}`, { type: blob.type }));
   };
-  rec.start();
+  try {
+    rec.start();
+  } catch (error) {
+    stream.getTracks().forEach((track) => track.stop());
+    throw error;
+  }
   return {
     stop: () => {
       if (rec.state !== "inactive") rec.stop();

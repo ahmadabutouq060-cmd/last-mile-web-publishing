@@ -17,12 +17,14 @@ const directory = resolve(process.argv[2] ?? "test-data");
 await mkdir(directory, { recursive: true });
 const accounts = [
   {
-    email: "qa.student.20261225@dentbridge.test",
+    email: null,
+    required_environment: "TEST_STUDENT_EMAIL",
     display_name: "QA Student / طالب تجريبي",
     role: "student",
   },
   {
-    email: "qa.doctor.20261225@dentbridge.test",
+    email: null,
+    required_environment: "TEST_DOCTOR_EMAIL",
     display_name: "QA Doctor / دكتور تجريبي",
     role: "doctor",
   },
