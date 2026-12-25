@@ -27,6 +27,8 @@ Lovable project: `a1476705-7bf8-4dc6-9921-8408fece312c`. Repository: `ahmadabuto
 
 ## Remaining operator actions
 
+GitHub PR #6 currently exposes only a **skipped Supabase Preview** check; no successful hosted preview or GitHub-run code CI was observed. That check links to Supabase project `egiopibzdkjbbxhwqyxt`, a different reference from the repository alias. This integration reference alone does not identify the app's runtime backend. Verify the integration and canonical runtime together; do not repoint either automatically. The passing code checks in this report were run locally.
+
 1. Review the PR and its blocked release gates. Do not merge automatically.
 2. Use Lovable's approved staging workflow to repair relationships/RLS and apply reviewed schema. Never run a competing duplicate-table plan from older documents.
 3. When accounts are resumed, use real owner-controlled addresses and isolated university data. Reserved `.test` addresses were rejected; no account was created.
