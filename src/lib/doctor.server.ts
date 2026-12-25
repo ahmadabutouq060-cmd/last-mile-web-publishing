@@ -379,6 +379,8 @@ export async function myLearning(ctx: Ctx) {
       .eq("status", "Completed")
       .limit(1000),
   ]);
+  if (groups.error || work.error || feedback.error || links.error || done.error)
+    throw new Error("Could not load your learning activity. Please try again.");
   const groupRows = (groups.data ?? []).flatMap((g) => {
     const c = one(g.clinical_groups);
     return c && !c.archived_at ? [c] : [];

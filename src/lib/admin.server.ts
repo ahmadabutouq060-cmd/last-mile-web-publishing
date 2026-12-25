@@ -12,11 +12,20 @@ const esc = (q: string) => q.replace(/[%_,()\\]/g, " ").trim();
 async function nameMap(ids: string[]) {
   const unique = [...new Set(ids.filter(Boolean))];
   if (!unique.length) return new Map<string, string>();
-  const { data } = await admin.from("profiles").select("id,display_name,email").in("id", unique);
+  const { data, error } = await admin
+    .from("profiles")
+    .select("id,display_name,email")
+    .in("id", unique);
+  if (error) throw new Error("Could not load account names.");
   return new Map((data ?? []).map((p) => [p.id, p.display_name || p.email || "—"]));
 }
 async function idsWithRole(role: Role) {
-  const { data } = await admin.from("user_roles").select("user_id").eq("role", role).limit(5000);
+  const { data, error } = await admin
+    .from("user_roles")
+    .select("user_id")
+    .eq("role", role)
+    .limit(5000);
+  if (error) throw new Error("Could not load account roles.");
   return (data ?? []).map((r) => r.user_id);
 }
 async function profileOf(userId: string) {
@@ -78,6 +87,23 @@ export async function overview(ctx: Ctx) {
       .order("created_at")
       .limit(5000),
   ]);
+  if (
+    [
+      students,
+      doctors,
+      admins,
+      cases,
+      published,
+      pending,
+      encounters,
+      completed,
+      invites,
+      suspended,
+      recent,
+      activity,
+    ].some((result) => result.error)
+  )
+    throw new Error("Could not load the platform overview. Please try again.");
   const names = await nameMap((recent.data ?? []).map((r) => r.actor_id ?? ""));
   const days = new Map<string, number>();
   for (let d = 13; d >= 0; d--)
@@ -117,6 +143,8 @@ export async function analytics(ctx: Ctx) {
     admin.from("universities").select("id,name").order("name"),
     admin.from("profiles").select("university_id").limit(5000),
   ]);
+  if (results.error || cases.error || unis.error || profiles.error)
+    throw new Error("Could not load platform analytics. Please try again.");
   const specialtyOf = new Map((cases.data ?? []).map((c) => [c.id, c.specialty]));
   const bySpecialty = new Map<string, { total: number; n: number }>();
   const bands = [0, 0, 0, 0];
@@ -978,17 +1006,12 @@ export async function auditLog(ctx: Ctx, input: { q: string; page: number }) {
 
 export async function getSettings(ctx: Ctx) {
   await requireSuperAdmin(ctx);
-  const { data } = await admin
+  const { data, error } = await admin
     .from("platform_settings")
     .select("student_signup_open,invitation_expiry_days,updated_at")
     .maybeSingle();
-  return (
-    data ?? {
-      student_signup_open: true,
-      invitation_expiry_days: 14,
-      updated_at: new Date().toISOString(),
-    }
-  );
+  if (error || !data) throw new Error("Could not load platform settings. Please try again.");
+  return data;
 }
 
 export async function saveSettings(
