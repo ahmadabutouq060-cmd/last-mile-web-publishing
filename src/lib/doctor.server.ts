@@ -211,17 +211,19 @@ export async function myGroups(ctx: Ctx) {
     .limit(200);
   if (error) throw new Error("Could not load your groups.");
   const ids = groups.map((g) => g.id);
-  const { data: members } = ids.length
+  const { data: members, error: membersError } = ids.length
     ? await ctx.supabase
         .from("clinical_group_members")
         .select("group_id,user_id,member_role")
         .in("group_id", ids)
         .limit(5000)
-    : { data: [] };
+    : { data: [], error: null };
+  if (membersError) throw new Error("Could not load group members.");
   const people = [...new Set((members ?? []).map((m) => m.user_id))];
-  const { data: names } = people.length
+  const { data: names, error: namesError } = people.length
     ? await admin.from("profiles").select("id,display_name,email").in("id", people)
-    : { data: [] };
+    : { data: [], error: null };
+  if (namesError) throw new Error("Could not load group member names.");
   const name = new Map((names ?? []).map((p) => [p.id, p.display_name || p.email]));
   return groups.map((g) => ({
     id: g.id,
@@ -255,7 +257,7 @@ export async function myAssignments(ctx: Ctx) {
     myGroups(ctx),
     visibleStudents(ctx, uni),
   ]);
-  if (rows.error) throw new Error("Could not load your assignments.");
+  if (rows.error || cases.error) throw new Error("Could not load your assignments.");
   const caseTitle = new Map((cases.data ?? []).map((c) => [c.id, c.title]));
   const groupName = new Map(groups.map((g) => [g.id, g.name]));
   const studentName = new Map(students.map((s) => [s.id, s.display_name || s.email]));
@@ -392,13 +394,14 @@ export async function myLearning(ctx: Ctx) {
   });
   const groupIds = groupRows.map((g) => g.id);
   // Members' names are private to students; a student sees only who teaches the group.
-  const { data: teachers } = groupIds.length
+  const { data: teachers, error: teachersError } = groupIds.length
     ? await admin
         .from("clinical_group_members")
         .select("group_id,user_id")
         .in("group_id", groupIds)
         .eq("member_role", "doctor")
-    : { data: [] };
+    : { data: [], error: null };
+  if (teachersError) throw new Error("Could not load your group teachers.");
   const doctorIds = [
     ...new Set([
       ...(teachers ?? []).map((t) => t.user_id),
@@ -408,14 +411,17 @@ export async function myLearning(ctx: Ctx) {
     ]),
   ];
   const caseIds = [...new Set((work.data ?? []).flatMap((w) => (w.case_id ? [w.case_id] : [])))];
-  const [{ data: names }, { data: cases }] = await Promise.all([
+  const [nameRows, caseRows] = await Promise.all([
     doctorIds.length
       ? admin.from("profiles").select("id,display_name,email").in("id", doctorIds)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
     caseIds.length
       ? ctx.supabase.from("clinical_cases").select("id,title,title_ar").in("id", caseIds)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
   ]);
+  if (nameRows.error || caseRows.error) throw new Error("Could not load your learning details.");
+  const names = nameRows.data;
+  const cases = caseRows.data;
   const name = new Map((names ?? []).map((p) => [p.id, p.display_name || "Doctor"]));
   const caseOf = new Map((cases ?? []).map((c) => [c.id, c]));
   return {

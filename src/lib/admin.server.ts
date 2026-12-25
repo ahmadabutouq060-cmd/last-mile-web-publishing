@@ -220,12 +220,15 @@ export async function listUsers(ctx: Ctx, input: { tab: UserTab; q: string; page
     .range(from, from + PAGE - 1);
   if (error) throw new Error("Could not load the users.");
   const ids = data.map((p) => p.id);
-  const [{ data: roles }, { data: unis }] = await Promise.all([
+  const [roleRows, universityRows] = await Promise.all([
     ids.length
       ? admin.from("user_roles").select("user_id,role").in("user_id", ids)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
     admin.from("universities").select("id,name"),
   ]);
+  if (roleRows.error || universityRows.error) throw new Error("Could not load user details.");
+  const roles = roleRows.data;
+  const unis = universityRows.data;
   const uni = new Map((unis ?? []).map((u) => [u.id, u.name]));
   return {
     total: total ?? 0,
@@ -295,7 +298,7 @@ export async function userDetail(ctx: Ctx, userId: string) {
         .maybeSingle(),
       profile.university_id
         ? admin.from("universities").select("name").eq("id", profile.university_id).maybeSingle()
-        : Promise.resolve({ data: null }),
+        : Promise.resolve({ data: null, error: null }),
       admin
         .from("clinical_cases")
         .select("id,title,status,updated_at")
@@ -303,6 +306,12 @@ export async function userDetail(ctx: Ctx, userId: string) {
         .order("updated_at", { ascending: false })
         .limit(200),
     ]);
+  if (
+    [roles, history, asDoctor, asStudent, groups, encounters, logs, settings, uni, authored].some(
+      (result) => result.error,
+    )
+  )
+    throw new Error("Could not load account activity. Please try again.");
   const names = await nameMap([
     ...(history.data ?? []).map((h) => h.actor_id ?? ""),
     ...(asDoctor.data ?? []).map((a) => a.student_id),
@@ -601,7 +610,7 @@ export async function listDoctors(ctx: Ctx) {
           .from("profiles")
           .select("id,display_name,email,status,university_id,last_login_at,created_at")
           .in("id", ids)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
     admin
       .from("role_invitations")
       .select("id,email,university_id,created_at,accepted_at,revoked_at,expires_at,email_sent_at")
@@ -614,6 +623,15 @@ export async function listDoctors(ctx: Ctx) {
     admin.from("doctor_settings").select("doctor_id,specialties"),
     admin.from("universities").select("id,name"),
   ]);
+  if (
+    profiles.error ||
+    invitations.error ||
+    links.error ||
+    cases.error ||
+    settings.error ||
+    unis.error
+  )
+    throw new Error("Could not load doctor management data.");
   const uni = new Map((unis.data ?? []).map((u) => [u.id, u.name]));
   const spec = new Map((settings.data ?? []).map((s) => [s.doctor_id, s.specialties]));
   const active = (profiles.data ?? []).map((p) => {
@@ -717,14 +735,16 @@ export async function assignmentBoard(ctx: Ctx) {
       .limit(5000),
   ]);
   const everyone = [...new Set([...doctorIds, ...studentIds])];
-  const { data: people } = everyone.length
+  if (links.error) throw new Error("Could not load student assignments.");
+  const { data: people, error: peopleError } = everyone.length
     ? await admin
         .from("profiles")
         .select("id,display_name,email,status")
         .in("id", everyone)
         .order("email")
         .limit(5000)
-    : { data: [] };
+    : { data: [], error: null };
+  if (peopleError) throw new Error("Could not load assignment accounts.");
   const person = (id: string) => {
     const p = (people ?? []).find((x) => x.id === id);
     return {
@@ -850,7 +870,7 @@ export async function listGroups(ctx: Ctx) {
     admin.from("clinical_group_members").select("group_id,user_id,member_role").limit(10000),
     admin.from("universities").select("id,name").order("name"),
   ]);
-  if (groups.error) throw new Error("Could not load the groups.");
+  if (groups.error || members.error || unis.error) throw new Error("Could not load the groups.");
   const names = await nameMap((members.data ?? []).map((m) => m.user_id));
   const uni = new Map((unis.data ?? []).map((u) => [u.id, u.name]));
   return {
@@ -955,7 +975,8 @@ export async function listUniversities(ctx: Ctx) {
     admin.from("profiles").select("university_id").limit(10000),
     admin.from("clinical_cases").select("university_id").limit(5000),
   ]);
-  if (unis.error) throw new Error("Could not load the universities.");
+  if (unis.error || profiles.error || cases.error)
+    throw new Error("Could not load the universities.");
   return unis.data.map((u) => ({
     ...u,
     members: (profiles.data ?? []).filter((p) => p.university_id === u.id).length,

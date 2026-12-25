@@ -35,7 +35,7 @@ const query = (table: string) => {
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: { from: (table: string) => query(table) },
 }));
-import { analytics, getSettings, overview } from "@/lib/admin.server";
+import { analytics, getSettings, listGroups, listUniversities, overview } from "@/lib/admin.server";
 import { myLearning } from "@/lib/doctor.server";
 const ctx = { userId: "qa", supabase: { from: query } } as never;
 beforeEach(() => {
@@ -44,6 +44,20 @@ beforeEach(() => {
 });
 
 describe("dashboard failures are not empty successful results", () => {
+  it.each(["clinical_group_members", "universities"])(
+    "does not show incomplete group data after a failed %s lookup",
+    async (table) => {
+      db.failed = table;
+      await expect(listGroups(ctx)).rejects.toThrow("Could not load the groups");
+    },
+  );
+  it.each(["profiles", "clinical_cases"])(
+    "does not report zero university activity after a failed %s lookup",
+    async (table) => {
+      db.failed = table;
+      await expect(listUniversities(ctx)).rejects.toThrow("Could not load the universities");
+    },
+  );
   it.each([
     "clinical_group_members",
     "assignments",
