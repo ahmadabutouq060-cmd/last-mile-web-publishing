@@ -1,6 +1,7 @@
 import { streamResponse, GatewayError } from "@lovable.dev/ai-gateway";
 import { supabaseAdmin as admin } from "@/integrations/supabase/client.server";
 import { type Ctx, requireClinician, requireUniversity } from "./account.server";
+import { computeStudentXp } from "./xp";
 import { validAssistantThread, type WorkKind } from "./clinical";
 import { AiError } from "./clinical-ai.server";
 import { audit } from "./provision.server";
@@ -106,7 +107,7 @@ export async function studentDetail(ctx: Ctx, studentId: string) {
     ctx.supabase
       .from("encounters")
       .select(
-        "id,title,status,mode,attempt_number,created_at,assessment_results(score,status,clinical_rating)",
+        "id,case_id,title,status,mode,attempt_number,created_at,completed_at,assessment_results(score,status,clinical_rating)",
       )
       .eq("user_id", studentId)
       .eq("is_preview", false)
@@ -121,6 +122,29 @@ export async function studentDetail(ctx: Ctx, studentId: string) {
   ]);
   if (encounters.error || feedback.error)
     throw new Error("Could not load this student's work and feedback.");
+  const mappedEncounters = encounters.data.map((e) => {
+    const a = one(e.assessment_results);
+    return {
+      id: e.id,
+      case_id: e.case_id,
+      title: e.title,
+      status: e.status,
+      mode: e.mode,
+      attempt: e.attempt_number,
+      created_at: e.created_at,
+      completed_at: e.completed_at,
+      score: a ? Number(a.score) : null,
+      review: a?.status ?? null,
+      rating: a?.clinical_rating ?? null,
+      clinical_rating: a?.clinical_rating ?? null,
+    };
+  });
+  const xp = computeStudentXp(mappedEncounters);
+  const scored = mappedEncounters.filter((e) => e.score != null);
+  const averageScore = scored.length
+    ? Math.round((10 * scored.reduce((t, e) => t + (e.score ?? 0), 0)) / scored.length) / 10
+    : null;
+  const bestScore = scored.length ? Math.max(...scored.map((e) => e.score ?? 0)) : null;
   return {
     student: {
       id: student.id,
@@ -128,20 +152,15 @@ export async function studentDetail(ctx: Ctx, studentId: string) {
       email: student.email,
       academic_year: student.academic_year,
     },
-    encounters: encounters.data.map((e) => {
-      const a = one(e.assessment_results);
-      return {
-        id: e.id,
-        title: e.title,
-        status: e.status,
-        mode: e.mode,
-        attempt: e.attempt_number,
-        created_at: e.created_at,
-        score: a ? Number(a.score) : null,
-        review: a?.status ?? null,
-        rating: a?.clinical_rating ?? null,
-      };
-    }),
+    summary: {
+      completedCount: scored.length,
+      averageScore,
+      bestScore,
+      totalXp: xp.totalXp,
+      level: xp.level,
+      improvementCount: xp.transactions.filter((t) => t.kind === "repeat_improvement").length,
+    },
+    encounters: mappedEncounters,
     feedback: (feedback.data ?? []).map((f) => ({
       id: f.id,
       body: f.body,

@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AccountGate, ClinicalShell, PageHeading } from "@/components/clinical-shell";
+import { RankEmblem } from "@/components/rank-emblem";
 import {
   Select,
   SelectContent,
@@ -11,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useClinicalAuth } from "@/hooks/use-clinical-auth";
+import { useDashboard } from "@/hooks/use-dashboard";
 import { supabase } from "@/integrations/supabase/client";
 import { meta } from "@/lib/clinical";
 import { useI18n } from "@/lib/i18n";
@@ -37,9 +39,58 @@ function Page() {
         )}
       />
       <AccountGate>
+        <StudentRankCard />
         <ProfileForm />
       </AccountGate>
     </ClinicalShell>
+  );
+}
+
+function StudentRankCard() {
+  const { tr, lang } = useI18n();
+  const { account } = useClinicalAuth();
+  if (!account || account.isDoctor || account.isAdmin || account.isSuperAdmin) return null;
+  return <StudentRankCardInner tr={tr} lang={lang} />;
+}
+
+function StudentRankCardInner({
+  tr,
+  lang,
+}: {
+  tr: (en: string, ar: string) => string;
+  lang: string;
+}) {
+  const data = useDashboard();
+  const xp = data.xp;
+  return (
+    <section className="card mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="min-w-0">
+        <p className="eyebrow">{tr("PRACTICE RANK & VERIFIED XP", "رتبة التدريب ونقاط الخبرة")}</p>
+        <strong className="mt-1 block font-heading text-xl">
+          {lang === "ar"
+            ? `المستوى ${xp.level.level}: ${xp.level.title_ar}`
+            : `Level ${xp.level.level}: ${xp.level.title}`}
+        </strong>
+        <p className="muted mt-1 text-xs">
+          {xp.totalXp} XP ·{" "}
+          {xp.nextLevel
+            ? tr(
+                `${xp.progressPercent}% toward Level ${xp.nextLevel.level}`,
+                `${xp.progressPercent}% نحو المستوى ${xp.nextLevel.level}`,
+              )
+            : tr("Max level reached", "تم بلوغ أعلى مستوى")}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-3 text-xs">
+          <Link to="/progress" className="text-button !p-0">
+            {tr("View progress", "عرض التقدّم")}
+          </Link>
+          <Link to="/achievements" className="text-button !p-0">
+            {tr("Achievements & XP", "الإنجازات ونقاط الخبرة")}
+          </Link>
+        </div>
+      </div>
+      <RankEmblem level={data.adaptive.target} compact />
+    </section>
   );
 }
 

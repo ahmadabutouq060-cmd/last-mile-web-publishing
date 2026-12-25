@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { EmptyState, PageHeading } from "@/components/clinical-shell";
+import { EmptyState, PageHeading, Stat } from "@/components/clinical-shell";
 import { RolePage, Section, privateHead, useAct, useDates } from "@/components/role-ui";
 import { addStudentFeedback, getStudentDetail } from "@/lib/dentbridge.functions";
 import { useI18n, useLabel } from "@/lib/i18n";
@@ -47,6 +47,19 @@ function Detail() {
         title={data.student.name}
         description={[data.student.email, data.student.academic_year].filter(Boolean).join(" · ")}
       />
+      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat label={tr("COMPLETED", "مكتملة")} value={data.summary.completedCount} />
+        <Stat
+          label={tr("AVERAGE SCORE", "متوسط الدرجات")}
+          value={data.summary.averageScore ?? "—"}
+        />
+        <Stat label={tr("BEST SCORE", "أفضل درجة")} value={data.summary.bestScore ?? "—"} />
+        <Stat
+          label={tr("VERIFIED XP", "نقاط الخبرة")}
+          value={`${data.summary.totalXp} XP`}
+          hint={`Level ${data.summary.level.level}: ${data.summary.level.title}`}
+        />
+      </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title={tr("Encounters and assessments", "المقابلات والتقييمات")}>
           {data.encounters.length ? (
