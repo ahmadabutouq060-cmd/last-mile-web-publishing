@@ -118,13 +118,11 @@ export async function provisionAccount(
     if (error) throw new Error("Could not read invitations.");
     return data ?? [];
   };
-  const profileResult = await admin
+  let { data: profile } = await admin
     .from("profiles")
     .select("id,email,status,university_id")
     .eq("id", user.id)
     .maybeSingle();
-  if (profileResult.error) throw new Error("Could not verify your profile. Please try again.");
-  let profile = profileResult.data;
   let invites: Awaited<ReturnType<typeof openInvites>> | null = null;
   if (!profile) {
     invites = await openInvites();

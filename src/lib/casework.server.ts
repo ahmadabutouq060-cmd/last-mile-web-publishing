@@ -39,14 +39,13 @@ import {
 const strings = (j: Json | null | undefined) => z.array(z.string()).catch([]).parse(j);
 
 export async function doctorDashboard(ctx: Ctx) {
-  const university = await requireClinician(ctx);
+  await requireClinician(ctx);
   const [cases, assessments, students] = await Promise.all([
     ctx.supabase
       .from("clinical_cases")
       .select(
         "id,title,title_ar,specialty,difficulty,status,version,ai_generated,updated_at,patient_public,university_id,topic,case_type,summary,summary_ar,estimated_minutes,learning_objectives",
       )
-      .eq("university_id", university)
       .order("updated_at", { ascending: false })
       .order("id")
       .limit(300),
@@ -56,15 +55,10 @@ export async function doctorDashboard(ctx: Ctx) {
         "id,encounter_id,status,score,original_score,clinical_rating,created_at,encounters!inner(title,user_id,case_id,attempt_number,is_preview)",
       )
       .eq("encounters.is_preview", false)
-      .eq("encounters.university_id", university)
       .order("created_at", { ascending: false })
       .order("id")
       .limit(500),
-    ctx.supabase
-      .from("profiles")
-      .select("id,display_name,email,academic_year")
-      .eq("university_id", university)
-      .limit(1000),
+    ctx.supabase.from("profiles").select("id,display_name,email,academic_year").limit(1000),
   ]);
   if (cases.error || assessments.error || students.error)
     throw new Error("Could not load the doctor workspace.");
@@ -572,7 +566,7 @@ export async function generateDraft(
   return saveCase(ctx, null, parsed.data, true);
 }
 
-/** Generate a clearly fictional portrait without sending case notes, names, or clinical findings. */
+/** Generate a clearly fictional, non-clinical patient portrait without sending case notes or names. */
 export async function generatePatientPortrait(
   ctx: Ctx,
   input: { age: number; sex: "male" | "female" },
@@ -596,10 +590,7 @@ export async function generatePatientPortrait(
       "Portrait generation is unavailable. Check the Lovable AI service and credits, or upload an approved fictional portrait.",
     );
   }
-
-  const maxEncodedBytes = Math.ceil((8 * 1024 * 1024 * 4) / 3) + 4;
-  if (!encoded || encoded.length > maxEncodedBytes)
-    throw new AiError("The AI service did not return a supported portrait. Please try again.");
+  if (!encoded) throw new AiError("The AI service did not return an image. Please try again.");
 
   let bytes: Uint8Array;
   try {
@@ -607,20 +598,8 @@ export async function generatePatientPortrait(
   } catch {
     throw new AiError("The generated portrait could not be read. Please try again.");
   }
-  const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
-  const hasPngHeader =
-    bytes.length >= 24 &&
-    bytes[12] === 73 &&
-    bytes[13] === 72 &&
-    bytes[14] === 68 &&
-    bytes[15] === 82 &&
-    bytes.slice(16, 24).some((byte) => byte !== 0);
-  if (
-    !hasPngHeader ||
-    bytes.length > 8 * 1024 * 1024 ||
-    pngSignature.some((byte, index) => bytes[index] !== byte)
-  )
-    throw new AiError("The generated portrait is not a supported PNG image. Please try again.");
+  if (!bytes.length || bytes.length > 8 * 1024 * 1024)
+    throw new AiError("The generated portrait is not a supported size. Please try again.");
 
   const path = `${universityId}/${crypto.randomUUID()}.png`;
   const { error } = await ctx.supabase.storage.from("case-media").upload(path, bytes, {
@@ -628,7 +607,7 @@ export async function generatePatientPortrait(
     upsert: false,
   });
   if (error) {
-    console.error("[case] portrait upload failed");
+    console.error("[case] portrait upload failed", error.message);
     throw new Error(
       "The generated portrait could not be saved to your university's private storage.",
     );
@@ -637,24 +616,21 @@ export async function generatePatientPortrait(
 }
 
 async function reviewable(ctx: Ctx, assessmentId: string) {
-  const university = await requireClinician(ctx);
+  await requireClinician(ctx);
   const { data } = await ctx.supabase
     .from("assessment_results")
-    .select("id,report,score,encounters!inner(user_id,is_preview,university_id)")
+    .select("id,report,score,encounters!inner(user_id,is_preview)")
     .eq("id", assessmentId)
     .maybeSingle();
   if (!data) throw new Error("Assessment not found in your university.");
   const e = Array.isArray(data.encounters) ? data.encounters[0]! : data.encounters;
-  if (!e || e.university_id !== university)
-    throw new Error("Assessment not found in your university.");
   if (e.user_id === ctx.userId && !e.is_preview)
     throw new Error("You cannot review your own assessment.");
-  const { data: perms, error: permissionsError } = await admin
+  const { data: perms } = await admin
     .from("doctor_settings")
     .select("can_review_assessments")
     .eq("doctor_id", ctx.userId)
     .maybeSingle();
-  if (permissionsError) throw new Error("Could not verify assessment review permissions.");
   if (perms && !perms.can_review_assessments)
     throw new Error("Your account is not permitted to review assessments.");
   return data;

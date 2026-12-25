@@ -167,10 +167,7 @@ function UserList({
     return (
       <EmptyState
         title={tr("No accounts found", "لا توجد حسابات")}
-        description={tr(
-          "Try another tab or a different search.",
-          "جرّب تبويبًا آخر أو بحثًا مختلفًا.",
-        )}
+        description={tr("Try another tab or a different search.", "جرّب تبويبًا آخر أو بحثًا مختلفًا.")}
       />
     );
   return (

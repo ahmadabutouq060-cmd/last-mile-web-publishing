@@ -72,9 +72,7 @@ function Doctors() {
         {data.map((d) => (
           <tr key={d.key}>
             <td>
-              <strong className="block">
-                {d.name || tr("Not registered yet", "لم يسجّل بعد")}
-              </strong>
+              <strong className="block">{d.name || tr("Not registered yet", "لم يسجّل بعد")}</strong>
               <span className="muted text-xs" dir="ltr">
                 {d.email}
               </span>

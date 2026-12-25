@@ -13,7 +13,7 @@ const readyPayload = casePayloadSchema.parse({
     age: 34,
     chiefComplaint: "Pain",
     chiefComplaint_ar: "ألم",
-    portrait: "university/patient.png",
+    portrait: "/test/fictional-patient.webp",
   },
   personality: "Calm and cooperative.",
   facts: ["medical", "medications", "allergies", "hpi", "pain"].map((category) => ({
@@ -29,7 +29,7 @@ const readyPayload = casePayloadSchema.parse({
       name: "Cold test",
       result: "Brief response",
       result_ar: "استجابة قصيرة",
-      image_path: "university/case.png",
+      image_path: "/test/fictional-case-image.webp",
     },
   ],
   pulpal_diagnosis: "Normal pulp",
@@ -55,7 +55,7 @@ describe("summarizeCaseReadiness", () => {
       missing: [],
     });
   });
-  it("tags missing Arabic, references and required history facts", () => {
+  it("tags missing Arabic, references, images and required history facts", () => {
     const blocked = {
       ...readyPayload,
       title_ar: "",

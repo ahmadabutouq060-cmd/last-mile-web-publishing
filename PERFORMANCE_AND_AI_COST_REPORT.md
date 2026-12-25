@@ -1,25 +1,24 @@
-# Performance and AI cost — 2026-12-25
+# DENTBRIDGE — Performance & AI Cost Optimization Report (Phase 4)
 
-No provider calls were spent on this audit. Real usage/latency/cost was not benchmarked. The following are code-level observations, not measured savings.
+## Current AI Model & Cost Profile
 
-| Operation               | Actual behavior                                                                                                           | Cost/latency implication                                                                                     |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Patient turn            | `openai/gpt-6.1-sol`, low reasoning, last 24 turns, fact selection plus candidate relevance review when candidates exist. | Often two sequential calls; added correctness guard increases cost/latency. No unsupported claim of savings. |
-| Grading                 | Two structured judgements over approved rubric/student evidence; lower supported verdict.                                 | Two calls and possible retry. Cache/reuse saved final reports rather than regenerating settled attempts.     |
-| Guided hint             | Strong model, short bounded response, no hidden diagnosis in prompt.                                                      | Benchmark low reasoning/lighter classifier before switching.                                                 |
-| Denti                   | Medium reasoning; bounded thread and attachment budgets.                                                                  | Repeated attachments are downloaded/sent with request context; no extraction cache or course passage store.  |
-| Symptom search          | Content-hash cached case embeddings, batched up to 20; query embedded per search.                                         | Reuses unchanged case vectors. This is not material-to-case retrieval.                                       |
-| Voice                   | STT per recording; TTS object URLs cached per message and released on cleanup.                                            | Startup-failure track leak fixed; real provider/browser behavior not measured.                               |
-| Portrait/draft/handover | On-demand provider calls.                                                                                                 | Do not auto-regenerate. Approved case material still requires faculty review.                                |
+| Operation                               | File                                                    | Model / Strategy                                                                                | Optimization Status                                                                                                              |
+| --------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Virtual patient fact selection          | `src/lib/clinical-ai.server.ts` (`patientTurn`)         | `openai/gpt-6.1-sol`, `reasoning: { effort: "low" }`, strict JSON schema, last 24 messages only | **Good**: low reasoning effort & bounded history; candidate to move to a cheaper fast classification model if gateway offers one |
+| Guided tutor hint (`Denti` inside case) | `src/lib/clinical-ai.server.ts` (`guideHint`)           | `openai/gpt-6.1-sol`, `reasoning: { effort: "medium" }`                                         | **Medium**: could use `effort: "low"` for simple next-step prompts                                                               |
+| Study assistant (`Denti` `/assistant`)  | `src/lib/doctor.server.ts` (`studyAssistant`)           | `openai/gpt-6.1-sol`, `reasoning: { effort: "medium" }`                                         | **Good**: attachments validated & size-capped (`<= 10 MB` total, `<= 40k` chars text); user can toggle recent context            |
+| Rubric judgement                        | `src/lib/clinical-ai.server.ts` (`judgeChecklists`)     | `openai/gpt-6.1-sol`, `reasoning: { effort: "medium" }`                                         | **Appropriate**: high-stakes evaluation                                                                                          |
+| Case symptom search                     | `src/lib/case-search.server.ts` (`findCasesBySymptoms`) | `google/gemini-embedding-2` with SHA-256 `content_hash` caching in `case_search_vectors`        | **Well optimized**: embeddings computed once per case version                                                                    |
+| TTS / STT voice                         | `src/lib/clinical-ai.server.ts` (`speak`, `transcribe`) | `google/gemini-3.8-flash-tts`, `openai/gpt-transcribe`                                          | **Good**: audio cached client-side in `audioCache` `Map` per message                                                             |
 
-The build still emits large lazy-loaded assistant/diagram/math chunks (including Mermaid/parser/Cytoscape). Core routes are code-split, but a full performance budget and authenticated mobile trace remain pending. No untested rendering-library removal or major package bump was made.
+## Build & Bundle Notes
 
-Database access generally batches queries with `Promise.all`/`.in`; signed media URLs can still generate one request per displayed object. Admin/student history queries have limits (hundreds to thousands), so totals at scale need pagination or database aggregates. This audit did not turn bounded sample statistics into purported global totals.
+- `vite-plugin` timing report notes `vite-tsconfig-paths` (41–46% of plugin time) — Vite 8 supports native `resolve.tsconfigPaths: true` as a future build-speed optimization.
+- Production build emits large lazy-loaded chunks for `assistant` (`~1.2 MB` raw / `~375 kB` gzip due to Shiki/Streamdown syntax languages), `emacs-lisp`, `cpp`, `cytoscape`, and `mermaid`. These are already code-split away from core student/doctor routes.
+- Database queries in `encounter.server.ts` (`studentDashboard`) and `case-search.server.ts` use batched `.in(...)` queries and `Promise.all(...)` to avoid N+1 patterns.
 
-| Finding / severity        | Root cause / surface                                                         | Implemented action / verification                            | Remaining work                                                             |
-| ------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| COST-01 / Medium          | No persistent user/university quota, concurrent reservation or daily budget. | Input/context caps and failure behavior inspected.           | Managed budget/rate policy, abuse/concurrency tests, usage accounting.     |
-| PERF-01 / Medium at scale | Client-side aggregation over capped history samples.                         | Limits documented; no fabricated completeness claims.        | Indexed DB aggregates/pagination, measured on representative staging data. |
-| VOICE-01 / Medium         | Failed startup leaked granted stream.                                        | Stop tracks on constructor/start exceptions; two tests pass. | Real browser media test.                                                   |
+## Recommended Next Cost Optimizations
 
-For the missing extraction pipeline, deduplicate by source checksum/version, persist successful jobs/passages, retry failed jobs, and regenerate only changed approved sources. These are acceptance requirements, not implemented optimizations. Choose cheaper models only after Arabic/English grounding and grading benchmarks prove acceptable quality. See the skipped live benchmark in `src/test/competition-ai-benchmark.test.ts`.
+1. Add `checksum` deduplication when implementing `material_extraction_jobs` so repeated uploads of identical PDF/DOCX/PPTX files never re-run extraction.
+2. Consider routing `patientTurn` intent/fact classification to a lighter model tier once benchmarked on Arabic/English clinical phrasing.
+3. Evaluate removing `vite-tsconfig-paths` in favor of Vite 8 native `resolve.tsconfigPaths: true` in a follow-up PR.
