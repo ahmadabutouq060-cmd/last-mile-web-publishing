@@ -1,35 +1,32 @@
-# DENTBRIDGE — GitHub Synchronization Report (Phase 4)
+# GitHub synchronization — master audit, 2026-12-25
 
-- **Repository**: `https://github.com/ahmadabutouq060-cmd/last-mile-web-publishing.git`
-- **Owner**: `ahmadabutouq060-cmd`
-- **Primary branch**: `main`
-- **Sync timestamp**: 2026-12-25 (UTC+3)
+This supersedes the earlier Phase 4 snapshot. Remote: `https://github.com/ahmadabutouq060-cmd/last-mile-web-publishing.git`.
 
-## Verified Commit & Branch State
+- Verified main: `5f74a919e2a600db9739f50ae808cb78a4328fb9` (PR #5).
+- Starting local HEAD: `4d867548eff69e95b5c22a478c8aec47f9c2e143`, clean worktree; 0 remote-only and 3 local-only commits. Main was already an ancestor.
+- Recovery ref: `codex/recovery-before-master-audit-20261225`, preserving that starting HEAD.
+- Working branch: `codex/master-engineering-audit`. The PR head is the authoritative final SHA: embedding a report's own final commit SHA would change that SHA.
+- No automatic main merge or production publication is authorized.
 
-| Ref                                               | SHA                                                                        | Status vs `origin/main`                                  |
-| ------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `origin/main`                                     | `d3887e6` (`Added "Exam Terms" data`, authored by `gpt-engineer-app[bot]`) | Baseline (`0aae034` merged PR #3, followed by `d3887e6`) |
-| `origin/codex/product-enhancements`               | `7642a4c`                                                                  | **0 commits ahead** (fully merged via PR #3 `0aae034`)   |
-| `origin/codex/casepack-denti`                     | `f290ad4`                                                                  | **0 commits ahead** (fully merged via PR #2 `7e22e58`)   |
-| `origin/codex/dashboard-reliability`              | `6ecee3d`                                                                  | **0 commits ahead** (fully merged via PR #1 `24d1ed1`)   |
-| Local `codex/phase-4-full-audit` (working branch) | Based on `d3887e6`                                                         | Clean working tree created from latest `origin/main`     |
+Before new implementation: inspected status, staged/unstaged diffs, logs, branches and remotes; fetched with prune; compared ancestry; inspected all merged/open PRs. PRs #1–#5 were merged and there was no open PR at task start.
 
-## Separate Local Checkout (`dentbridge-learning-studio`)
+| Remote branch                 | Tip                                        | Commits absent from main |
+| ----------------------------- | ------------------------------------------ | -----------------------: |
+| `codex/dashboard-reliability` | `6ecee3db7644823aba4dea8cd62e16b1100249cb` |                        0 |
+| `codex/casepack-denti`        | `f290ad4d7cb07901c49ac32f53dfee2e0a9638e3` |                        0 |
+| `codex/product-enhancements`  | `7642a4c2eac7f76e2a76d537be29611558b261ae` |                        0 |
+| `codex/phase-4-full-audit`    | `8f99175e18e6ec4c78440106f32a6f8faafce9b8` |                        0 |
+| `codex/full-qa-fixes`         | `54fce4589cd0ad5ee308e89ee90972212c52c11f` |                        0 |
 
-- Local checkout `dentbridge-learning-studio` is on a diverged local `main` at `1c3a2c1` (`ahead 8, behind 25` relative to `origin/main`).
-- It holds staged starter-case files (`public/cases/db-*.svg`, `src/lib/planned-cases.ts`, `src/lib/starter-cases.server.ts`, `src/test/starter-cases.test.ts`, etc.) that were already integrated into `origin/main` via PR #2 (`cf7888c` / `7e22e58`).
-- No destructive git commands (`reset --hard`, force-push, rebase of published history) were executed.
+No old remote branch required recovery or a blind merge. Actual XP, progress, achievements, ranking formula, Denti modes, starter cases and replay are retained. `audit/source-inventory.json` records ancestry evidence.
 
-## Unique Changes Discovered & Recovered on `origin/main` (`d3887e6`)
+Reviewed clinical reliability fixes from the supplied archive/working snapshot were selectively recovered before this task. Team security fixes, trusted assistant history, atomic invitation RPCs, private object-URL upload previews, generated contracts and public connection settings were preserved. Upload conflicts were resolved by adding byte validation to the team's implementation rather than restoring the old signed-link upload path; both old and new regression tests were retained.
 
-Commit `d3887e6` (pushed directly by Lovable after PR #3 merge `0aae034`) added:
+PR #5 was merged locally before the master audit. Its SVG/ICO favicon, punctuation and XP guard were retained; the redundant local PNG favicon was removed. README branch wording and demo punctuation conflicts were resolved without discarding translations. Older worktrees were left intact.
 
-- `assessmentScore()` guard in `src/lib/xp.ts` to ensure missing/malformed assessment scores never become `0` or `NaN` in student dashboards, doctor workspace, admin analytics, or encounter submissions.
-- `uploadCaseImage()` in `src/lib/case-readiness.ts` (validates PNG/JPG/WebP `<= 8 MB` without issuing a transferable signed viewing link).
-- `src/test/case-image-upload.test.ts` plus updates to `submission-recovery.test.ts` and `xp-and-progress.test.ts`.
-- Fix in `src/routes/review/index.tsx` (`mutation.mutate({})` for `StarterPackButton`).
+| Finding / severity | Root cause                                                     | Fix / evidence                                                                                    | Limit                                                  |
+| ------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| SYNC-01 / Medium   | Multiple old archives/checkouts could overwrite team features. | Separate worktree, recovery ref, selective patch comparison and conflict resolution; suite rerun. | Source ancestry does not identify the hosted revision. |
+| SYNC-02 / Low      | Earlier reports cited old SHAs and counts.                     | Eight current reports replace stale claims.                                                       | Historical delivery documents remain historical.       |
 
-## Conflicts Resolved
-
-- None. `codex/phase-4-full-audit` branches cleanly from `origin/main` (`d3887e6`).
+Migrations, generated Supabase/AI contracts, `bun.lock`, `.env` and restoration SQL were not rewritten. The final branch intentionally differs from main by reviewed repairs and audit evidence.

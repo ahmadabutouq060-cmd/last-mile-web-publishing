@@ -1,0 +1,1747 @@
+{
+  "scope": "Automated complete src inventory and server entry-point scan; not proof of manual review of every line or live workflow coverage",
+  "files": [
+    {
+      "path": "src/assets/dentbridge-logo.png.asset.json",
+      "bytes": 439,
+      "lines": 12,
+      "sha256": "bbd9bcf3e293eacbf9a53af25044daad8a99f3c5e2b7db9f5002cd7e8a7f0b05"
+    },
+    {
+      "path": "src/assets/dentist-patient.webp.asset.json",
+      "bytes": 443,
+      "lines": 12,
+      "sha256": "a548735c4636479d8a197d8e410328d0af087f60824be065988beae3739eeb1a"
+    },
+    {
+      "path": "src/assets/hero-dental-ai.webp.asset.json",
+      "bytes": 440,
+      "lines": 12,
+      "sha256": "144ab80f6822fb9d5d5fb416f1c183288c4b561ea2385e79dcb2eba997a5267c"
+    },
+    {
+      "path": "src/assets/patient-fatima.webp.asset.json",
+      "bytes": 440,
+      "lines": 12,
+      "sha256": "c3cabc7052f1790923b2d698d4a15e0266432c6af34859b2a31129ace779f7e2"
+    },
+    {
+      "path": "src/assets/patient-omar.webp.asset.json",
+      "bytes": 434,
+      "lines": 12,
+      "sha256": "6a4a1f1fbfd3aac141be3f3e7cb2d8cdcc221c14ad19b9505d64bb88544a4019"
+    },
+    {
+      "path": "src/assets/patient-yousef.webp.asset.json",
+      "bytes": 440,
+      "lines": 12,
+      "sha256": "18a708b780246d9554b63ae7d194e4dfb4e77dfc0f19ed084c28f75274c250fc"
+    },
+    {
+      "path": "src/assets/specialty-emergencies.webp.asset.json",
+      "bytes": 461,
+      "lines": 12,
+      "sha256": "7958481aa8178ae3672f7fb9417ba9f7c89119a63bb5387c60f798098a156a9b"
+    },
+    {
+      "path": "src/assets/specialty-endodontics.webp.asset.json",
+      "bytes": 461,
+      "lines": 12,
+      "sha256": "f9b950caf5d10ca7b697bc66c582b91f7c154761b048929826531aafcb05fd03"
+    },
+    {
+      "path": "src/assets/specialty-oral-medicine.webp.asset.json",
+      "bytes": 467,
+      "lines": 12,
+      "sha256": "9dcd90207b7629735cea1d9775c7079d2dfbc91b9ddaccbaa56d113440c10601"
+    },
+    {
+      "path": "src/assets/specialty-oral-surgery.webp.asset.json",
+      "bytes": 464,
+      "lines": 12,
+      "sha256": "bcb2a7660ad8ebe14e16c45fccdd0f2f61b744c644a0acf4c6e1a16ddc0c6e1f"
+    },
+    {
+      "path": "src/assets/specialty-orthodontics.webp.asset.json",
+      "bytes": 464,
+      "lines": 12,
+      "sha256": "ff3425211f14a1edbc6549c286444612eaa4eb2b9c9499a207f4e62e276e7a34"
+    },
+    {
+      "path": "src/assets/specialty-pediatric.webp.asset.json",
+      "bytes": 455,
+      "lines": 12,
+      "sha256": "74259588e4cf71d3c2ef341e5c50a84e2d244f48d6b42976237ab8f4a1b88f58"
+    },
+    {
+      "path": "src/assets/specialty-periodontology.webp.asset.json",
+      "bytes": 470,
+      "lines": 12,
+      "sha256": "7fca00799bad2d320777dfa4276dc68380787dba8967b22256b4ee663b3740a3"
+    },
+    {
+      "path": "src/assets/specialty-prosthodontics.webp.asset.json",
+      "bytes": 470,
+      "lines": 12,
+      "sha256": "86e5bcc1d49812298616e9ad053dda1aa27d80d78251f3b5b66cefb4a96fd2b6"
+    },
+    {
+      "path": "src/assets/specialty-restorative.webp.asset.json",
+      "bytes": 461,
+      "lines": 12,
+      "sha256": "cf2a3e22a0963ad40dfc87348261a70d9d125c042d21a11ed89c144c2fa280c6"
+    },
+    {
+      "path": "src/assets/student-clinic.webp.asset.json",
+      "bytes": 440,
+      "lines": 12,
+      "sha256": "bc4f4c01230453594ed9117d8552ff72ea905ffddd76d24157929ae9577f5524"
+    },
+    {
+      "path": "src/components/account-controls.tsx",
+      "bytes": 2055,
+      "lines": 59,
+      "sha256": "9260f8452ea04736369430e9d56c44c7a47d6b000d8bfde446155f5cf373553e"
+    },
+    {
+      "path": "src/components/ai-elements/conversation.tsx",
+      "bytes": 4502,
+      "lines": 152,
+      "sha256": "85ce10389c78f213966a1c1f24141b7a589ed3c10702345b60b756ce2dfb8815"
+    },
+    {
+      "path": "src/components/ai-elements/message.tsx",
+      "bytes": 8659,
+      "lines": 296,
+      "sha256": "5c5c1710fbcc3b1139dd7321465d2bfc3c6814476be8acb4a74782a4f51e78d4"
+    },
+    {
+      "path": "src/components/ai-elements/prompt-input.tsx",
+      "bytes": 39774,
+      "lines": 1308,
+      "sha256": "f62bf17aad4272f8e7619320f7605d98450c679917291e2f0de2eac8c08bd37e"
+    },
+    {
+      "path": "src/components/ai-elements/shimmer.tsx",
+      "bytes": 2170,
+      "lines": 73,
+      "sha256": "6027d549b58c0d676c9c9d6d7c85a0f90acf2c07114752b079da1a78b77dcaf7"
+    },
+    {
+      "path": "src/components/brand.tsx",
+      "bytes": 801,
+      "lines": 27,
+      "sha256": "da8e2854e126dc5741a51e27033968a3ff8dc2d28ee9c356b86670c75b15370a"
+    },
+    {
+      "path": "src/components/case-card.tsx",
+      "bytes": 4004,
+      "lines": 112,
+      "sha256": "af9d42859595185d5d3e47fcbd699b4b87a5871e6727cfbef8f5dc45020811c0"
+    },
+    {
+      "path": "src/components/case-queue.tsx",
+      "bytes": 4906,
+      "lines": 122,
+      "sha256": "f5d9376f81776303bd143b65523795f3df0af9db5488fe370dafc4d7bb1d8b09"
+    },
+    {
+      "path": "src/components/clinical-shell.tsx",
+      "bytes": 20966,
+      "lines": 604,
+      "sha256": "660909a11544813fdc4ce77b758fcaa6c256d6ec2c76173c14c55818c44479c4"
+    },
+    {
+      "path": "src/components/doctor/case-editor.tsx",
+      "bytes": 71927,
+      "lines": 1729,
+      "sha256": "88562e1e1bea1c9b9099d4315e073880cfba21c34c5117f3034c12a4ec7a5183"
+    },
+    {
+      "path": "src/components/encounter/attempt-diff.tsx",
+      "bytes": 5754,
+      "lines": 131,
+      "sha256": "c200527626b9587b1cb4b7d150c4faaf30028677300e358f75cfc460ddc2add5"
+    },
+    {
+      "path": "src/components/encounter/interview.tsx",
+      "bytes": 42629,
+      "lines": 1064,
+      "sha256": "c24eb4208d0498b3775b7e4753eb503c1468537a186dfc2c85f5d0a0232e6380"
+    },
+    {
+      "path": "src/components/encounter/odontogram.tsx",
+      "bytes": 6860,
+      "lines": 217,
+      "sha256": "26f11cbdfc99118b302f5d4ae06907a04c9ee865eabd26c8384aab48b4d0dd3e"
+    },
+    {
+      "path": "src/components/encounter/reasoning.tsx",
+      "bytes": 12423,
+      "lines": 295,
+      "sha256": "19691ad68a0c9c8d8d0394af4ffc23cd5b9ccb194d7db25b833f5a533056dbea"
+    },
+    {
+      "path": "src/components/encounter/report.tsx",
+      "bytes": 32825,
+      "lines": 828,
+      "sha256": "4ba4d8c6ebdef326c4f7d4ea831cc108992aaf2001baea7114f8e62c64f2c093"
+    },
+    {
+      "path": "src/components/encounter/shared.tsx",
+      "bytes": 8485,
+      "lines": 226,
+      "sha256": "422672086535708f41df37530738ead2e80f66bf94d5b1b1ff1cdcb330a9d332"
+    },
+    {
+      "path": "src/components/invite-form.tsx",
+      "bytes": 5839,
+      "lines": 151,
+      "sha256": "dd582887cad4e17c438f08d68cd63e123eaed2b97885b8eb50a6ecc88b5d4b51"
+    },
+    {
+      "path": "src/components/pick.tsx",
+      "bytes": 920,
+      "lines": 41,
+      "sha256": "31afa5517c7d3be0cedea17b59daec2b67bd6a339fc6f7946f9e862b45fe1861"
+    },
+    {
+      "path": "src/components/public-page.tsx",
+      "bytes": 1480,
+      "lines": 43,
+      "sha256": "1868894855c5ae7fcecece27a4f6b1bdbe367743530e87298318d4950d0c36b1"
+    },
+    {
+      "path": "src/components/rank-emblem.tsx",
+      "bytes": 1423,
+      "lines": 36,
+      "sha256": "31e160a9dfc8de150a52d49363b433013623d839b473478ad3ce410b064e46b2"
+    },
+    {
+      "path": "src/components/role-ui.tsx",
+      "bytes": 7806,
+      "lines": 263,
+      "sha256": "d6129c6702198bd69230e446e1405df5a8f6e0ffb861bf3ca9342cd0c195d201"
+    },
+    {
+      "path": "src/components/site-links.tsx",
+      "bytes": 672,
+      "lines": 18,
+      "sha256": "b7b34da5f361615ff7d3345bb5a025d33c2c6233cee9294ce5d58701fec30573"
+    },
+    {
+      "path": "src/components/ui/accordion.tsx",
+      "bytes": 2066,
+      "lines": 52,
+      "sha256": "0de02bb71ec1739e64a2fc2af0848458f204490719bad8e51c3fbe2bcb31d3a8"
+    },
+    {
+      "path": "src/components/ui/alert-dialog.tsx",
+      "bytes": 4298,
+      "lines": 116,
+      "sha256": "7b92eace677b37b106e83baeebc3be6ef396ed7ebce0b20967990ddb83271549"
+    },
+    {
+      "path": "src/components/ui/alert.tsx",
+      "bytes": 1638,
+      "lines": 50,
+      "sha256": "aef6ee0b3672f312e6906461273d8135f11f0f56e2f9b115d92262b7946dd6f9"
+    },
+    {
+      "path": "src/components/ui/aspect-ratio.tsx",
+      "bytes": 148,
+      "lines": 6,
+      "sha256": "67c60b91df6dc9fc729390742b04c02d40c19f51f7a2d4f79110911a061266bb"
+    },
+    {
+      "path": "src/components/ui/avatar.tsx",
+      "bytes": 1460,
+      "lines": 48,
+      "sha256": "a2077be3cb2702c55b3ff024e28a2d19e426bb5827e366d03a6bf756dbf8221c"
+    },
+    {
+      "path": "src/components/ui/badge.tsx",
+      "bytes": 1157,
+      "lines": 33,
+      "sha256": "83bfff5ede954564830bfb5a2189e9634f95979d653322f7b21fcbdcaabff914"
+    },
+    {
+      "path": "src/components/ui/breadcrumb.tsx",
+      "bytes": 2850,
+      "lines": 102,
+      "sha256": "d70a97e46e4d0846be2d22b546632e55ab3335a3c82804c0160b45a7abdc760d"
+    },
+    {
+      "path": "src/components/ui/button-group.tsx",
+      "bytes": 2292,
+      "lines": 79,
+      "sha256": "41a598aca1ca3a494dc3fa5ba57f43e748415567e3c4a417b8b4b2aeb1f3d5c5"
+    },
+    {
+      "path": "src/components/ui/button.tsx",
+      "bytes": 2120,
+      "lines": 54,
+      "sha256": "1d2a186c9cb806beecc93ac2a4145a840fbd7d34cba848715f4af8df0b194eb1"
+    },
+    {
+      "path": "src/components/ui/calendar.tsx",
+      "bytes": 7403,
+      "lines": 178,
+      "sha256": "ddb9eac5ba02b90c81e14baf906fa50dd6e8ae0e1367c4df0ff8f77e7a4bb6fe"
+    },
+    {
+      "path": "src/components/ui/card.tsx",
+      "bytes": 1872,
+      "lines": 56,
+      "sha256": "c6e182e038df4994615be337e682910a3835594f12d7bf61ab0909e6518477b2"
+    },
+    {
+      "path": "src/components/ui/carousel.tsx",
+      "bytes": 6440,
+      "lines": 241,
+      "sha256": "bdf6f1be424fa2d49cf82d09b219d6613d6bc83340df1105d88ddc328034ede2"
+    },
+    {
+      "path": "src/components/ui/chart.tsx",
+      "bytes": 10901,
+      "lines": 332,
+      "sha256": "d816f293d915c86968a16100f50df23fc20f9cd0bc6f5a1e8fcadea50a1d58f0"
+    },
+    {
+      "path": "src/components/ui/checkbox.tsx",
+      "bytes": 1071,
+      "lines": 27,
+      "sha256": "623e4af1a66db6a36f8466ccbc0261193dea8db29565263a112cf4f4cb9568d6"
+    },
+    {
+      "path": "src/components/ui/collapsible.tsx",
+      "bytes": 346,
+      "lines": 12,
+      "sha256": "0be1d5082be6ce6a06e0f67accb38ef50e981f111187e3954d0a1bca062f52e1"
+    },
+    {
+      "path": "src/components/ui/command.tsx",
+      "bytes": 5042,
+      "lines": 144,
+      "sha256": "af8a61c2881a698b3e86fc4c71eb10f2f01d7853c130cf415959b7c34902c574"
+    },
+    {
+      "path": "src/components/ui/context-menu.tsx",
+      "bytes": 7578,
+      "lines": 187,
+      "sha256": "2b289e7e9cf51c49f9214a99ab890cbde34cb97a7c973e24e2dbab2f1f4e0542"
+    },
+    {
+      "path": "src/components/ui/dialog.tsx",
+      "bytes": 3754,
+      "lines": 105,
+      "sha256": "fcfca1b6440e6878c0dadc594dbdb5d00d85612082bc1c68faf59f3d157cbdcc"
+    },
+    {
+      "path": "src/components/ui/drawer.tsx",
+      "bytes": 3071,
+      "lines": 99,
+      "sha256": "096c508d4ebbe9ed00647588e8077cd65970938b773c0e1d252723b903bd620e"
+    },
+    {
+      "path": "src/components/ui/dropdown-menu.tsx",
+      "bytes": 7784,
+      "lines": 188,
+      "sha256": "28d19811fb79ce54c1abc6991ba390f779c674befc53db3e9ac3b0490bfd081a"
+    },
+    {
+      "path": "src/components/ui/form.tsx",
+      "bytes": 4372,
+      "lines": 172,
+      "sha256": "e4da338bd60483f6facadf68cd22eac13bd1ae5f6417d6142f14930a614fc334"
+    },
+    {
+      "path": "src/components/ui/hover-card.tsx",
+      "bytes": 1273,
+      "lines": 28,
+      "sha256": "989e3074c71555f2f3a1e8ba3ff23652309dc44bef9ce17705d241aa1ccf5e2f"
+    },
+    {
+      "path": "src/components/ui/input-group.tsx",
+      "bytes": 5098,
+      "lines": 159,
+      "sha256": "21215a758d92af2c969221f827fef3a746bf5c3e40fca39d0ab719980c94c49e"
+    },
+    {
+      "path": "src/components/ui/input-otp.tsx",
+      "bytes": 2305,
+      "lines": 74,
+      "sha256": "9fff71c84c444efe593891c0323cac7c4b3b59e58d02e32db1006f19b5f902c3"
+    },
+    {
+      "path": "src/components/ui/input.tsx",
+      "bytes": 800,
+      "lines": 23,
+      "sha256": "d5d37b89c087aed90a205e0355b7a48d5bb7a1321597807dcce51f8883f7e178"
+    },
+    {
+      "path": "src/components/ui/label.tsx",
+      "bytes": 737,
+      "lines": 22,
+      "sha256": "c33a02e76ac4dfd8e328026ca068ec184aae5b00dc454955865edf5f90f403e0"
+    },
+    {
+      "path": "src/components/ui/menubar.tsx",
+      "bytes": 8783,
+      "lines": 229,
+      "sha256": "244b15d87baaf74a16bfd044ae7ff253230984d741278edebaad8cac6af03b38"
+    },
+    {
+      "path": "src/components/ui/navigation-menu.tsx",
+      "bytes": 5274,
+      "lines": 121,
+      "sha256": "93a94a54b950e9ef575d5c09913aa9fa039da47631dbed01e89eb1ca39bfb33e"
+    },
+    {
+      "path": "src/components/ui/pagination.tsx",
+      "bytes": 2837,
+      "lines": 99,
+      "sha256": "4ddeedce9ba3119fd105649f27502cdadd036966323c4cfb6bd6686656e7ddf8"
+    },
+    {
+      "path": "src/components/ui/popover.tsx",
+      "bytes": 1383,
+      "lines": 32,
+      "sha256": "5b57bee5769e87ab533a8326c6a25fc1940b5a8fbe1c5276f25ba89615cc7030"
+    },
+    {
+      "path": "src/components/ui/progress.tsx",
+      "bytes": 825,
+      "lines": 27,
+      "sha256": "bf6f7a3bc2c6ec3692e47e42cad211968d8a95ced84879958a50e50ff9f3c2fa"
+    },
+    {
+      "path": "src/components/ui/radio-group.tsx",
+      "bytes": 1451,
+      "lines": 37,
+      "sha256": "760a078ad487904857d56cc76e7b20444c2e0f97353b0f06be2aac3c2954783a"
+    },
+    {
+      "path": "src/components/ui/resizable.tsx",
+      "bytes": 1591,
+      "lines": 38,
+      "sha256": "be07291f33c36895835d588bb30fce190cf27b13ea5b8a942255f2565a5f2455"
+    },
+    {
+      "path": "src/components/ui/scroll-area.tsx",
+      "bytes": 1679,
+      "lines": 45,
+      "sha256": "c9f69c09fada3c8653fb4122988a43f6bf49a0b71e8be5ffeeca94e0d87ca266"
+    },
+    {
+      "path": "src/components/ui/select.tsx",
+      "bytes": 6000,
+      "lines": 154,
+      "sha256": "02a441278766a59adaaacffbe61ebf121f77a3a626f76bc4154b825e21a74dfe"
+    },
+    {
+      "path": "src/components/ui/separator.tsx",
+      "bytes": 747,
+      "lines": 25,
+      "sha256": "0f833b4b3a11bdb561f10b704902cb1533d2119bb0c2c7b81fbb47955b621224"
+    },
+    {
+      "path": "src/components/ui/sheet.tsx",
+      "bytes": 4372,
+      "lines": 123,
+      "sha256": "e608a6f6de71378a793a1b9ea15a50504d85582d13552f64753e26bd271522dd"
+    },
+    {
+      "path": "src/components/ui/sidebar.tsx",
+      "bytes": 24799,
+      "lines": 745,
+      "sha256": "e92747c7b0ba6d773945bae1fd4eaf10fa0395a926a68b925f2d98341ff0bbe0"
+    },
+    {
+      "path": "src/components/ui/skeleton.tsx",
+      "bytes": 246,
+      "lines": 8,
+      "sha256": "020954b8c6a47e7584eefee6af278bf8ce482b8152585b70052cf196b6fd79a5"
+    },
+    {
+      "path": "src/components/ui/slider.tsx",
+      "bytes": 1050,
+      "lines": 24,
+      "sha256": "2d61f97437343ea8f2d7f1e37bf7f0a4844638565820f5f40e6fd0fd65901ca9"
+    },
+    {
+      "path": "src/components/ui/sonner.tsx",
+      "bytes": 757,
+      "lines": 24,
+      "sha256": "be303e32fe6688cdf44ba42466aed162d4d6341eb279317d1fbeb3b4ae4cbe8b"
+    },
+    {
+      "path": "src/components/ui/spinner.tsx",
+      "bytes": 351,
+      "lines": 17,
+      "sha256": "9e77b418f3b4bab43c67c7965d51606c20d3ad97efd71e417a24fd0cf31170f4"
+    },
+    {
+      "path": "src/components/ui/switch.tsx",
+      "bytes": 1185,
+      "lines": 28,
+      "sha256": "af6c8622f3def28ed677d15e473cce1bc3794cf0e3bebea284c2872dcae335f1"
+    },
+    {
+      "path": "src/components/ui/table.tsx",
+      "bytes": 2914,
+      "lines": 95,
+      "sha256": "14849bacd517394129565a2736f367a2dc218dee044e9dbc4c37ede9ae56e22b"
+    },
+    {
+      "path": "src/components/ui/tabs.tsx",
+      "bytes": 1991,
+      "lines": 54,
+      "sha256": "864bf1fd8cc63e69dd34df65b6720744d2949819aa8cb237f3765a8be3c27445"
+    },
+    {
+      "path": "src/components/ui/textarea.tsx",
+      "bytes": 700,
+      "lines": 22,
+      "sha256": "3891528fcd11357687baeb07823cf7333331e80f10af6b3121171a5bab506c4a"
+    },
+    {
+      "path": "src/components/ui/toggle-group.tsx",
+      "bytes": 1809,
+      "lines": 58,
+      "sha256": "868ca1dc957db5b9eb0b8784c170a5dc39e880234747e127a690bfd6628bcb53"
+    },
+    {
+      "path": "src/components/ui/toggle.tsx",
+      "bytes": 1578,
+      "lines": 43,
+      "sha256": "27c952e18c82db61df6af243d33d15cf34e723d7d8cb874dbd734d90bd281b90"
+    },
+    {
+      "path": "src/components/ui/tooltip.tsx",
+      "bytes": 1310,
+      "lines": 33,
+      "sha256": "657bfcea60e04adf0d5385ae4aabede6158b718206c4b8a91452a728acb9ad00"
+    },
+    {
+      "path": "src/components/work-board.tsx",
+      "bytes": 6505,
+      "lines": 162,
+      "sha256": "92c3bb42ed8d6c0adb2ca833c9a172402ea319834c25d80b8e6febd6a00ba6f1"
+    },
+    {
+      "path": "src/generated/ai-gateway/models.d.cts",
+      "bytes": 293630,
+      "lines": 6310,
+      "sha256": "d4d576b555f2389f7dafedcb2410f7744c463a5559ba1e9a47a913cf356f9e5a"
+    },
+    {
+      "path": "src/generated/ai-gateway/models.d.ts",
+      "bytes": 293630,
+      "lines": 6310,
+      "sha256": "d4d576b555f2389f7dafedcb2410f7744c463a5559ba1e9a47a913cf356f9e5a"
+    },
+    {
+      "path": "src/hooks/use-clinical-auth.tsx",
+      "bytes": 2998,
+      "lines": 93,
+      "sha256": "6ca54bd464009b5071c0d9623659988629e5a9c1e688c4937de23ca7dfaf63a4"
+    },
+    {
+      "path": "src/hooks/use-dashboard.ts",
+      "bytes": 898,
+      "lines": 23,
+      "sha256": "89e7ea3856aa1132c047d024ed15fcd3210856b286462e30d7c52605694e8038"
+    },
+    {
+      "path": "src/hooks/use-mobile.tsx",
+      "bytes": 595,
+      "lines": 20,
+      "sha256": "f6f7a7643d4607721c57e2b8c4081a8f84aefbb0a240f4b9dd1fc20d8d7a61e6"
+    },
+    {
+      "path": "src/hooks/use-study-history.ts",
+      "bytes": 1729,
+      "lines": 57,
+      "sha256": "e906a8f51b40f9e9668d1a96c9f5a50865218caf4cdadae47499c15549dac782"
+    },
+    {
+      "path": "src/integrations/lovable/index.ts",
+      "bytes": 1012,
+      "lines": 40,
+      "sha256": "947cf367544ac0452b2e90ef7de5205690bc7033b39869c2336d353b04b48731"
+    },
+    {
+      "path": "src/integrations/supabase/auth-attacher.ts",
+      "bytes": 626,
+      "lines": 16,
+      "sha256": "6179e11cc21695eb66f712351561a368a4b8cbf2b593b67425200a84ae8eb98b"
+    },
+    {
+      "path": "src/integrations/supabase/auth-middleware.ts",
+      "bytes": 3347,
+      "lines": 112,
+      "sha256": "9f12d625913590b7d9e22ba5f35ef9576c5213e140b0007bafb4053785800e22"
+    },
+    {
+      "path": "src/integrations/supabase/client.server.ts",
+      "bytes": 2822,
+      "lines": 70,
+      "sha256": "5962ea2fc4c3e41040defdccb21c7c6fd37ac633bbbbe5993df0e49bcfec3756"
+    },
+    {
+      "path": "src/integrations/supabase/client.ts",
+      "bytes": 3682,
+      "lines": 89,
+      "sha256": "246ebad82bff763c01403b67562d474a96de8660ae66e340f9c4c3143c262a28"
+    },
+    {
+      "path": "src/integrations/supabase/cron-auth.ts",
+      "bytes": 1144,
+      "lines": 36,
+      "sha256": "51d0cbae889c6a0091d1861d47c064689a908f3951390396affbd1a0fbca95e2"
+    },
+    {
+      "path": "src/integrations/supabase/previewAuthStorage.ts",
+      "bytes": 7669,
+      "lines": 161,
+      "sha256": "f3cc9781a0cd65cd9e0e1d969b2290139bff245dc320aadc4f72ab591f431911"
+    },
+    {
+      "path": "src/integrations/supabase/types.ts",
+      "bytes": 43161,
+      "lines": 1454,
+      "sha256": "96b6cf4b1e02db7207b3a0cdf179ced8e77c63650e124b38b97a2bb53a72829f"
+    },
+    {
+      "path": "src/lib/account-middleware.ts",
+      "bytes": 499,
+      "lines": 12,
+      "sha256": "7f2c77567f50269924fe62149ded475e688d3b8dd1c33a5b3d90742f9a1f5868"
+    },
+    {
+      "path": "src/lib/account.server.ts",
+      "bytes": 12095,
+      "lines": 328,
+      "sha256": "7298f0a07ad02a127fd4402e53a8dd983a07e53fd5fe407b97370af0539c05d0"
+    },
+    {
+      "path": "src/lib/admin.server.ts",
+      "bytes": 37831,
+      "lines": 1065,
+      "sha256": "5299d5657354a97bf3ec4aaf49a3cb4fe61e77df01ff98ab8f5b8fb7c30215ec"
+    },
+    {
+      "path": "src/lib/app-url.server.ts",
+      "bytes": 1557,
+      "lines": 47,
+      "sha256": "b2b6bf859774071a96e7ad8e07caf1efe82e602a8c6116f469c534aca722bb3c"
+    },
+    {
+      "path": "src/lib/assistant-attachments.server.ts",
+      "bytes": 3839,
+      "lines": 85,
+      "sha256": "af14266f602c0cc41273e133a2ae2a360faadbc7392397ee08e2146d7f1fa1ee"
+    },
+    {
+      "path": "src/lib/assistant-attachments.ts",
+      "bytes": 3482,
+      "lines": 95,
+      "sha256": "dbb51f26a66d074e472cd257812fa62db0b88b85619db73acb7f814da4bd2e5a"
+    },
+    {
+      "path": "src/lib/attempt-diff.ts",
+      "bytes": 2222,
+      "lines": 50,
+      "sha256": "5334a3e36274707dce801944deebf705246b2d0be07445fb1d7d1e1ec490e71e"
+    },
+    {
+      "path": "src/lib/auth-messages.ts",
+      "bytes": 1576,
+      "lines": 25,
+      "sha256": "b7ad01aa7ab8c8fecbc7b8d291b4364ce87b42bc2aa5c2dbda9c5a216d43593d"
+    },
+    {
+      "path": "src/lib/case-readiness.ts",
+      "bytes": 8145,
+      "lines": 185,
+      "sha256": "2d838044ef28e211b80ef2363eb9efe82379f91608cfbf19686f1617318cf6fa"
+    },
+    {
+      "path": "src/lib/case-search.server.ts",
+      "bytes": 3829,
+      "lines": 89,
+      "sha256": "65c058e6c183d8a99495244eebf5368e4eab5cd534d550407f1a746003c0f9e4"
+    },
+    {
+      "path": "src/lib/casework.server.ts",
+      "bytes": 29854,
+      "lines": 734,
+      "sha256": "19d69f2ec92e6abd4b5722dbaa243159998c7303ffd5daa6d844d99bb0f553a9"
+    },
+    {
+      "path": "src/lib/clinical-ai.server.ts",
+      "bytes": 27372,
+      "lines": 633,
+      "sha256": "f06bc121dc87e67a09500231fefe061f7c6443ee9ef9eb8faa2c1ec0c21473f0"
+    },
+    {
+      "path": "src/lib/clinical-integrity.ts",
+      "bytes": 5815,
+      "lines": 136,
+      "sha256": "095043b209c7b476f8d700911ded6c095fafcc0d5cf6ac6314a12d9a742987f9"
+    },
+    {
+      "path": "src/lib/clinical.ts",
+      "bytes": 32118,
+      "lines": 882,
+      "sha256": "8666a91dc5a752fc89a2a696c928fc97edb6a384475784a0d1b78eeb2a7f6e00"
+    },
+    {
+      "path": "src/lib/cloud-auth.middleware.ts",
+      "bytes": 1552,
+      "lines": 34,
+      "sha256": "1385b4e45dcd4884904743156143775f09415d31dbf79ffa4005f4ad370c9dfb"
+    },
+    {
+      "path": "src/lib/dentbridge.functions.ts",
+      "bytes": 20715,
+      "lines": 454,
+      "sha256": "1eb4651df9a8f9ef4f25974ff4efaa6e1b61668a3f3e2fd7b1dab5249475f371"
+    },
+    {
+      "path": "src/lib/doctor.server.ts",
+      "bytes": 23313,
+      "lines": 540,
+      "sha256": "0a4008f6c94fb269cc5fc20e56fb6e956529b2366fbe41fbb22043a403840ec0"
+    },
+    {
+      "path": "src/lib/encounter.server.ts",
+      "bytes": 49588,
+      "lines": 1272,
+      "sha256": "96597bcb7a1126d385e81391da927fda3fb2f76bd7d4c6cdeca7038181eb4bf7"
+    },
+    {
+      "path": "src/lib/error-capture.ts",
+      "bytes": 2979,
+      "lines": 82,
+      "sha256": "a590666534b54955f12909cb9abcfc7793750e3b52408b26518e93cdd8289709"
+    },
+    {
+      "path": "src/lib/error-page.ts",
+      "bytes": 1401,
+      "lines": 31,
+      "sha256": "b070f0586e5d17c818700024c9dff021b7e7ffb40cd8e7f7e7bc19ea82efd1b5"
+    },
+    {
+      "path": "src/lib/handover.server.ts",
+      "bytes": 13442,
+      "lines": 376,
+      "sha256": "fcd954505903729154ab15ba8a2bd76f911bff8b1e35b92eed7a1c02e29e21e2"
+    },
+    {
+      "path": "src/lib/handover.ts",
+      "bytes": 4720,
+      "lines": 133,
+      "sha256": "1d9c95a7bb19ae3eabbc2e741de799bc371f519a5947c09a921ad5a5b9c6b2f6"
+    },
+    {
+      "path": "src/lib/i18n.tsx",
+      "bytes": 4073,
+      "lines": 114,
+      "sha256": "5cd544b755991ccab20d8701e49efd6b4b96c6444f84f8e7133a26db23075842"
+    },
+    {
+      "path": "src/lib/invitation-email.server.ts",
+      "bytes": 1472,
+      "lines": 39,
+      "sha256": "6d6520a592dd99af3039c45e4a3508c7e1e2dd1e80b1fa0a610447124a024be5"
+    },
+    {
+      "path": "src/lib/learning-cache.ts",
+      "bytes": 498,
+      "lines": 15,
+      "sha256": "af77b4291714c28ccfebe1a54d8c588b082b133eaa9ad17b429800a0f106b461"
+    },
+    {
+      "path": "src/lib/lovable-error-reporting.ts",
+      "bytes": 2289,
+      "lines": 71,
+      "sha256": "29178e7b91760dfdb25a88dc32e7f516ee705cc34314cad5b0cd6cb0ad23c29c"
+    },
+    {
+      "path": "src/lib/planned-cases.ts",
+      "bytes": 2308,
+      "lines": 94,
+      "sha256": "ee99785fddac05fb26672830a8a87baae32eff9bd5d45bba54b781f2d62ae4a6"
+    },
+    {
+      "path": "src/lib/provision.server.ts",
+      "bytes": 6487,
+      "lines": 180,
+      "sha256": "e1c960785bf581fdebd7a1df014a74a9cd3d2c516e9064d346bab772fc97cee6"
+    },
+    {
+      "path": "src/lib/replay.ts",
+      "bytes": 1941,
+      "lines": 66,
+      "sha256": "4796e9aaea57f9c60617850086f9e574fec92b5b74991059acf353a24216f136"
+    },
+    {
+      "path": "src/lib/starter-cases.server.ts",
+      "bytes": 60151,
+      "lines": 1174,
+      "sha256": "3e1bb90afa1c1ef9910980532f87510cf97c0e7ca366c2a1ba2b29f4084943ac"
+    },
+    {
+      "path": "src/lib/study-history.ts",
+      "bytes": 2000,
+      "lines": 51,
+      "sha256": "3ee3a316c50ae3a31f7c4df1453218aa1cf76b40d01dc2d7ee21617cc9aebaa4"
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "bytes": 175,
+      "lines": 7,
+      "sha256": "c0adf27efbfa148d5abcf99e860f8e3e6c8fc77a1f99e023c08ef4f12e6ece29"
+    },
+    {
+      "path": "src/lib/verified-account.ts",
+      "bytes": 315,
+      "lines": 7,
+      "sha256": "71715e2305ea142de3b97afa457a0be96c0a82ea4a97fb881da28256fd920a27"
+    },
+    {
+      "path": "src/lib/visuals.ts",
+      "bytes": 4253,
+      "lines": 92,
+      "sha256": "2ca7e8a3021e10264cce1bad0d31bbcf54df4ea872a279b9303da42a89d77a67"
+    },
+    {
+      "path": "src/lib/voice.ts",
+      "bytes": 2084,
+      "lines": 68,
+      "sha256": "61f1b4a1b1b45ee51b6a8e5c68820cbd0d9d92ea4b80f41f93fe8750fa2db267"
+    },
+    {
+      "path": "src/lib/xp.ts",
+      "bytes": 10045,
+      "lines": 315,
+      "sha256": "820a7d5928b336886729f63dd3dbba6d1bba3e4a235e367cfd48a553917702fe"
+    },
+    {
+      "path": "src/router.tsx",
+      "bytes": 598,
+      "lines": 19,
+      "sha256": "19ce3c294aa478c403811d9c7a1540bbf78a93ab0185d1840094f741ad98e105"
+    },
+    {
+      "path": "src/routes/__root.tsx",
+      "bytes": 5538,
+      "lines": 154,
+      "sha256": "947ff52270b4cef98eff90b184960f9fe99222c725b19ccfc10fdb3da403afe4"
+    },
+    {
+      "path": "src/routes/achievements.tsx",
+      "bytes": 12205,
+      "lines": 306,
+      "sha256": "11cc3bf98fb4e4f2d175f44c6c89500a8becd301166e00660c0946b6eed9d169"
+    },
+    {
+      "path": "src/routes/admin.analytics.tsx",
+      "bytes": 4639,
+      "lines": 112,
+      "sha256": "7f3410f1b40e2c986db81838177a2c572d7f37fe6bcee8617228d929a1e810b9"
+    },
+    {
+      "path": "src/routes/admin.approvals.tsx",
+      "bytes": 1230,
+      "lines": 31,
+      "sha256": "f9b439f44839df18f14dc6bc3598fd02eaa3bc0f95c762bc8653b8ba7295db75"
+    },
+    {
+      "path": "src/routes/admin.audit.tsx",
+      "bytes": 4124,
+      "lines": 110,
+      "sha256": "4e3b90d7996fce65dd937af2a9ef619f7ddb956d81bdde0fd6a0d9bb09120480"
+    },
+    {
+      "path": "src/routes/admin.doctors.tsx",
+      "bytes": 5620,
+      "lines": 154,
+      "sha256": "bbe63db05e403b00779d2fcc08362af4b6e3f5afa737da9d01d4f7a88667c6d7"
+    },
+    {
+      "path": "src/routes/admin.groups.tsx",
+      "bytes": 7068,
+      "lines": 177,
+      "sha256": "bc512ad2c6f768dd4b6553e93d5108820ab177266e38d76e23676429fa5cd062"
+    },
+    {
+      "path": "src/routes/admin.index.tsx",
+      "bytes": 5107,
+      "lines": 120,
+      "sha256": "4f5b56d93d0dc17c394872390e24bcbdc0f0d2608163442f8100d775180686ee"
+    },
+    {
+      "path": "src/routes/admin.settings.tsx",
+      "bytes": 3701,
+      "lines": 96,
+      "sha256": "ffda436eec690505e056d5f43b1669eeab71cc574f5506c7ddfa8ab63c7f9d14"
+    },
+    {
+      "path": "src/routes/admin.students.tsx",
+      "bytes": 7942,
+      "lines": 208,
+      "sha256": "b21b1e741e96d2c77c28dd512c5cd4618673966a7887430c3bcb7ce96b5e1bc8"
+    },
+    {
+      "path": "src/routes/admin.universities.tsx",
+      "bytes": 4819,
+      "lines": 129,
+      "sha256": "ac84d0c300b6ad14ef3a4936007a58fc647343b7b724f855f37e340e6d8d1d9f"
+    },
+    {
+      "path": "src/routes/admin.users.$id.tsx",
+      "bytes": 19208,
+      "lines": 465,
+      "sha256": "62ae1c6ffaff3027c9704935a145bef534b4d0b3ad9999c39654e31d3b6ad80e"
+    },
+    {
+      "path": "src/routes/admin.users.index.tsx",
+      "bytes": 10231,
+      "lines": 303,
+      "sha256": "a2ec3dec4bb1a1022c4e5e600e145d56565692a834a7f72436d48a958e807645"
+    },
+    {
+      "path": "src/routes/api/auth.$.ts",
+      "bytes": 622,
+      "lines": 18,
+      "sha256": "e5bca17aa98fe7c9a048dcf2dfeaf66a016dc96ae914ee5169b214c12b2e7a0a"
+    },
+    {
+      "path": "src/routes/assessments.tsx",
+      "bytes": 3054,
+      "lines": 83,
+      "sha256": "bd2a0b55264ae71462adb25b49a47c9c4710f4d97a7c95e23fc64802763ba514"
+    },
+    {
+      "path": "src/routes/assistant.tsx",
+      "bytes": 18537,
+      "lines": 439,
+      "sha256": "7d08437ba986fdb2db89e28a91bdbc5d5f59d394d4f63c15ad69bd54a69bf372"
+    },
+    {
+      "path": "src/routes/auth.callback.tsx",
+      "bytes": 1469,
+      "lines": 37,
+      "sha256": "9b6bcf31c11cb6b989ecddfdca43d92560de59f781ea18dedb52be3b594eddf9"
+    },
+    {
+      "path": "src/routes/cases.$id.tsx",
+      "bytes": 14701,
+      "lines": 321,
+      "sha256": "b65988e18aa7bee7d75a293dd4c369d75b45b87a8ecd54cb105c617f9c8c3705"
+    },
+    {
+      "path": "src/routes/cases.index.tsx",
+      "bytes": 19959,
+      "lines": 454,
+      "sha256": "20da6648625cf611fb141c02d05702b9a5388636d0e7a671848b34ca03578a70"
+    },
+    {
+      "path": "src/routes/dashboard.tsx",
+      "bytes": 15293,
+      "lines": 354,
+      "sha256": "996d8006957429dd5f88f90d806e55a7792cd0f8303126ae1e19c71eb8953c70"
+    },
+    {
+      "path": "src/routes/demo.tsx",
+      "bytes": 16316,
+      "lines": 344,
+      "sha256": "17899ecd315e95199e0ca8f4d79bc003396797e60d72421164028a2247b480c7"
+    },
+    {
+      "path": "src/routes/doctor.assessments.tsx",
+      "bytes": 1247,
+      "lines": 31,
+      "sha256": "9e937388adcc89253b540aba7f7a0614be329b22d329a3c3310b8e95cd6b68b0"
+    },
+    {
+      "path": "src/routes/doctor.assignments.tsx",
+      "bytes": 1143,
+      "lines": 31,
+      "sha256": "411e596cceb211a893816dc11bac78478b7b4c1471147f1496cd74e0841d3c1a"
+    },
+    {
+      "path": "src/routes/doctor.calendar.tsx",
+      "bytes": 3352,
+      "lines": 86,
+      "sha256": "7cbc97e41ebc323e5a945a25939c36967568b542844d979f3cddd1a167b82a7d"
+    },
+    {
+      "path": "src/routes/doctor.challenges.tsx",
+      "bytes": 1072,
+      "lines": 31,
+      "sha256": "0e4d0d07604fe1202c902a08a579d0cd02592f02708132bd802d6e481c2b669f"
+    },
+    {
+      "path": "src/routes/doctor.groups.tsx",
+      "bytes": 2962,
+      "lines": 80,
+      "sha256": "410f28c70e4bf5c5d8152aff0393fecc8fd7828ad8ccd402df1d8d37b8026647"
+    },
+    {
+      "path": "src/routes/doctor.handover.tsx",
+      "bytes": 28332,
+      "lines": 731,
+      "sha256": "a9d4aed579c6005ff397a2884b60feffd6e0573e5f2b2eef78386a6411351339"
+    },
+    {
+      "path": "src/routes/doctor.index.tsx",
+      "bytes": 5045,
+      "lines": 123,
+      "sha256": "796431b73b40e9b60c9a7faab2c04925dfb87160f53b28514de892003d64f27d"
+    },
+    {
+      "path": "src/routes/doctor.reviews.tsx",
+      "bytes": 1197,
+      "lines": 31,
+      "sha256": "a9b8f834adae2fcf5a89d01dcc79dcb8bfb6a15159f82a8b3b477d1598600537"
+    },
+    {
+      "path": "src/routes/doctor.students.$id.tsx",
+      "bytes": 5951,
+      "lines": 148,
+      "sha256": "dc45948da3a72fed0d3d46efc898a54c4db3b027a5326c1aef5def04a9e0fefb"
+    },
+    {
+      "path": "src/routes/doctor.students.index.tsx",
+      "bytes": 3108,
+      "lines": 90,
+      "sha256": "2f346818169c785e8a6b5717206f8de9bdbae43c97ba1ca5b58480aba1168a36"
+    },
+    {
+      "path": "src/routes/encounters/$id.tsx",
+      "bytes": 5210,
+      "lines": 140,
+      "sha256": "41692607dab265e8e635d4cc8394ee1977986e67b1ad288af8ae243851c7ec4f"
+    },
+    {
+      "path": "src/routes/groups.tsx",
+      "bytes": 5467,
+      "lines": 138,
+      "sha256": "54d5afbad34da4617dd360c9eeb08dc40ffdc81e1d95edf0a9be188ca1a536d2"
+    },
+    {
+      "path": "src/routes/history.tsx",
+      "bytes": 8513,
+      "lines": 212,
+      "sha256": "60c2cc212c14aa7c4462cc7df7437f3ed23d7751afe0394762dede6616dd2564"
+    },
+    {
+      "path": "src/routes/index.tsx",
+      "bytes": 21510,
+      "lines": 462,
+      "sha256": "3e732614bff36a400686cf8788a9b45704f3650e3da1eae0ced4ca5c0031c246"
+    },
+    {
+      "path": "src/routes/login.tsx",
+      "bytes": 10453,
+      "lines": 261,
+      "sha256": "1a8aa29999084a7acb0ade067869656d7aac31d512a7064a13ebd987c758a33d"
+    },
+    {
+      "path": "src/routes/patient.tsx",
+      "bytes": 3240,
+      "lines": 87,
+      "sha256": "7e23215bc1b5cb5a5ce5522ff518cb05bd0f584920a30bb16249eb857771e9a4"
+    },
+    {
+      "path": "src/routes/privacy.tsx",
+      "bytes": 4629,
+      "lines": 59,
+      "sha256": "d2275f8aefd17d63367ea05dbdff87f54884465ee98429c04726d02b186c8acf"
+    },
+    {
+      "path": "src/routes/profile.tsx",
+      "bytes": 8017,
+      "lines": 217,
+      "sha256": "5a7c087f80a5287311626c77cb51fbd3747b4d1439a9249e2f7213d9e5769863"
+    },
+    {
+      "path": "src/routes/progress.tsx",
+      "bytes": 10902,
+      "lines": 265,
+      "sha256": "2f9b248da82be766dbeb9f9a71cc4b6f8f46351083f73214b3c31adf21e72826"
+    },
+    {
+      "path": "src/routes/README.md",
+      "bytes": 1256,
+      "lines": 22,
+      "sha256": "143293fd2f9217e7577519f3e9de2850ddb142d6fedaf1522ec525e64a7c41e5"
+    },
+    {
+      "path": "src/routes/reset-password.tsx",
+      "bytes": 3698,
+      "lines": 95,
+      "sha256": "76bb8eee0003a27b92efde1c1cad9b6a779a6a90bafadfbd67e47f5eef7af08d"
+    },
+    {
+      "path": "src/routes/review/$id.tsx",
+      "bytes": 1858,
+      "lines": 51,
+      "sha256": "03ab4b02f78b00c881c8350f0c69468c80549d363734c5fbcd7240614c139e82"
+    },
+    {
+      "path": "src/routes/review/index.tsx",
+      "bytes": 24612,
+      "lines": 591,
+      "sha256": "490b9d43d7a1772247bb6aa8f40987976206fa80ce84ab7960364fa5fda280b7"
+    },
+    {
+      "path": "src/routes/support.tsx",
+      "bytes": 4670,
+      "lines": 93,
+      "sha256": "ee3397a74a14f87d63a3c3a11de7c702ddbae4d8435cc15528504fee67fdc830"
+    },
+    {
+      "path": "src/routes/terms.tsx",
+      "bytes": 3183,
+      "lines": 52,
+      "sha256": "b601b02e01b47320fbdd1cc1ad8959bc09afd73302aadba33e6e8d121664c820"
+    },
+    {
+      "path": "src/routes/university.tsx",
+      "bytes": 12317,
+      "lines": 308,
+      "sha256": "d3cf3a34dbf72d25c7bf9f566ae73752817d213cd69fc3c2559769203ad748b0"
+    },
+    {
+      "path": "src/routeTree.gen.ts",
+      "bytes": 33857,
+      "lines": 998,
+      "sha256": "46f3a7b91e7a713c59381c5b6f040c202b70debb65b75309fc844779a69e9a87"
+    },
+    {
+      "path": "src/server.ts",
+      "bytes": 2449,
+      "lines": 65,
+      "sha256": "56d673025cb6510fe6ee2b7c376609904f9341541ad3baf8df61757f4f7386a9"
+    },
+    {
+      "path": "src/start.ts",
+      "bytes": 1596,
+      "lines": 38,
+      "sha256": "c9e9310a6a369450d5bfc00e3047bcd35a77522213c95d274a6f5a5709ed8d44"
+    },
+    {
+      "path": "src/styles.css",
+      "bytes": 51829,
+      "lines": 2634,
+      "sha256": "f64f38e38a044be2354b480d911d3706aced565417ca8ef6cb7e9f8e567d5f81"
+    },
+    {
+      "path": "src/test/access.test.ts",
+      "bytes": 2094,
+      "lines": 46,
+      "sha256": "985393a64e02c7763ce840005cce333d09ad2a30a9078e681dcd33245ecc24d1"
+    },
+    {
+      "path": "src/test/account-hardening.test.ts",
+      "bytes": 9491,
+      "lines": 264,
+      "sha256": "ee1326328a36f1405f8262ffa617d66d61680bf54ab4ae31f4855739a628fd82"
+    },
+    {
+      "path": "src/test/app-routing.test.tsx",
+      "bytes": 715,
+      "lines": 18,
+      "sha256": "67cd32c9cab9dd324023ab1887169d85919acd9d8ba59b199f6e5ea8e8acdb4e"
+    },
+    {
+      "path": "src/test/app-url.test.ts",
+      "bytes": 1579,
+      "lines": 40,
+      "sha256": "e57f384a17dda83a69d44d03b19e159759058b5b59007f55e63dd029a2ffb867"
+    },
+    {
+      "path": "src/test/assistant-attachments.test.ts",
+      "bytes": 3032,
+      "lines": 70,
+      "sha256": "ac02bba51d57eed257a3b3e1996c07287630377edb3e9d82f58cb4ee593e4ff1"
+    },
+    {
+      "path": "src/test/assistant-trusted-replies.test.ts",
+      "bytes": 2593,
+      "lines": 64,
+      "sha256": "30b391aaf6c5f2fd4043d245c517ff0246287f595c920a99823d86f174ced697"
+    },
+    {
+      "path": "src/test/attempt-diff.test.ts",
+      "bytes": 1498,
+      "lines": 51,
+      "sha256": "6b2b9265a5d17ffe5dd51bf6ae31abe3ea4db1087667a12f5aa01e3d8628e1c2"
+    },
+    {
+      "path": "src/test/case-image-upload.test.ts",
+      "bytes": 2155,
+      "lines": 57,
+      "sha256": "d948da1efb3c2530108d5ea7f056b16a1fd81f92bbc364fa0aba5c1d4e52796e"
+    },
+    {
+      "path": "src/test/case-readiness.test.ts",
+      "bytes": 5338,
+      "lines": 130,
+      "sha256": "4f93847d68dd95afb58b58705d2096d18c51ffe1f460771e1484afb8663831a3"
+    },
+    {
+      "path": "src/test/case-security.test.ts",
+      "bytes": 1471,
+      "lines": 37,
+      "sha256": "db7967568b865c39d5ea471c4c1692ab0127fd250199c7564e791e01840bfca6"
+    },
+    {
+      "path": "src/test/clinical-integrity.test.ts",
+      "bytes": 6254,
+      "lines": 169,
+      "sha256": "c8a80338cb8a538a1149f77f885790bf739221776d56eead829939fec27e6204"
+    },
+    {
+      "path": "src/test/clinical.test.ts",
+      "bytes": 15225,
+      "lines": 402,
+      "sha256": "dbae65a0e15b3de656cd911be11e15938849af267f212dd0000089373064ac6f"
+    },
+    {
+      "path": "src/test/competition-ai-benchmark.test.ts",
+      "bytes": 10250,
+      "lines": 318,
+      "sha256": "50317abd311bf98dcc4f09703f3ba5f8204b5c055998a13ad43c748e35e63958"
+    },
+    {
+      "path": "src/test/dashboard-failures.test.ts",
+      "bytes": 4139,
+      "lines": 104,
+      "sha256": "e55a7ba9372509e23624d44035acf364fa5cd58b4034b06f75259d41013b9706"
+    },
+    {
+      "path": "src/test/dashboard-refresh.test.ts",
+      "bytes": 1302,
+      "lines": 38,
+      "sha256": "a4684a8775d4c457bc97e3e08331c3d69ffc75c5da055a478ee2809c28156c3f"
+    },
+    {
+      "path": "src/test/demo-render.test.tsx",
+      "bytes": 1508,
+      "lines": 36,
+      "sha256": "b51cc9668bf3d05820635dda1b11ab5adcd289e7f7620f2b4b43887a045adbe6"
+    },
+    {
+      "path": "src/test/doctor-workspace.test.ts",
+      "bytes": 2681,
+      "lines": 75,
+      "sha256": "42aa2bee23dbe9b5d244346517b2550f7e81923924306b2f3f860a6a82259bd5"
+    },
+    {
+      "path": "src/test/encounter-reliability.test.ts",
+      "bytes": 2496,
+      "lines": 72,
+      "sha256": "d3d5d44761fe2e69cb61fbe7718409b654d1bbfe80b87b65c02db0153106569c"
+    },
+    {
+      "path": "src/test/handover.test.ts",
+      "bytes": 3626,
+      "lines": 90,
+      "sha256": "1f2f8ed7842d33e919ab0f14509a6441e1ab06160a33a0df2d3f7b1d115d5c7d"
+    },
+    {
+      "path": "src/test/invitation-email-origin.test.ts",
+      "bytes": 2756,
+      "lines": 79,
+      "sha256": "64160553998fe77f0b8a4951784813df84bbc3eb3e7562e9353b44d0dd39bc64"
+    },
+    {
+      "path": "src/test/learning-cache.test.ts",
+      "bytes": 1537,
+      "lines": 41,
+      "sha256": "27923b0ef168199af20538de40558a55e1f0efb95351827faaba24742f0e0264"
+    },
+    {
+      "path": "src/test/odontogram.test.ts",
+      "bytes": 713,
+      "lines": 16,
+      "sha256": "47ff5767e4a5cb89ee2e142a70e0ff81b01225766a3c55c1abad808a6965647f"
+    },
+    {
+      "path": "src/test/patient-grounding.test.ts",
+      "bytes": 10407,
+      "lines": 266,
+      "sha256": "f4167d8863036e3be77db8fc251b79feac50c759d5693f434242ef2411a671a7"
+    },
+    {
+      "path": "src/test/patient-turn.test.ts",
+      "bytes": 4977,
+      "lines": 124,
+      "sha256": "032668a96f50b7974d84593f586a163d718b380ed87d4f616d453e8d2ce3f5b0"
+    },
+    {
+      "path": "src/test/portrait-generation.test.ts",
+      "bytes": 3330,
+      "lines": 92,
+      "sha256": "cb6b33e8011d81ff56e55a68e48f484352f98bd610a64060c6d6317969d0baa5"
+    },
+    {
+      "path": "src/test/readiness-dashboard.test.ts",
+      "bytes": 2633,
+      "lines": 84,
+      "sha256": "967a5b30c107d0be251bcc8b0a7b0c5f3851f19b53b87a147bc6ccbe7d9ac8d6"
+    },
+    {
+      "path": "src/test/replay-and-skills.test.ts",
+      "bytes": 2268,
+      "lines": 74,
+      "sha256": "1e2bb74128bf0edb14ef0e999c9e5cf1d2c4d0f505ff251cee4b91114e2359c9"
+    },
+    {
+      "path": "src/test/roles.test.ts",
+      "bytes": 2043,
+      "lines": 52,
+      "sha256": "7135425ca684cb1689036f610a6c66e2491ce39edac54dc9cf58befcb0d6f43d"
+    },
+    {
+      "path": "src/test/sara-case-migration.test.ts",
+      "bytes": 5951,
+      "lines": 149,
+      "sha256": "2275fda1774bd4b59286150eba269e5d995fb595df19589863de9ae801d5a48b"
+    },
+    {
+      "path": "src/test/selected-security-policies.test.ts",
+      "bytes": 13418,
+      "lines": 230,
+      "sha256": "b7078b8527eaf86ee8642776079b787f16ba64edd6e56ba247763ce3249d859e"
+    },
+    {
+      "path": "src/test/setup.ts",
+      "bytes": 541,
+      "lines": 23,
+      "sha256": "4bf81b808e2063a99ac580c584198b793fc7328d680d57639df562ceeb4b7312"
+    },
+    {
+      "path": "src/test/starter-cases.test.ts",
+      "bytes": 2201,
+      "lines": 46,
+      "sha256": "95ed1ce759f80fd1aadc7d529a91e1cd121a91fbcd305150b801b374c42e9168"
+    },
+    {
+      "path": "src/test/study-history.test.tsx",
+      "bytes": 2935,
+      "lines": 70,
+      "sha256": "2a1f3800b9bec610af612b0332994ee790f79c4fd9149478c84ebdb8197ace85"
+    },
+    {
+      "path": "src/test/submission-recovery.test.ts",
+      "bytes": 8158,
+      "lines": 215,
+      "sha256": "8717ce770e2c7ba2e91af07548c8b579e7e789167b407da0185932f0d8ed80ff"
+    },
+    {
+      "path": "src/test/tenant-guards.test.ts",
+      "bytes": 3421,
+      "lines": 78,
+      "sha256": "19892cd598209abc0b77a8be0970c9a5ba39e3dc4850a39f880ca57a11b8bfe2"
+    },
+    {
+      "path": "src/test/ui-integrity.test.ts",
+      "bytes": 1252,
+      "lines": 31,
+      "sha256": "8f69bd7cc5db30d93fadaf2ae3488870309331042c3430588167d65dde22aa68"
+    },
+    {
+      "path": "src/test/verified-account.test.ts",
+      "bytes": 764,
+      "lines": 22,
+      "sha256": "404bf9b559608704316f1dc68eb6ba363980eb20320e94183f017255ddfaebab"
+    },
+    {
+      "path": "src/test/voice-cleanup.test.ts",
+      "bytes": 921,
+      "lines": 27,
+      "sha256": "e1c686f277d4d3e1289afc2e191d39fe01801140077ef3f02f9df745bcc86a36"
+    },
+    {
+      "path": "src/test/xp-and-progress.test.ts",
+      "bytes": 5962,
+      "lines": 189,
+      "sha256": "6d220a0fdf31a68110c44d969376be76b94e025e601847649d877464fba1e366"
+    },
+    {
+      "path": "src/vite-env.d.ts",
+      "bytes": 205,
+      "lines": 7,
+      "sha256": "564bcc3067db3168d9e479139db53d217a6f708a7c284856293dafb919d0a359"
+    }
+  ],
+  "source_files": 230,
+  "server_entry_points": [
+    {
+      "name": "syncAccount",
+      "authenticated": true
+    },
+    {
+      "name": "joinUniversity",
+      "authenticated": true
+    },
+    {
+      "name": "getAdminOverview",
+      "authenticated": true
+    },
+    {
+      "name": "inviteMember",
+      "authenticated": true
+    },
+    {
+      "name": "resendMemberInvitation",
+      "authenticated": true
+    },
+    {
+      "name": "revokeInvitation",
+      "authenticated": true
+    },
+    {
+      "name": "removeRole",
+      "authenticated": true
+    },
+    {
+      "name": "getDashboard",
+      "authenticated": true
+    },
+    {
+      "name": "findCasesBySymptoms",
+      "authenticated": true
+    },
+    {
+      "name": "startEncounter",
+      "authenticated": true
+    },
+    {
+      "name": "getEncounter",
+      "authenticated": true
+    },
+    {
+      "name": "compareEncounterAttempts",
+      "authenticated": true
+    },
+    {
+      "name": "sendPatientMessage",
+      "authenticated": true
+    },
+    {
+      "name": "requestExamination",
+      "authenticated": true
+    },
+    {
+      "name": "requestHint",
+      "authenticated": true
+    },
+    {
+      "name": "saveExamNote",
+      "authenticated": true
+    },
+    {
+      "name": "saveNotes",
+      "authenticated": true
+    },
+    {
+      "name": "setEncounterLanguage",
+      "authenticated": true
+    },
+    {
+      "name": "endInterview",
+      "authenticated": true
+    },
+    {
+      "name": "saveSubmissionDraft",
+      "authenticated": true
+    },
+    {
+      "name": "submitEncounter",
+      "authenticated": true
+    },
+    {
+      "name": "speakMessage",
+      "authenticated": true
+    },
+    {
+      "name": "transcribeVoice",
+      "authenticated": true
+    },
+    {
+      "name": "getDoctorDashboard",
+      "authenticated": true
+    },
+    {
+      "name": "createStarterCases",
+      "authenticated": true
+    },
+    {
+      "name": "getCaseEditor",
+      "authenticated": true
+    },
+    {
+      "name": "saveCase",
+      "authenticated": true
+    },
+    {
+      "name": "transitionCase",
+      "authenticated": true
+    },
+    {
+      "name": "generateCaseDraft",
+      "authenticated": true
+    },
+    {
+      "name": "generatePatientPortrait",
+      "authenticated": true
+    },
+    {
+      "name": "adjustAssessment",
+      "authenticated": true
+    },
+    {
+      "name": "rateAssessment",
+      "authenticated": true
+    },
+    {
+      "name": "renameUniversity",
+      "authenticated": true
+    },
+    {
+      "name": "getAdminHome",
+      "authenticated": true
+    },
+    {
+      "name": "getAnalytics",
+      "authenticated": true
+    },
+    {
+      "name": "listUsers",
+      "authenticated": true
+    },
+    {
+      "name": "getUserDetail",
+      "authenticated": true
+    },
+    {
+      "name": "setAccountStatus",
+      "authenticated": true
+    },
+    {
+      "name": "changeUserRole",
+      "authenticated": true
+    },
+    {
+      "name": "moveUserUniversity",
+      "authenticated": true
+    },
+    {
+      "name": "listInvitations",
+      "authenticated": true
+    },
+    {
+      "name": "inviteUser",
+      "authenticated": true
+    },
+    {
+      "name": "resendInvitation",
+      "authenticated": true
+    },
+    {
+      "name": "revokeUserInvitation",
+      "authenticated": true
+    },
+    {
+      "name": "listDoctors",
+      "authenticated": true
+    },
+    {
+      "name": "saveDoctorSettings",
+      "authenticated": true
+    },
+    {
+      "name": "getAssignmentBoard",
+      "authenticated": true
+    },
+    {
+      "name": "assignStudent",
+      "authenticated": true
+    },
+    {
+      "name": "endStudentAssignment",
+      "authenticated": true
+    },
+    {
+      "name": "transferStudent",
+      "authenticated": true
+    },
+    {
+      "name": "listGroups",
+      "authenticated": true
+    },
+    {
+      "name": "saveGroup",
+      "authenticated": true
+    },
+    {
+      "name": "setGroupMember",
+      "authenticated": true
+    },
+    {
+      "name": "listUniversities",
+      "authenticated": true
+    },
+    {
+      "name": "saveUniversity",
+      "authenticated": true
+    },
+    {
+      "name": "getAuditLog",
+      "authenticated": true
+    },
+    {
+      "name": "getPlatformSettings",
+      "authenticated": true
+    },
+    {
+      "name": "savePlatformSettings",
+      "authenticated": true
+    },
+    {
+      "name": "getMyStudents",
+      "authenticated": true
+    },
+    {
+      "name": "getStudentDetail",
+      "authenticated": true
+    },
+    {
+      "name": "addStudentFeedback",
+      "authenticated": true
+    },
+    {
+      "name": "getMyGroups",
+      "authenticated": true
+    },
+    {
+      "name": "getMyAssignments",
+      "authenticated": true
+    },
+    {
+      "name": "createAssignment",
+      "authenticated": true
+    },
+    {
+      "name": "archiveAssignment",
+      "authenticated": true
+    },
+    {
+      "name": "getMyLearning",
+      "authenticated": true
+    },
+    {
+      "name": "askStudyAssistant",
+      "authenticated": true
+    },
+    {
+      "name": "summariseHandover",
+      "authenticated": true
+    },
+    {
+      "name": "getHandovers",
+      "authenticated": true
+    },
+    {
+      "name": "confirmHandover",
+      "authenticated": true
+    },
+    {
+      "name": "regenerateHandover",
+      "authenticated": true
+    },
+    {
+      "name": "getHandoverHistory",
+      "authenticated": true
+    },
+    {
+      "name": "deleteHandover",
+      "authenticated": true
+    }
+  ],
+  "remote_branches": [
+    {
+      "name": "origin",
+      "sha": "5f74a919e2a600db9739f50ae808cb78a4328fb9",
+      "commits_not_in_main": 0
+    },
+    {
+      "name": "origin/codex/casepack-denti",
+      "sha": "f290ad4d7cb07901c49ac32f53dfee2e0a9638e3",
+      "commits_not_in_main": 0
+    },
+    {
+      "name": "origin/codex/dashboard-reliability",
+      "sha": "6ecee3db7644823aba4dea8cd62e16b1100249cb",
+      "commits_not_in_main": 0
+    },
+    {
+      "name": "origin/codex/full-qa-fixes",
+      "sha": "54fce4589cd0ad5ee308e89ee90972212c52c11f",
+      "commits_not_in_main": 0
+    },
+    {
+      "name": "origin/codex/phase-4-full-audit",
+      "sha": "8f99175e18e6ec4c78440106f32a6f8faafce9b8",
+      "commits_not_in_main": 0
+    },
+    {
+      "name": "origin/codex/product-enhancements",
+      "sha": "7642a4c2eac7f76e2a76d537be29611558b261ae",
+      "commits_not_in_main": 0
+    },
+    {
+      "name": "origin/main",
+      "sha": "5f74a919e2a600db9739f50ae808cb78a4328fb9",
+      "commits_not_in_main": 0
+    }
+  ],
+  "generated_tables": [
+    "assessment_adjustments",
+    "assessment_results",
+    "assignments",
+    "audit_logs",
+    "case_approvals",
+    "case_search_vectors",
+    "clinical_cases",
+    "clinical_group_members",
+    "clinical_groups",
+    "clinical_keys",
+    "doctor_settings",
+    "doctor_students",
+    "encounter_actions",
+    "encounter_messages",
+    "encounter_submissions",
+    "encounters",
+    "examinations",
+    "handover_summaries",
+    "handover_summary_revisions",
+    "patient_facts",
+    "platform_settings",
+    "profiles",
+    "role_history",
+    "role_invitations",
+    "student_feedback",
+    "study_assistant_replies",
+    "universities",
+    "user_roles"
+  ]
+}

@@ -1,39 +1,36 @@
-# DENTBRIDGE — Production Readiness Report (Phase 4)
+# Production readiness — 2026-12-25
 
-## Overall Status
+**Status: NOT approved for production.** Verified code repairs are prepared for a review PR; no merge or publish was performed. The owner's latest instruction defers accounts and requests GitHub delivery.
 
-**Codebase: Ready for PR review & staging verification.**
-**Production Publishing: Blocked on external Lovable Cloud / Supabase owner actions (no deployment credentials in this workspace).**
+## Evidence
 
-## Known Configuration References to Verify in Lovable Cloud
+- Main base `5f74a919e2a600db9739f50ae808cb78a4328fb9`; working branch `codex/master-engineering-audit`.
+- Local TypeScript/lint/tests/build checks are recorded in `audit/verification.json`; the separate tenant policy probe is a known failing security diagnostic.
+- Prior local browser test completed the Arabic scripted tour and checked public navigation/narrow layout. Forty unauthenticated route/resource shells responded; this is not authenticated workflow validation.
+- Actual Cloud catalog reads verified 28 RLS-enabled tables, all thirteen required structures missing, private case/assistant buckets, and the deficient live relationship function definitions.
+- Cloud Secrets UI lists `APP_URL`, `LOVABLE_API_KEY` and `LOVABLE_CRON_SECRET`; values were not read. Managed Supabase service credentials were not exposed in that list, so runtime availability/identity was not proven. Locally service-role key, AI key and APP_URL remain absent.
+- Latest observed Lovable GitHub sync cards showed unsuccessful/out-of-date preview builds, with zero free build credits. This does not establish their failure cause or the separate app AI balance. No successful hosted rebuild or exact published revision was verified.
 
-- **Lovable Project ID**: `a1476705-7bf8-4dc6-9921-8408fece312c` (`Last Mile Web Publishing`)
-- **GitHub Repository**: `ahmadabutouq060-cmd/last-mile-web-publishing` (branch `main`, latest verified `d3887e6`)
-- **Supabase Project ID (in `.env`)**: `odmpbxolfqmbtgqosrqd`
-- **Supabase Backend URL (in `.env`)**: `https://c--6ac61c7a-2648-4741-a411-f77246393399-prod.lovable.cloud`
+## Release gates
 
-> Do **not** repoint either side automatically. Confirm in the Lovable Cloud dashboard that these identifiers refer to the single intended production backend.
+| Finding / severity              | Cause                                                  | Action completed                                                 | Required before publish                                                                                                               |
+| ------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| TENANT-01 / High                | Stale-link RLS crosses current university boundaries.  | App mitigation/tests; live function read; isolated reproduction. | Lovable-managed repair, integrity review and two-university direct-access denial tests.                                               |
+| SCHEMA-01 / High                | Thirteen required structures absent.                   | Catalog validation and precise feature/status report.            | Managed staging schema + dependent workflow implementation/tests, or an explicitly limited release scope.                             |
+| OPS-01 / High readiness blocker | Hosted revision/configuration not end-to-end verified. | Public source aliases retained; local builds pass.               | Verify canonical backend, runtime credentials, Auth redirects/email and a successful exact-revision preview build.                    |
+| QA-01 / Medium                  | Accounts/API/voice/email journeys deferred.            | Unit/integration coverage and fake data prepared.                | Student/doctor/admin/platform-admin journeys, recovery/invitation inbox checks, attachment/storage and real bilingual AI calibration. |
+| DEP-01 / Low                    | Production KaTeX advisory.                             | Fresh registry audit recorded.                                   | Compatible upgrade/render verification or explicit release risk review.                                                               |
 
-## Pre-Publish Verification Checklist
+## Canonical references, not permission to repoint
 
-| Item                                                                | Status           | Notes                                                                              |
-| ------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------- |
-| `npm run lint`                                                      | **Pass**         | 0 errors (28 pre-existing warnings) after Prettier fix in `case-editor.tsx`        |
-| `npx tsc --noEmit`                                                  | **Pass**         | 0 errors (local `@electric-sql/pglite@0.3.16` present)                             |
-| `npm test`                                                          | **Pass**         | **31/31 test files, 180/180 tests passed** (includes PGlite RLS suite 8/8)         |
-| `npm run build`                                                     | **Pass**         | Verified after Phase 4 changes                                                     |
-| `.env` public-only hygiene                                          | **Pass**         | Contains only public/publishable client identifiers                                |
-| `SUPABASE_SERVICE_ROLE_KEY` (server-only secret)                    | **Owner action** | Absent locally; verify set in Lovable Cloud Secrets                                |
-| `LOVABLE_API_KEY` (server-only secret)                              | **Owner action** | Absent locally; verify set for AI patient, Denti, STT/TTS, rubric judging          |
-| `APP_URL` (canonical HTTPS origin)                                  | **Owner action** | Verify set in Lovable Cloud Secrets for invitation links                           |
-| Auth email provider & `/auth/callback`, `/reset-password` redirects | **Owner action** | Verify in Supabase Auth dashboard                                                  |
-| Additive DB schema (13 structures)                                  | **Owner action** | Apply via Lovable Cloud in staging first (`DENTBRIDGE_LOVABLE_SCHEMA_UPGRADES.md`) |
-| 2-university staging RLS test (`U1`/`U2`, `D1`/`D2`, `S1`/`S2`)     | **Owner action** | Execute in staging before production publish                                       |
+Lovable project: `a1476705-7bf8-4dc6-9921-8408fece312c`. Repository: `ahmadabutouq060-cmd/last-mile-web-publishing`. Public project-ID alias: `odmpbxolfqmbtgqosrqd`; backend host: `c--6ac61c7a-2648-4741-a411-f77246393399-prod.lovable.cloud`. Their differing identifier formats alone do not prove misconfiguration. No automatic repointing occurred.
 
-## Exact Publishing Steps for Owner
+## Remaining operator actions
 
-1. Review and merge the `codex/phase-4-full-audit` PR into `main`.
-2. In Lovable Cloud, confirm project `a1476705-7bf8-4dc6-9921-8408fece312c` and backend `odmpbxolfqmbtgqosrqd`.
-3. Verify server-only secrets (`SUPABASE_SERVICE_ROLE_KEY`, `LOVABLE_API_KEY`, `APP_URL`), Auth email delivery, and allowed redirect URLs.
-4. Apply the 13 additive tables/views/RLS policies in staging first and verify with two isolated test universities.
-5. Publish through Lovable and verify the live URL smoke test.
+1. Review the PR and its blocked release gates. Do not merge automatically.
+2. Use Lovable's approved staging workflow to repair relationships/RLS and apply reviewed schema. Never run a competing duplicate-table plan from older documents.
+3. When accounts are resumed, use real owner-controlled addresses and isolated university data. Reserved `.test` addresses were rejected; no account was created.
+4. Verify hosted server configuration, exact APP_URL, Auth callback/reset redirects, email delivery and private storage as real roles.
+5. Execute the real AI/voice/bilingual benchmark and faculty grading comparison; verify timeouts/retries and one retained final report.
+6. Confirm the exact preview revision works, obtain explicit approval, publish through Lovable, then test the published revision. GitHub push/PR is not publication.
+7. For Replit, build from source on its OS, supply Secrets and Auth origins; records/secrets do not migrate with code. Local Node build success is not a live Replit deployment test.
