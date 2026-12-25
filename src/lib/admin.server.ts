@@ -3,6 +3,7 @@ import { type Ctx, requireSuperAdmin } from "./account.server";
 import { invitationStatus, type UserTab } from "./clinical";
 import { audit, grantRole, revokeRole, type Role } from "./provision.server";
 import { sendInvitationEmail } from "./invitation-email.server";
+import { assessmentScore } from "./xp";
 
 const count = (r: { count: number | null }) => r.count ?? 0;
 const head = { count: "exact" as const, head: true };
@@ -122,7 +123,8 @@ export async function analytics(ctx: Ctx) {
   let reviewed = 0;
   for (const r of results.data ?? []) {
     const e = Array.isArray(r.encounters) ? r.encounters[0] : r.encounters;
-    const score = Number(r.score);
+    const score = assessmentScore(r.score);
+    if (score == null) continue;
     const s = (e && specialtyOf.get(e.case_id)) || "Other";
     const b = bySpecialty.get(s) ?? { total: 0, n: 0 };
     b.total += score;
@@ -282,7 +284,8 @@ export async function userDetail(ctx: Ctx, userId: string) {
   const who = (id: string | null) => (id ? (names.get(id) ?? "—") : "System");
   const scores = (encounters.data ?? []).flatMap((e) => {
     const a = Array.isArray(e.assessment_results) ? e.assessment_results[0] : e.assessment_results;
-    return a ? [Number(a.score)] : [];
+    const score = assessmentScore(a?.score);
+    return score == null ? [] : [score];
   });
   return {
     profile: { ...profile, university: uni.data?.name ?? "" },

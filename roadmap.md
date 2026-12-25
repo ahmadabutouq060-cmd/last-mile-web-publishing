@@ -1,8 +1,11 @@
 # Current work
 
-
-- Audit and permanently save all 16 existing website raster images locally without regenerating valid assets.
-- Generate four real rank emblems and display difficulty/performance ranks on requested student screens.
-- Add clinician-protected private portrait generation, non-fatal automatic draft portraits, editor controls and sequential missing-portrait completion.
-- Verify image dimensions, media isolation, tests, changed-file lint, compilation and browser flows.
-- Previous blockers: original account/data exports and doctor linking prerequisites are still not supplied.
+- [x] Verify GitHub main, local integrity, and older branch ancestry without merging.
+- [ ] Audit code, live schema/policies, feature readiness, and production configuration.
+- [ ] Fix confirmed code defects and run isolated regression tests and browser checks.
+- [ ] Write the eight Phase 4 evidence reports and obtain independent code review.
+- [ ] Shared Cloud schema/new workflow implementation: awaiting staging choice and successful isolation verification.
+- [ ] Dedicated delivery branch and pull request: requires a Lovable draft/branch selected through Project settings → Git.
+- [ ] Production publishing: awaiting explicit approval and completed staging checks.
+- Earlier request: four rank emblems and private portrait completion need a fresh asset/feature audit; no regeneration of valid images.
+- Original data import/account linking still awaits supplied records and verified account prerequisites.

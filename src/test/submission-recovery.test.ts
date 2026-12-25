@@ -55,6 +55,14 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 describe("Recovering final submissions", () => {
+  it("does not mark an unscored saved assessment completed or call AI again", async () => {
+    db.queue.push(ok(encounter), ok({ score: null }));
+    await expect(submitEncounter(ctx, { id: "attempt-a", data: emptySubmission })).rejects.toThrow(
+      "has no score",
+    );
+    expect(db.judge).not.toHaveBeenCalled();
+    expect(db.calls.some((c) => c.operations.some((o) => o.name === "update"))).toBe(false);
+  });
   it("returns an existing report without making another AI call and repairs completion status", async () => {
     db.queue.push(ok(encounter), ok({ score: 84.7 }), ok(null));
     expect(await submitEncounter(ctx, { id: "attempt-a", data: emptySubmission })).toEqual({

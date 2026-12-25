@@ -5,6 +5,7 @@ import {
   approveAndPublishCase,
   caseImageExtension,
   publicationProblems,
+  uploadCaseImage,
 } from "@/lib/case-readiness";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -206,6 +207,14 @@ export function CaseEditor({
   const [note, setNote] = useState("");
   const [decisionError, setDecisionError] = useState("");
   const [uploading, setUploading] = useState("");
+  const uploadPreviews = useRef(new Set<string>());
+  useEffect(() => {
+    const previews = uploadPreviews.current;
+    return () => {
+      for (const url of previews) URL.revokeObjectURL(url);
+      previews.clear();
+    };
+  }, []);
   const portraitFn = useServerFn(generatePatientPortrait);
   const portrait = useMutation({
     mutationFn: portraitFn,
@@ -385,16 +394,21 @@ export function CaseEditor({
     }
     setUploading(file.name);
     const path = `${uni}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage
-      .from("case-media")
-      .upload(path, file, { contentType: file.type });
-    if (error) toast.error(tr("The image could not be uploaded.", "تعذّر رفع الصورة."));
-    else {
-      const { data } = await supabase.storage.from("case-media").createSignedUrl(path, 3600);
-      setMedia((m) => ({ ...m, [path]: data?.signedUrl ?? "" }));
+    try {
+      await uploadCaseImage(
+        (key, image, options) => supabase.storage.from("case-media").upload(key, image, options),
+        path,
+        file,
+      );
+      const url = URL.createObjectURL(file);
+      uploadPreviews.current.add(url);
+      setMedia((m) => ({ ...m, [path]: url }));
       done(path);
+    } catch {
+      toast.error(tr("The image could not be uploaded.", "تعذّر رفع الصورة."));
+    } finally {
+      setUploading("");
     }
-    setUploading("");
   }
   const actionLabel: Record<CaseAction, string> = {
     submit: tr("Submit for review", "إرسال للمراجعة"),
@@ -499,7 +513,9 @@ export function CaseEditor({
             }
           >
             <Play size={15} />
-            {test.isPending ? tr("Opening…", "جارٍ الفتح…") : tr("Test the patient", "تجربة المريض")}
+            {test.isPending
+              ? tr("Opening…", "جارٍ الفتح…")
+              : tr("Test the patient", "تجربة المريض")}
           </button>
         )}
         <button

@@ -32,6 +32,22 @@ export function caseImageExtension(mime: string): "png" | "jpg" | "webp" | null 
   return null;
 }
 
+/** Store a validated image without issuing a transferable signed viewing link. */
+export async function uploadCaseImage(
+  upload: (
+    path: string,
+    file: File,
+    options: { contentType: string; upsert: false },
+  ) => PromiseLike<{ error: unknown }>,
+  path: string,
+  file: File,
+): Promise<void> {
+  if (!caseImageExtension(file.type) || file.size < 1 || file.size > CASE_IMAGE_MAX_BYTES)
+    throw new Error("Choose a PNG, JPG or WebP image under 8 MB.");
+  const { error } = await upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw new Error("The image could not be uploaded.");
+}
+
 /** Filters server-side case transition errors so actionable messages reach the clinician. */
 export function caseTransitionErrorMessage(raw: string): string {
   if (

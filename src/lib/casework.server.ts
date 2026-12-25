@@ -11,6 +11,7 @@ import { type Ctx, mediaUrl, requireClinician } from "./account.server";
 import { audit } from "./provision.server";
 import { AiError, draftJson } from "./clinical-ai.server";
 import { STARTER_CASES } from "./starter-cases.server";
+import { assessmentScore } from "./xp";
 import {
   type CaseAction,
   type CasePayload,
@@ -160,21 +161,25 @@ export async function doctorDashboard(ctx: Ctx) {
     );
   }
   const names = new Map(students.data.map((s) => [s.id, s.display_name || s.email || "Student"]));
-  const rows = assessments.data.map((a) => {
+  const rows = assessments.data.flatMap((a) => {
+    const score = assessmentScore(a.score);
+    if (score == null) return [];
     const e = Array.isArray(a.encounters) ? a.encounters[0]! : a.encounters;
-    return {
-      id: a.id,
-      encounter_id: a.encounter_id,
-      status: a.status,
-      score: Number(a.score),
-      original_score: Number(a.original_score),
-      clinical_rating: a.clinical_rating,
-      created_at: a.created_at,
-      title: e.title,
-      attempt: e.attempt_number,
-      user_id: e.user_id,
-      student: names.get(e.user_id) ?? "Student",
-    };
+    return [
+      {
+        id: a.id,
+        encounter_id: a.encounter_id,
+        status: a.status,
+        score,
+        original_score: Number(a.original_score),
+        clinical_rating: a.clinical_rating,
+        created_at: a.created_at,
+        title: e.title,
+        attempt: e.attempt_number,
+        user_id: e.user_id,
+        student: names.get(e.user_id) ?? "Student",
+      },
+    ];
   });
   const byStudent = new Map<
     string,

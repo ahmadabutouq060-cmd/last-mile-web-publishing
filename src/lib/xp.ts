@@ -1,5 +1,13 @@
 import { PASS_MARK } from "./clinical";
 
+/** Missing or malformed assessment values are not a scored attempt. Zero is valid. */
+export function assessmentScore(value: unknown): number | null {
+  if (typeof value !== "number" && typeof value !== "string") return null;
+  if (typeof value === "string" && !value.trim()) return null;
+  const score = Number(value);
+  return Number.isFinite(score) ? score : null;
+}
+
 export const DEFAULT_XP_RULES = {
   case_completion: 50,
   excellent_bonus: 30,

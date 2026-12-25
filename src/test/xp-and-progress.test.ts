@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_LEVEL_THRESHOLDS,
   DEFAULT_XP_RULES,
+  assessmentScore,
   buildMyClinicalCases,
   computeLeaderboardScore,
   computeStudentXp,
@@ -9,6 +10,12 @@ import {
 } from "@/lib/xp";
 
 describe("XP rules and duplicate prevention", () => {
+  it("keeps missing and invalid scores unscored, while preserving zero", () => {
+    for (const value of [null, undefined, "", " ", "invalid", NaN, Infinity, false])
+      expect(assessmentScore(value)).toBeNull();
+    expect(assessmentScore(0)).toBe(0);
+    expect(assessmentScore("84.7")).toBe(84.7);
+  });
   it("does not award XP for uncompleted or unscored attempts", () => {
     const res = computeStudentXp([
       {

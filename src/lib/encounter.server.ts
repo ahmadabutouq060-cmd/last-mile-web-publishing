@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { assessmentProblems } from "./case-readiness";
-import { buildMyClinicalCases, computeStudentXp } from "./xp";
+import { assessmentScore, buildMyClinicalCases, computeStudentXp } from "./xp";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { supabaseAdmin as admin } from "@/integrations/supabase/client.server";
 import { type Ctx, isClinician, mediaUrl, requireUniversity } from "./account.server";
@@ -323,19 +323,20 @@ export async function encounterView(ctx: Ctx, id: string) {
           submitted_at: submission.data.submitted_at,
         }
       : null,
-    assessment: assessment.data
-      ? {
-          id: assessment.data.id,
-          status: assessment.data.status,
-          score: Number(assessment.data.score),
-          original_score: Number(assessment.data.original_score),
-          clinical_rating: assessment.data.clinical_rating,
-          clinical_rating_note: assessment.data.clinical_rating_note,
-          reviewed_at: assessment.data.reviewed_at,
-          created_at: assessment.data.created_at,
-          report: report?.success ? report.data : null,
-        }
-      : null,
+    assessment:
+      assessment.data && assessmentScore(assessment.data.score) != null
+        ? {
+            id: assessment.data.id,
+            status: assessment.data.status,
+            score: Number(assessment.data.score),
+            original_score: Number(assessment.data.original_score),
+            clinical_rating: assessment.data.clinical_rating,
+            clinical_rating_note: assessment.data.clinical_rating_note,
+            reviewed_at: assessment.data.reviewed_at,
+            created_at: assessment.data.created_at,
+            report: report?.success ? report.data : null,
+          }
+        : null,
     adjustments,
   };
 }
@@ -710,6 +711,9 @@ export async function submitEncounter(ctx: Ctx, input: { id: string; data: Submi
   if (existing.error)
     throw new Error("Could not check the saved assessment / تعذّر التحقق من التقييم المحفوظ.");
   if (existing.data) {
+    const score = assessmentScore(existing.data.score);
+    if (score == null)
+      throw new Error("The saved assessment has no score. Please ask your doctor to review it.");
     const { error } = await admin
       .from("encounters")
       .update({
@@ -721,7 +725,7 @@ export async function submitEncounter(ctx: Ctx, input: { id: string; data: Submi
       throw new Error(
         "Your report is saved. Retry to update the attempt status / تقريرك محفوظ؛ أعد المحاولة لتحديث الحالة.",
       );
-    return { total: Number(existing.data.score) };
+    return { total: score };
   }
   if (encounter.status !== "Reasoning")
     throw new Error("End the interview before submitting / أنهِ المقابلة قبل الإرسال.");
@@ -798,7 +802,10 @@ export async function submitEncounter(ctx: Ctx, input: { id: string; data: Submi
       throw new AiError(
         "Your final answer is saved but its report could not be stored. Retry the assessment / إجابتك محفوظة لكن تعذّر حفظ التقرير؛ أعد التقييم.",
       );
-    total = Number(concurrent.data.score);
+    const score = assessmentScore(concurrent.data.score);
+    if (score == null)
+      throw new AiError("The saved assessment has no score. Please ask your doctor to review it.");
+    total = score;
   }
   const completed = await admin
     .from("encounters")
@@ -1140,9 +1147,10 @@ export async function studentDashboard(ctx: Ctx) {
         }
       }
       const specialty = metaOf.get(e.case_id)?.specialty;
-      if (specialty) {
+      const score = assessmentScore(a.score);
+      if (specialty && score != null) {
         const s = bySpecialty.get(specialty) ?? { total: 0, count: 0 };
-        s.total += Number(a.score);
+        s.total += score;
         s.count += 1;
         bySpecialty.set(specialty, s);
       }
@@ -1159,7 +1167,7 @@ export async function studentDashboard(ctx: Ctx) {
       attempt: e.attempt_number,
       created_at: e.created_at,
       completed_at: e.completed_at,
-      score: a ? Number(a.score) : null,
+      score: assessmentScore(a?.score),
       review: a?.status ?? null,
       clinical_rating: a?.clinical_rating ?? null,
       communication_percent,

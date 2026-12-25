@@ -1,7 +1,7 @@
 import { streamResponse, GatewayError } from "@lovable.dev/ai-gateway";
 import { supabaseAdmin as admin } from "@/integrations/supabase/client.server";
 import { type Ctx, requireClinician, requireUniversity } from "./account.server";
-import { computeStudentXp } from "./xp";
+import { assessmentScore, computeStudentXp } from "./xp";
 import { validAssistantThread, type WorkKind } from "./clinical";
 import { AiError } from "./clinical-ai.server";
 import { audit } from "./provision.server";
@@ -74,7 +74,8 @@ export async function myStudents(ctx: Ctx) {
     const e = one(r.encounters);
     if (!e) continue;
     const s = stats.get(e.user_id) ?? { n: 0, total: 0, best: 0, latest: 0, latestAt: "" };
-    const score = Number(r.score);
+    const score = assessmentScore(r.score);
+    if (score == null) continue;
     s.n += 1;
     s.total += score;
     s.best = Math.max(s.best, score);
@@ -133,7 +134,7 @@ export async function studentDetail(ctx: Ctx, studentId: string) {
       attempt: e.attempt_number,
       created_at: e.created_at,
       completed_at: e.completed_at,
-      score: a ? Number(a.score) : null,
+      score: assessmentScore(a?.score),
       review: a?.status ?? null,
       rating: a?.clinical_rating ?? null,
       clinical_rating: a?.clinical_rating ?? null,

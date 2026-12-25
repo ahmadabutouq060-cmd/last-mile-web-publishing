@@ -450,7 +450,7 @@ function StarterPackButton() {
             ),
           )
         )
-          mutation.mutate();
+          mutation.mutate({});
       }}
     >
       <BookOpenCheck size={16} />
