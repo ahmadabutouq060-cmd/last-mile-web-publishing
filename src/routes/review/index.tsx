@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, Plus, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Plus, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { PatientAvatar } from "@/components/case-card";
@@ -29,7 +29,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CASE_TYPES, DIFFICULTIES, SPECIALTIES, meta } from "@/lib/clinical";
-import { generateCaseDraft, getDoctorDashboard } from "@/lib/dentbridge.functions";
+import {
+  createStarterCases,
+  generateCaseDraft,
+  getDoctorDashboard,
+} from "@/lib/dentbridge.functions";
 import { useI18n, useLabel } from "@/lib/i18n";
 
 export const Route = createFileRoute("/review/")({
@@ -84,6 +88,7 @@ function Workspace() {
         )}
         action={
           <div className="flex flex-wrap gap-3">
+            <StarterPackButton />
             <DraftDialog />
             <Link to="/review/$id" params={{ id: "new" }} className="primary-button">
               <Plus size={16} />
@@ -403,6 +408,56 @@ function Workspace() {
         </TabsContent>
       </Tabs>
     </>
+  );
+}
+
+function StarterPackButton() {
+  const { tr } = useI18n();
+  const queryClient = useQueryClient();
+  const create = useServerFn(createStarterCases);
+  const mutation = useMutation({
+    mutationFn: create,
+    onSuccess: async (result) => {
+      await queryClient.invalidateQueries({ queryKey: ["doctor"] });
+      if (result.created.length) {
+        toast.success(
+          tr(
+            `Created ${result.created.length} private starter drafts. Review every clinical field and source before submission.`,
+            `تم إنشاء ${result.created.length} مسودات خاصة. راجع كل حقل سريري ومصدر قبل الإرسال.`,
+          ),
+        );
+      } else {
+        toast.info(
+          tr(
+            "The starter drafts already exist in this university.",
+            "المسودات التمهيدية موجودة مسبقًا في هذه الجامعة.",
+          ),
+        );
+      }
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  return (
+    <button
+      className="outlined-button"
+      disabled={mutation.isPending}
+      onClick={() => {
+        if (
+          window.confirm(
+            tr(
+              "Create five private starter drafts in your university? They will not be visible to students until a doctor verifies the sources, reviews, approves, and publishes each case.",
+              "إنشاء خمس مسودات خاصة في جامعتك؟ لن تظهر للطلاب حتى يتحقق طبيب من المصادر ويراجع كل حالة ويعتمدها وينشرها.",
+            ),
+          )
+        )
+          mutation.mutate();
+      }}
+    >
+      <BookOpenCheck size={16} />
+      {mutation.isPending
+        ? tr("Creating drafts…", "جارٍ إنشاء المسودات…")
+        : tr("Add 5 starter drafts", "إضافة 5 مسودات تمهيدية")}
+    </button>
   );
 }
 

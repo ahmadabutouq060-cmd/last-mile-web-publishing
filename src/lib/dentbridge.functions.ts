@@ -165,6 +165,9 @@ export const transcribeVoice = createServerFn({ method: "POST" })
 export const getDoctorDashboard = createServerFn({ method: "GET" })
   .middleware([requireAccount])
   .handler(({ context }) => casework.doctorDashboard(context));
+export const createStarterCases = createServerFn({ method: "POST" })
+  .middleware([requireAccount])
+  .handler(({ context }) => casework.createStarterCases(context));
 export const getCaseEditor = createServerFn({ method: "GET" })
   .middleware([requireAccount])
   .validator(id)

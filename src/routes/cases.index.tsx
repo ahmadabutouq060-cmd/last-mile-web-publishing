@@ -23,6 +23,7 @@ import {
   meta,
 } from "@/lib/clinical";
 import { findCasesBySymptoms } from "@/lib/dentbridge.functions";
+import { PLANNED_CASES } from "@/lib/planned-cases";
 import { useI18n, useLabel } from "@/lib/i18n";
 
 const search = z.object({
@@ -418,6 +419,35 @@ function Library() {
           }
         />
       )}
+      <section className="mt-10" aria-labelledby="planned-cases-title">
+        <div className="mb-4">
+          <h2 id="planned-cases-title" className="card-title">
+            {tr("Planned learning cases", "حالات تعليمية مخطط لها")}
+          </h2>
+          <p className="muted mt-1 text-sm">
+            {tr(
+              "These 15 topics are planned coverage only. They are not patient simulations and cannot be started until a doctor authors, verifies, approves, and publishes them.",
+              "هذه الموضوعات الخمسة عشر خطة تغطية فقط. ليست محاكاة مرضى ولا يمكن بدءها حتى ينشئها طبيب ويتحقق من مصادرها ويراجعها ويعتمدها وينشرها.",
+            )}
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {PLANNED_CASES.map((item) => (
+            <article key={item.id} className="card flex min-h-28 flex-col justify-between">
+              <div>
+                <p className="muted text-xs">{item.id}</p>
+                <h3 className="mt-1 font-semibold">{item.title}</h3>
+                <p className="muted mt-1 text-xs">
+                  {label(item.specialty)} · {label(item.difficulty)}
+                </p>
+              </div>
+              <span className="status-badge neutral mt-3 w-fit">
+                {tr("Planned · not available", "مخطط لها · غير متاحة")}
+              </span>
+            </article>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+  <title id="title">Illustrative localized dental abscess</title>
+  <desc id="desc">Original non-diagnostic cross-section of a carious molar with a localized periapical focus and buccal vestibular swelling. No floor-of-mouth elevation or deep neck spread is depicted.</desc>
+  <rect width="640" height="420" rx="28" fill="#f2f6f8"/>
+  <text x="320" y="42" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#16324a">Illustrative teaching diagram · not diagnostic</text>
+  <path d="M189 132 Q166 98 203 85 Q242 72 269 103 Q301 74 330 101 Q365 75 398 95 Q434 106 417 143 L393 191 Q382 220 381 254 L367 341 Q361 364 349 342 L328 263 Q319 239 306 239 Q294 240 286 264 L265 343 Q258 365 249 342 L231 252 Q226 218 211 190Z" fill="#fffdf4" stroke="#5a7486" stroke-width="8"/>
+  <path d="M254 105 Q282 122 301 108 Q323 94 347 108 L333 150 Q310 166 288 151 Q267 145 254 105Z" fill="#c47a42" stroke="#8a4929" stroke-width="5"/>
+  <path d="M315 293 Q352 278 377 296 Q395 312 379 329 Q354 343 327 326 Q302 314 315 293Z" fill="#f0b18f" stroke="#c96956" stroke-width="5"/>
+  <path d="M383 263 Q419 238 455 254 Q478 268 461 291 Q435 309 397 292" fill="#e89a9b" stroke="#ba626d" stroke-width="5"/>
+  <text x="320" y="378" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#496477">Localized periapical focus and buccal swelling · no deep spread depicted</text>
+</svg>

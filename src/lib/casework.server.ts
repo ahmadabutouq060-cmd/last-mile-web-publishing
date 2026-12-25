@@ -10,6 +10,7 @@ import { supabaseAdmin as admin } from "@/integrations/supabase/client.server";
 import { type Ctx, mediaUrl, requireClinician } from "./account.server";
 import { audit } from "./provision.server";
 import { AiError, draftJson } from "./clinical-ai.server";
+import { STARTER_CASES } from "./starter-cases.server";
 import {
   type CaseAction,
   type CasePayload,
@@ -351,6 +352,24 @@ export async function saveCase(ctx: Ctx, id: string | null, payload: CasePayload
     throw new Error("The case could not be saved.");
   }
   return { id: data };
+}
+
+/** Create the five faculty-editable competition examples as private drafts. */
+export async function createStarterCases(ctx: Ctx) {
+  const existing = await doctorDashboard(ctx);
+  const titles = new Set(existing.cases.map((item) => item.title));
+  const created: string[] = [];
+  const skipped: string[] = [];
+  for (const item of STARTER_CASES) {
+    if (titles.has(item.payload.title)) {
+      skipped.push(item.code);
+      continue;
+    }
+    await saveCase(ctx, null, item.payload, false);
+    titles.add(item.payload.title);
+    created.push(item.code);
+  }
+  return { created, skipped };
 }
 
 export async function transitionCase(

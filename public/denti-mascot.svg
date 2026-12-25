@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Denti dental learning companion</title>
+  <desc id="desc">Original friendly tooth-shaped learning mascot.</desc>
+  <circle cx="64" cy="64" r="62" fill="#e5f4f5"/>
+  <path d="M33 25Q20 31 24 53L35 96Q38 109 47 101L58 79Q64 69 70 79L81 101Q90 109 94 96L105 53Q109 31 95 25Q82 20 70 29Q64 34 58 29Q46 20 33 25Z" fill="#fff" stroke="#237887" stroke-width="5"/>
+  <circle cx="49" cy="53" r="5" fill="#24465a"/><circle cx="78" cy="53" r="5" fill="#24465a"/>
+  <path d="M50 68Q64 82 78 68" fill="none" stroke="#e27669" stroke-width="5" stroke-linecap="round"/>
+  <path d="M39 17Q64 7 89 17" fill="none" stroke="#58a9a3" stroke-width="6" stroke-linecap="round"/>
+</svg>
