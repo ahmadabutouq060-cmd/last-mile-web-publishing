@@ -75,6 +75,16 @@ beforeAll(async () => {
   await db.exec(
     readFileSync("drizzle/migrations/0005_restrict_assistant_reply_writes.sql", "utf8"),
   );
+  await db.exec(`
+    CREATE TABLE clinical_cases(id uuid PRIMARY KEY,title text,specialty text,difficulty text,status text,version integer,ai_generated boolean,approved_by uuid,approved_at timestamptz,review_comments text,created_at timestamptz,title_ar text,summary text,summary_ar text,learning_objectives jsonb,patient_public jsonb,estimated_minutes integer,university_id uuid,created_by uuid,published_at timestamptz,updated_at timestamptz,topic text,case_type text);
+    ALTER TABLE clinical_cases ENABLE ROW LEVEL SECURITY;
+    CREATE POLICY cases_read ON clinical_cases FOR SELECT TO authenticated USING (university_id=my_university() AND (status='Published' OR is_clinician()));
+    GRANT SELECT ON clinical_cases TO authenticated;
+    GRANT ALL ON profiles,clinical_cases TO service_role;
+    INSERT INTO clinical_cases(id,title,status,university_id,review_comments) VALUES ('${group}','Published case','Published','${university}','Private clinical review');
+    UPDATE profiles SET status_reason='Private suspension reason',status_changed_at=now() WHERE id='${student}';
+  `);
+  await db.exec(readFileSync("drizzle/migrations/0006_protect_private_review_notes.sql", "utf8"));
 }, 30000);
 afterAll(async () => {
   await db?.close();
@@ -92,6 +102,49 @@ async function asUser<T>(user: string, sql: string) {
 }
 
 describe("selected direct-access security rules", () => {
+  it("suspension reasons are unavailable to direct roster readers", async () => {
+    await expect(
+      asUser(doctor, `SELECT status_reason FROM profiles WHERE id='${student}'`),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      asUser(doctor, `SELECT status_changed_at FROM profiles WHERE id='${student}'`),
+    ).rejects.toThrow(/permission denied/);
+    expect(await asUser(doctor, `SELECT status FROM profiles WHERE id='${student}'`)).toHaveLength(
+      1,
+    );
+    expect(
+      (await db.query(`SELECT status_reason FROM profiles WHERE id='${student}'`)).rows[0],
+    ).toEqual({ status_reason: "Private suspension reason" });
+  });
+  it("case notes require a current clinician in the case university", async () => {
+    expect(await asUser(student, "SELECT title FROM clinical_cases")).toHaveLength(1);
+    await expect(asUser(student, "SELECT review_comments FROM clinical_cases")).rejects.toThrow(
+      /permission denied/,
+    );
+    await expect(asUser(doctor, "SELECT review_comments FROM clinical_cases")).rejects.toThrow(
+      /permission denied/,
+    );
+    const notes = (user: string) =>
+      asUser<{ notes: string | null }>(
+        user,
+        `SELECT clinician_case_review_notes('${group}') AS notes`,
+      );
+    expect((await notes(student))[0]?.notes).toBeNull();
+    expect((await notes(doctor))[0]?.notes).toBe("Private clinical review");
+    await db.exec(`UPDATE profiles SET status='suspended' WHERE id='${doctor}'`);
+    expect((await notes(doctor))[0]?.notes).toBeNull();
+    await db.exec(`UPDATE profiles SET status='active',university_id=null WHERE id='${doctor}'`);
+    expect((await notes(doctor))[0]?.notes).toBeNull();
+    await db.exec(`UPDATE profiles SET university_id='${university}' WHERE id='${doctor}'`);
+    await db.exec("SET ROLE anon");
+    try {
+      await expect(
+        db.query(`SELECT public.clinician_case_review_notes('${group}')`),
+      ).rejects.toThrow(/permission denied/);
+    } finally {
+      await db.exec("RESET ROLE");
+    }
+  });
   it("suspension stops self profile edits but active owners can still save", async () => {
     expect(
       await asUser(

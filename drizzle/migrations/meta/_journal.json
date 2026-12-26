@@ -43,6 +43,13 @@
       "when": 1798197827087,
       "tag": "0005_restrict_assistant_reply_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798277507338,
+      "tag": "0006_protect_private_review_notes",
+      "breakpoints": true
     }
   ]
 }

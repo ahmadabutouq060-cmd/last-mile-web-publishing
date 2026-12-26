@@ -239,8 +239,14 @@ export async function doctorDashboard(ctx: Ctx) {
 
 export async function caseEditor(ctx: Ctx, id: string) {
   await requireClinician(ctx);
-  const [c, facts, keys, exams, approvals] = await Promise.all([
-    ctx.supabase.from("clinical_cases").select("*").eq("id", id).maybeSingle(),
+  const [c, facts, keys, exams, approvals, reviewNotes] = await Promise.all([
+    ctx.supabase
+      .from("clinical_cases")
+      .select(
+        "id,title,title_ar,specialty,difficulty,status,version,ai_generated,topic,case_type,summary,summary_ar,estimated_minutes,learning_objectives,updated_at,university_id",
+      )
+      .eq("id", id)
+      .maybeSingle(),
     ctx.supabase.from("patient_facts").select("*").eq("case_id", id).maybeSingle(),
     ctx.supabase.from("clinical_keys").select("*").eq("case_id", id).maybeSingle(),
     ctx.supabase.from("examinations").select("*").eq("case_id", id).order("sort_order"),
@@ -250,8 +256,9 @@ export async function caseEditor(ctx: Ctx, id: string) {
       .eq("case_id", id)
       .order("created_at", { ascending: false })
       .limit(40),
+    ctx.supabase.rpc("clinician_case_review_notes", { case_uuid: id }),
   ]);
-  if (!c.data || !facts.data || !keys.data || exams.error)
+  if (c.error || !c.data || !facts.data || !keys.data || exams.error || reviewNotes.error)
     throw new Error("Case not found in your university.");
   const doctorIds = [...new Set((approvals.data ?? []).map((a) => a.doctor_id))];
   const { data: doctors } = doctorIds.length
@@ -311,7 +318,7 @@ export async function caseEditor(ctx: Ctx, id: string) {
       status: c.data.status,
       version: c.data.version,
       ai_generated: c.data.ai_generated,
-      review_comments: c.data.review_comments,
+      review_comments: reviewNotes.data ?? "",
       updated_at: c.data.updated_at,
       university_id: c.data.university_id,
     },
