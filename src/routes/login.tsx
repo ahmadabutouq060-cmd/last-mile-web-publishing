@@ -49,6 +49,7 @@ function GoogleMark() {
 
 function Login() {
   const { tr, lang } = useI18n();
+  const googleAuthEnabled = import.meta.env.VITE_GOOGLE_AUTH_ENABLED === "true";
   const search = Route.useSearch();
   const { user, account, accountError } = useClinicalAuth();
   const nav = useNavigate();
@@ -128,8 +129,12 @@ function Login() {
         <h1>{tr("Welcome to DENTBRIDGE", "أهلًا بك في DENTBRIDGE")}</h1>
         <p>
           {tr(
-            "Sign in with your email and password or with Google. New students create an account with their university email.",
-            "سجّل الدخول ببريدك وكلمة المرور أو عبر Google. الطلاب الجدد ينشئون حسابًا ببريدهم الجامعي.",
+            googleAuthEnabled
+              ? "Sign in with your email and password or with Google. New students create an account with their university email."
+              : "Sign in with your email and password. New students create an account with their university email.",
+            googleAuthEnabled
+              ? "سجّل الدخول ببريدك وكلمة المرور أو عبر Google. الطلاب الجدد ينشئون حسابًا ببريدهم الجامعي."
+              : "سجّل الدخول ببريدك وكلمة المرور. الطلاب الجدد ينشئون حسابًا ببريدهم الجامعي.",
           )}
         </p>
         {(error || search.error || accountError) && (
@@ -210,7 +215,7 @@ function Login() {
             </button>
           )}
         </form>
-        {mode !== "reset" && (
+        {googleAuthEnabled && mode !== "reset" && (
           <div className="mt-5 grid gap-3">
             <Button
               type="button"
