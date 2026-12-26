@@ -8,8 +8,34 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv } from "vite";
+
+// Public Lovable Cloud connection values (address and publishable key only, never a private key).
+// The .env file that normally carries them is not saved with the project, so a freshly built copy
+// would start without a backend connection. Environment values win whenever they are present.
+const PUBLIC_CLOUD_DEFAULTS = {
+  VITE_SUPABASE_URL: "https://c--6ac61c7a-2648-4741-a411-f77246393399-prod.lovable.cloud",
+  VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_bCGhQkmDVaU5c3SPx9MZ7g_ZCYB4SBT",
+  VITE_SUPABASE_PROJECT_ID: "odmpbxolfqmbtgqosrqd",
+} as const;
+
+function publicCloudDefines(mode: string) {
+  const fileEnv = loadEnv(mode, process.cwd(), "VITE_");
+  const define: Record<string, string> = {};
+  for (const [key, fallback] of Object.entries(PUBLIC_CLOUD_DEFAULTS)) {
+    if (!process.env[key] && !fileEnv[key]) {
+      define[`import.meta.env.${key}`] = JSON.stringify(fallback);
+    }
+  }
+  return define;
+}
 
 export default defineConfig({
+  vite: {
+    define: publicCloudDefines(
+      process.env["NODE_ENV"] === "development" ? "development" : "production",
+    ),
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

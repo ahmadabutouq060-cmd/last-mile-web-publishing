@@ -35,3 +35,4 @@ use the editor.
 
 - Preserve the imported DentBridge TanStack Start structure and its verified-email, university-scoped access rules; the app uses Lovable Cloud for persistence.
 - Invitation role grants are atomic, service-only database operations that revalidate the issuer; study-assistant history trusts only owner-scoped server-saved replies, to prevent stale authority and forged model turns.
+- Public Lovable Cloud connection values have a built-in fallback in `vite.config.ts` because `.env` is untracked; keep it so builds from the repository alone still connect (never put private keys there).
