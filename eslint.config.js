@@ -10,6 +10,7 @@ export default tseslint.config(
     ignores: [
       "dist",
       ".output",
+      ".vercel",
       ".vinxi",
       ".oj-cache",
       // The generated CommonJS model contract is not accepted by the TS parser.
