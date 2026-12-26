@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { AssessmentList, CaseQueue, useDoctorWorkspace } from "@/components/case-queue";
+import { DoctorHelpQueue } from "@/components/supervisor-help";
 import { PageHeading, Stat } from "@/components/clinical-shell";
 import { RolePage, privateHead } from "@/components/role-ui";
 import { useClinicalAuth } from "@/hooks/use-clinical-auth";
@@ -117,6 +118,10 @@ function Home() {
         {tr("Assessments to review", "تقييمات بانتظار المراجعة")}
       </h2>
       <AssessmentList onlyPending />
+      <h2 className="card-title mb-3 mt-8">
+        {tr("Supervisor help requests", "طلبات مساعدة المشرف")}
+      </h2>
+      <DoctorHelpQueue />
     </>
   );
 }

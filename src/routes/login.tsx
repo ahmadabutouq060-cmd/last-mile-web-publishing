@@ -3,12 +3,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { authMessage } from "@/lib/auth-messages";
 import { SiteLinks } from "@/components/site-links";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "@/components/clinical-shell";
 import { useClinicalAuth } from "@/hooks/use-clinical-auth";
-import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { homeFor, meta } from "@/lib/clinical";
 import { useI18n } from "@/lib/i18n";
@@ -108,17 +106,16 @@ function Login() {
       setBusy(false);
     }
   }
-  async function social(provider: "google" | "lovable") {
+  async function signInWithGoogle() {
     setError(null);
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: `${window.location.origin}/auth/callback`,
+      const result = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
       });
       if (result.error) throw result.error;
-    } catch {
-      setError(
-        tr("Sign-in did not complete. Please try again.", "لم يكتمل تسجيل الدخول. حاول مرة أخرى."),
-      );
+    } catch (failure) {
+      setError(authMessage(failure, lang));
     }
   }
   return (
@@ -220,19 +217,10 @@ function Login() {
               variant="outline"
               className="h-11 w-full gap-2.5 px-3 font-medium"
               style={{ background: "#FFFFFF", borderColor: "#747775", color: "#1F1F1F" }}
-              onClick={() => void social("google")}
+              onClick={() => void signInWithGoogle()}
             >
               <GoogleMark />
               {tr("Continue with Google", "المتابعة مع Google")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 w-full"
-              onClick={() => void social("lovable")}
-            >
-              <LovableMark />
-              {tr("Continue with Lovable", "المتابعة مع Lovable")}
             </Button>
           </div>
         )}

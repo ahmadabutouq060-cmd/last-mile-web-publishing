@@ -1,6 +1,8 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { CaseCard } from "@/components/case-card";
+import { DailyChallengesPanel } from "@/components/daily-challenges";
+import { StudentHelpHistory } from "@/components/supervisor-help";
 import {
   AccountGate,
   ClinicalShell,
@@ -348,6 +350,10 @@ function StudentDashboard() {
           )}
         </section>
       </div>
+      <div className="mt-9">
+        <DailyChallengesPanel />
+      </div>
+      <StudentHelpHistory />
     </>
   );
 }

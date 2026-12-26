@@ -5,6 +5,8 @@ import { Copy, Trash2, UserPlus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AccountGate, ClinicalShell, PageHeading } from "@/components/clinical-shell";
+import { DoctorHelpQueue } from "@/components/supervisor-help";
+import { UniversityXpAdminPanel } from "@/components/xp-leaderboard";
 import { useClinicalAuth } from "@/hooks/use-clinical-auth";
 import { meta } from "@/lib/clinical";
 import {
@@ -301,6 +303,11 @@ function Admin() {
             ))}
           </tbody>
         </table>
+      </section>
+      <UniversityXpAdminPanel />
+      <section className="mt-6">
+        <h2 className="card-title mb-3">{tr("Supervisor help requests", "طلبات مساعدة المشرف")}</h2>
+        <DoctorHelpQueue />
       </section>
     </>
   );

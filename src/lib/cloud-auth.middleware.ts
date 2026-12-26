@@ -20,7 +20,7 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" }).server
     if (!token?.startsWith("Bearer ")) throw new Error("Please sign in to continue.");
     const url = process.env["SUPABASE_URL"];
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-    if (!url || !key) throw new Error("Lovable Cloud is not configured.");
+    if (!url || !key) throw new Error("Supabase authentication is not configured.");
     const supabase = createClient<Database>(url, key, {
       global: { headers: { Authorization: token } },
       auth: { persistSession: false, autoRefreshToken: false },

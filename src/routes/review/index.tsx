@@ -5,6 +5,7 @@ import { ArrowRight, BookOpenCheck, Plus, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { PatientAvatar } from "@/components/case-card";
+import { CourseMaterialsPanel } from "@/components/doctor/materials-panel";
 import {
   AccountGate,
   ClinicalShell,
@@ -214,7 +215,7 @@ function Workspace() {
                   <ul className="mt-2 grid gap-1">
                     {c.readiness.blockers.map((problem) => (
                       <li key={problem} dir="auto">
-                        ? {problem}
+                        • {problem}
                       </li>
                     ))}
                   </ul>
@@ -282,6 +283,7 @@ function Workspace() {
             )}
           </TabsTrigger>
           <TabsTrigger value="performance">{tr("Student performance", "أداء الطلاب")}</TabsTrigger>
+          <TabsTrigger value="materials">{tr("Course materials", "المواد الدراسية")}</TabsTrigger>
         </TabsList>
         <TabsContent value="cases" className="mt-4">
           {data.cases.length ? (
@@ -405,6 +407,9 @@ function Workspace() {
               )}
             />
           )}
+        </TabsContent>
+        <TabsContent value="materials" className="mt-4">
+          <CourseMaterialsPanel />
         </TabsContent>
       </Tabs>
     </>

@@ -24,6 +24,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { PatientAvatar } from "@/components/case-card";
+import { RequestSupervisorHelpButton } from "@/components/supervisor-help";
 import { Odontogram, detectMentionedTeeth } from "@/components/encounter/odontogram";
 import {
   AlertDialog,
@@ -676,6 +677,9 @@ export function InterviewRoom({ view }: { view: EncounterView }) {
             <GuidePanel view={view} onChange={refresh} />
           </div>
         )}
+        <div className={`lg:block ${pane === "chat" ? "block" : "hidden"}`}>
+          <RequestSupervisorHelpButton caseId={view.encounter.case_id} encounterId={id} />
+        </div>
         <section className={`card lg:block ${pane === "exams" ? "block" : "hidden"}`}>
           <Odontogram
             mode="encounter"

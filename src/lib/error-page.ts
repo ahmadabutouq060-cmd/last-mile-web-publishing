@@ -1,4 +1,14 @@
-export function renderErrorPage(): string {
+function isMissingSupabaseConfiguration(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  return /Missing Supabase environment variable\(s\):[^.]*\bSUPABASE_(?:URL|PUBLISHABLE_KEY)\b/i.test(
+    message,
+  );
+}
+
+export function renderErrorPage(error?: unknown): string {
+  const detail = isMissingSupabaseConfiguration(error)
+    ? `<p role="status">The site is missing its Supabase connection settings. The site administrator must connect the intended Supabase project in Lovable Cloud. Please try again later.</p><p>For security, database service credentials must never be placed in the browser.</p>`
+    : `<p>Something went wrong on our end. You can try refreshing or head back home.</p>`;
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -19,7 +29,7 @@ export function renderErrorPage(): string {
   <body>
     <div class="card">
       <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
+      ${detail}
       <div class="actions">
         <button class="primary" onclick="location.reload()">Try again</button>
         <a class="secondary" href="/">Go home</a>

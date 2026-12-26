@@ -9,6 +9,20 @@ import * as sa from "./admin.server";
 import * as doc from "./doctor.server";
 import * as handover from "./handover.server";
 import * as caseSearch from "./case-search.server";
+import * as help from "./help.server";
+import * as xpServer from "./xp.server";
+import * as challenges from "./challenges.server";
+import * as materials from "./materials.server";
+import {
+  challengeSubmitSchema,
+  helpRequestCreateSchema,
+  helpResponseCreateSchema,
+  helpStatusUpdateSchema,
+  leaderboardSettingsSchema,
+  materialGenerateCaseSchema,
+  materialRegisterSchema,
+  xpRuleUpdateSchema,
+} from "./additive-db";
 import { HANDOVER_MAX, HANDOVER_MIN, handoverSummarySchema } from "./handover";
 import { AiError } from "./clinical-ai.server";
 import { studyRequestSchema } from "./assistant-attachments";
@@ -451,3 +465,66 @@ export const deleteHandover = createServerFn({ method: "POST" })
   .middleware([requireAccount])
   .validator(id)
   .handler(({ data, context }) => handover.deleteHandover(context, data.id));
+
+/* Supervisor help requests (student -> assigned doctor or university admin fallback) */
+export const createHelpRequest = createServerFn({ method: "POST" })
+  .middleware([requireAccount])
+  .validator(helpRequestCreateSchema)
+  .handler(({ data, context }) => help.createHelpRequest(context, data));
+export const getMyHelpRequests = createServerFn({ method: "GET" })
+  .middleware([requireAccount])
+  .handler(({ context }) => help.listMyHelpRequests(context));
+export const getSupervisorHelpQueue = createServerFn({ method: "GET" })
+  .middleware([requireAccount])
+  .handler(({ context }) => help.listSupervisorHelpQueue(context));
+export const respondToHelpRequest = createServerFn({ method: "POST" })
+  .middleware([requireAccount])
+  .validator(helpResponseCreateSchema)
+  .handler(({ data, context }) => help.respondToHelpRequest(context, data));
+export const updateHelpRequestStatus = createServerFn({ method: "POST" })
+  .middleware([requireAccount])
+  .validator(helpStatusUpdateSchema)
+  .handler(({ data, context }) => help.updateHelpRequestStatus(context, data));
+
+/* Persistent XP configuration & privacy-safe university leaderboard */
+export const getUniversityXpConfig = createServerFn({ method: "GET" })
+  .middleware([requireAccount])
+  .handler(({ context }) => xpServer.getUniversityXpConfig(context));
+export const saveXpRule = createServerFn({ method: "POST" })
+  .middleware([requireAccount])
+  .validator(xpRuleUpdateSchema)
+  .handler(({ data, context }) => xpServer.saveXpRule(context, data));
+export const saveLeaderboardSettings = createServerFn({ method: "POST" })
+  .middleware([requireAccount])
+  .validator(leaderboardSettingsSchema)
+  .handler(({ data, context }) => xpServer.saveLeaderboardSettings(context, data));
+export const getUniversityLeaderboard = createServerFn({ method: "GET" })
+  .middleware([requireAccount])
+  .handler(({ context }) => xpServer.getUniversityLeaderboard(context));
+
+/* Daily clinical challenges (answer keys remain strictly server-side) */
+export const getDailyChallenges = createServerFn({ method: "GET" })
+  .middleware([requireAccount])
+  .handler(({ context }) => challenges.listPublicDailyChallenges(context));
+export const getMyChallengeAttempts = createServerFn({ method: "GET" })
+  .middleware([requireAccount])
+  .handler(({ context }) => challenges.listMyChallengeAttempts(context));
+export const submitDailyChallenge = createServerFn({ method: "POST" })
+  .middleware([requireAccount])
+  .validator(challengeSubmitSchema)
+  .handler(({ data, context }) => challenges.submitDailyChallengeAttempt(context, data));
+
+/* Course materials -> extracted source passages -> AI Draft case generation */
+export const getCourseMaterials = createServerFn({ method: "GET" })
+  .middleware([requireAccount])
+  .handler(({ context }) => materials.listCourseMaterials(context));
+export const registerCourseMaterial = createServerFn({ method: "POST" })
+  .middleware([requireAccount])
+  .validator(materialRegisterSchema)
+  .handler(({ data, context }) => materials.registerCourseMaterial(context, data));
+export const generateCaseFromMaterial = createServerFn({ method: "POST" })
+  .middleware([requireAccount])
+  .validator(materialGenerateCaseSchema)
+  .handler(({ data, context }) =>
+    recoverable(() => materials.generateCaseFromMaterial(context, data)),
+  );
