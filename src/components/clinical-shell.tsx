@@ -106,11 +106,7 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
       label: tr("My assessments", "تقييماتي"),
       icon: ClipboardCheck,
     },
-    {
-      link: linkOptions({ to: "/progress" }),
-      label: tr("My progress", "تقدّمي"),
-      icon: TrendingUp,
-    },
+    { link: linkOptions({ to: "/progress" }), label: tr("My progress", "تقدّمي"), icon: TrendingUp },
     {
       link: linkOptions({ to: "/assistant" }),
       label: tr("AI study assistant", "مساعد الدراسة الذكي"),

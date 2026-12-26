@@ -1251,6 +1251,10 @@ export type Database = {
         Args: { invitation_id: string; recipient_id: string }
         Returns: boolean
       }
+      clinician_case_review_notes: {
+        Args: { case_uuid: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

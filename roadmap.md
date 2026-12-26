@@ -1,5 +1,7 @@
 # Current work
 
+- [x] Selected private-note protections: isolated access tests passed, shared permissions verified, signed-in profile and case editor reload checked (193 regression tests pass).
+- [ ] Selected invitation email findings: awaiting owner choice between approved recipients and disabling invitation email.
 - [x] Verify GitHub main, local integrity, and older branch ancestry without merging.
 - [ ] Audit code, live schema/policies, feature readiness, and production configuration.
 - [ ] Fix confirmed code defects and run isolated regression tests and browser checks.

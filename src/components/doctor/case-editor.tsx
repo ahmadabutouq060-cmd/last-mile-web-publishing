@@ -224,8 +224,7 @@ export function CaseEditor({
         return;
       }
       setMedia((current) => ({ ...current, [result.path]: result.url }));
-      setP((current) => ({ ...current, identity: { ...current.identity, portrait: result.path } }));
-      setDirty(true);
+      set("identity", { ...p.identity, portrait: result.path });
       toast.success(
         tr(
           "Fictional patient portrait generated. Review it before publication.",
@@ -734,13 +733,7 @@ export function CaseEditor({
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   if (f)
-                    void upload(f, (path) => {
-                      setP((current) => ({
-                        ...current,
-                        identity: { ...current.identity, portrait: path },
-                      }));
-                      setDirty(true);
-                    });
+                    void upload(f, (path) => set("identity", { ...p.identity, portrait: path }));
                   e.target.value = "";
                 }}
               />
@@ -1107,16 +1100,7 @@ export function CaseEditor({
                       disabled={Boolean(uploading)}
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f)
-                          void upload(f, (path) => {
-                            setP((current) => ({
-                              ...current,
-                              examinations: current.examinations.map((exam) =>
-                                exam.id === x.id ? { ...exam, image_path: path } : exam,
-                              ),
-                            }));
-                            setDirty(true);
-                          });
+                        if (f) void upload(f, (path) => upd({ image_path: path }));
                         e.target.value = "";
                       }}
                     />

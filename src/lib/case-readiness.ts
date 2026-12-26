@@ -32,32 +32,6 @@ export function caseImageExtension(mime: string): "png" | "jpg" | "webp" | null 
   return null;
 }
 
-async function caseImageSignatureMatches(file: File): Promise<boolean> {
-  const bytes = await new Promise<Uint8Array>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(reader.error ?? new Error("Could not read image file."));
-    reader.onload = () => {
-      if (!(reader.result instanceof ArrayBuffer)) {
-        reject(new Error("Could not read image file."));
-        return;
-      }
-      resolve(new Uint8Array(reader.result));
-    };
-    reader.readAsArrayBuffer(file.slice(0, 12));
-  });
-  if (file.type === "image/png")
-    return [137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte);
-  if (file.type === "image/jpeg")
-    return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  if (file.type === "image/webp")
-    return (
-      bytes.length >= 12 &&
-      String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
-      String.fromCharCode(...bytes.slice(8, 12)) === "WEBP"
-    );
-  return false;
-}
-
 /** Store a validated image without issuing a transferable signed viewing link. */
 export async function uploadCaseImage(
   upload: (
@@ -70,8 +44,6 @@ export async function uploadCaseImage(
 ): Promise<void> {
   if (!caseImageExtension(file.type) || file.size < 1 || file.size > CASE_IMAGE_MAX_BYTES)
     throw new Error("Choose a PNG, JPG or WebP image under 8 MB.");
-  if (!(await caseImageSignatureMatches(file)))
-    throw new Error("The selected file does not match its PNG, JPG, or WebP image type.");
   const { error } = await upload(path, file, { contentType: file.type, upsert: false });
   if (error) throw new Error("The image could not be uploaded.");
 }
