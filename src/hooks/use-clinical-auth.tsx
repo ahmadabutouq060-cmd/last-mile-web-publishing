@@ -29,18 +29,27 @@ export function ClinicalAuthProvider({ children }: { children: ReactNode }) {
   const [isPending, setPending] = useState(true);
   useEffect(() => {
     let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (active) {
-        setSession(data.session);
-        setPending(false);
-      }
-    });
+    let authEventReceived = false;
     const { data } = supabase.auth.onAuthStateChange((_event, current) => {
       if (active) {
+        authEventReceived = true;
         setSession(current);
         setPending(false);
       }
     });
+    void supabase.auth
+      .getSession()
+      .then(({ data: current }) => {
+        // Auth events can arrive before getSession resolves. Keep the newer event.
+        if (active && !authEventReceived) setSession(current.session);
+      })
+      .catch(() => {
+        // A storage or network error must not leave protected routes loading forever.
+        if (active && !authEventReceived) setSession(null);
+      })
+      .finally(() => {
+        if (active) setPending(false);
+      });
     return () => {
       active = false;
       data.subscription.unsubscribe();
