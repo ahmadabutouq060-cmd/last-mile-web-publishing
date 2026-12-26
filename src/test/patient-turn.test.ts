@@ -46,7 +46,9 @@ function output(value: unknown) {
   })();
 }
 function answer(reply: string, ids = ["night"]) {
-  sdk.stream.mockResolvedValueOnce(output({ intent: "history", fact_ids: ids, reply }));
+  sdk.stream
+    .mockResolvedValueOnce(output({ intent: "history", fact_ids: ids, reply }))
+    .mockResolvedValueOnce(output({ intent: "history", fact_ids: ids }));
 }
 beforeEach(() => sdk.stream.mockReset());
 describe("Fictional patient grounding and conversation context", () => {
@@ -72,9 +74,7 @@ describe("Fictional patient grounding and conversation context", () => {
     );
   });
   it("rejects unsupported clinical additions", async () => {
-    sdk.stream.mockResolvedValueOnce(
-      output({ intent: "history", fact_ids: ["night"], reply: "I also have a fever." }),
-    );
+    answer("I also have a fever.");
     expect(await patientTurn(input)).toMatchObject({
       reply: facts[0]?.answer,
       source: "approved_wording",
@@ -86,7 +86,8 @@ describe("Fictional patient grounding and conversation context", () => {
       reply: facts[0]?.answer,
       source: "approved_wording",
     });
-    expect(sdk.stream).toHaveBeenCalledTimes(1);
+    expect(sdk.stream).toHaveBeenCalledTimes(2);
+    expect(sdk.stream.mock.calls[1]?.[0].instructions).toContain("review the candidate facts");
   });
   it("does not turn an invented fact id into patient knowledge", async () => {
     sdk.stream.mockResolvedValueOnce(
@@ -96,16 +97,15 @@ describe("Fictional patient grounding and conversation context", () => {
     expect(result.factIds).toEqual([]);
     expect(result.reply).toContain("not sure");
   });
-  it("needs only fact selection and never requests a generative reply or second AI audit", async () => {
-    sdk.stream.mockResolvedValueOnce(
-      output({ intent: "history", fact_ids: ["night"], reply: "It wakes me up." }),
-    );
+  it("uses a second relevance check and never asks AI to write clinical wording", async () => {
+    answer("It wakes me up.");
     expect(await patientTurn(input)).toMatchObject({
       reply: facts[0]?.answer,
       source: "approved_wording",
     });
-    expect(sdk.stream).toHaveBeenCalledTimes(1);
+    expect(sdk.stream).toHaveBeenCalledTimes(2);
     expect(sdk.stream.mock.calls[0]?.[0].instructions).toContain("matching fact_ids only");
+    expect(sdk.stream.mock.calls[1]?.[0].instructions).toContain("review the candidate facts");
   });
   it("surfaces generation failure for a user-driven retry, without automatic replay", async () => {
     sdk.stream.mockRejectedValueOnce(new Error("fictional provider failure"));

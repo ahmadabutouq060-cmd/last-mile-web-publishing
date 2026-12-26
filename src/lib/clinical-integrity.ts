@@ -61,7 +61,12 @@ export type EvidenceItem = {
   evidence_source: "submission" | "student_message" | "none";
   evidence_quote: string;
 };
-export type EvidenceCategory = { key: string; items: { id: string }[] };
+export type EvidenceCategory = {
+  key: string;
+  category?: string;
+  criteria?: string;
+  items: { id: string; text?: string }[];
+};
 const normalized = (s: string) => s.normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
 const questions =
   /[?؟]|^(what|why|how|when|where|which|do you|does|did|is|are|can you|هل|كيف|متى|ماذا|ما |وين|شو|كم |أين)/i;
@@ -73,6 +78,11 @@ const FIELDS: Record<string, (keyof Submission)[]> = {
   radiograph: ["radiograph", "interpretation", "evidence"],
   treatment: ["treatment", "follow_up", "education"],
 };
+
+/** Remove awarded credit when an independent review does not support it. */
+export function withoutCredit(item: EvidenceItem, evidence: string): EvidenceItem {
+  return { ...item, verdict: "not_met", evidence, evidence_source: "none", evidence_quote: "" };
+}
 
 /** Award credit only for a verbatim, independently traceable piece of the student's own evidence.
  * This checks provenance, not medical correctness; the doctor still calibrates the checklist.

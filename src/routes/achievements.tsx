@@ -7,6 +7,8 @@ import { earnedAchievements, PASS_MARK } from "@/lib/clinical";
 import { computeLeaderboardScore } from "@/lib/xp";
 import { useI18n } from "@/lib/i18n";
 import { RankEmblem } from "@/components/rank-emblem";
+import { DailyChallengesPanel } from "@/components/daily-challenges";
+import { UniversityLeaderboardCard } from "@/components/xp-leaderboard";
 
 export const Route = createFileRoute("/achievements")({
   component: Page,
@@ -27,6 +29,8 @@ function Page() {
       />
       <CurrentRank />
       <XpOverview />
+      <UniversityLeaderboardCard />
+      <DailyChallengesPanel />
       <RankingFormulaCard />
       <Badges />
       <XpHistory />
@@ -69,8 +73,8 @@ function RankingFormulaCard() {
           <p className="eyebrow">{tr("UNIVERSITY RANKING SCORE", "درجة الترتيب الجامعي")}</p>
           <p className="muted mt-1 max-w-2xl text-xs">
             {tr(
-              "Quality-first formula: 45% verified average, 20% clinical reasoning, 15% unique cases, 10% improvement, 10% consistency. Repeated attempts cannot inflate your score unfairly. Cross-student leaderboards require enabling the university leaderboard view in Lovable Cloud.",
-              "معادلة تركز على الجودة: 45% متوسط الدرجات، 20% التفكير السريري، 15% تنوّع الحالات، 10% التحسّن، 10% الثبات. لوحات الترتيب بين الطلاب تتطلب تفعيل عرض الترتيب الجامعي في Lovable Cloud.",
+              "Quality-first formula: 45% verified average, 20% clinical reasoning, 15% unique cases, 10% improvement, 10% consistency. Repeated attempts cannot inflate your score unfairly.",
+              "معادلة تركز على الجودة: 45% متوسط الدرجات، 20% التفكير السريري، 15% تنوّع الحالات، 10% التحسّن، 10% الثبات. لا يمكن للمحاولات المتكرّرة تضخيم درجتك بشكل غير عادل.",
             )}
           </p>
         </div>

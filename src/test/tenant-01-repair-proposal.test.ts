@@ -125,5 +125,5 @@ describe("TENANT-01 RLS repair proposal (isolated 2-university Postgres)", () =>
     } finally {
       await db.close();
     }
-  });
+  }, 30_000);
 });

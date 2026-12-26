@@ -14,7 +14,6 @@ dist-ssr
 .vinxi
 .tanstack/**
 .nitro
-.vercel
 *.local
 
 # Wrangler / Cloudflare
@@ -35,4 +34,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
-.env*
+
+# Vercel
+.vercel/

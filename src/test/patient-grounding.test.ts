@@ -18,7 +18,13 @@ vi.mock("@lovable.dev/ai-gateway", () => {
     transcribeAudio: vi.fn(),
   };
 });
-import { patientTurn, judgeChecklists, guideHint, plainHint } from "@/lib/clinical-ai.server";
+import {
+  patientTurn,
+  personalityToneReply,
+  judgeChecklists,
+  guideHint,
+  plainHint,
+} from "@/lib/clinical-ai.server";
 import { emptySubmission, type PatientFact } from "@/lib/clinical";
 
 const facts: PatientFact[] = Array.from({ length: 6 }, (_, i) => ({
@@ -144,7 +150,13 @@ describe("AI fact selection never authors clinical sentences", () => {
     expect(result.source).toBe("approved_wording");
   });
   it("answers a location question from the canonical complaint when selection misses it", async () => {
-    response({ intent: "history", fact_ids: [] });
+    gateway.streamResponse.mockImplementationOnce(async function* () {
+      yield {
+        type: "response.output_text.delta",
+        delta: JSON.stringify({ intent: "history", fact_ids: [] }),
+      };
+    });
+    response({ intent: "history", fact_ids: ["__complaint"] });
     expect(
       (await patientTurn({ ...input, question: "Which side is it, upper or lower?" })).reply,
     ).toBe(input.identity.chiefComplaint);
@@ -211,5 +223,108 @@ describe("AI fact selection never authors clinical sentences", () => {
         submission: emptySubmission,
       }),
     ).rejects.toThrow("every checklist item");
+  });
+
+  it("keeps the lower evidence-backed verdict and removes conflicting feedback", async () => {
+    const quote = "The symptoms follow the cold stimulus.";
+    const item = {
+      id: "r1",
+      verdict: "met",
+      evidence: "Complete reasoning",
+      evidence_source: "submission",
+      evidence_quote: quote,
+    };
+    gateway.streamResponse.mockImplementationOnce(async function* () {
+      yield {
+        type: "response.output_text.delta",
+        delta: JSON.stringify({
+          summary: "Perfect reasoning.",
+          strengths: ["Fully justified."],
+          weaknesses: [],
+          incorrect: [],
+          recommendations: [],
+          categories: [
+            { key: "reasoning", explanation: "Complete.", advice: "Keep it up.", items: [item] },
+          ],
+        }),
+      };
+    });
+    response({ categories: [{ key: "reasoning", items: [{ ...item, verdict: "partial" }] }] });
+    const result = await judgeChecklists({
+      lang: "en",
+      checklists: [
+        { key: "reasoning", items: [{ id: "r1", text: "Link signs to the conclusion." }] },
+      ],
+      answerKey: {},
+      transcript: [{ speaker: "patient", text: "I am the patient, not student evidence." }],
+      examinations: [],
+      submission: { ...emptySubmission, interpretation: quote },
+    });
+    expect(result.categories[0]?.items[0]?.verdict).toBe("partial");
+    expect(result.categories[0]?.items[0]?.evidence).toContain(quote);
+    expect(result.summary).toContain("pending doctor review");
+    expect(result.strengths).toEqual([]);
+    expect(result.categories[0]?.advice).toBe("");
+    expect(gateway.streamResponse.mock.calls[1]?.[0]?.input).not.toContain("Perfect reasoning");
+    expect(gateway.streamResponse.mock.calls[1]?.[0]?.input).not.toContain("I am the patient");
+  });
+
+  it("uses distinct personality tones in English and Arabic without inventing clinical facts", () => {
+    expect(personalityToneReply("greeting", "anxious", "en")).not.toBe(
+      personalityToneReply("greeting", "calm", "en"),
+    );
+    expect(personalityToneReply("greeting", "difficult", "ar")).not.toBe(
+      personalityToneReply("greeting", "calm", "ar"),
+    );
+    expect(personalityToneReply("off_topic", "difficult", "en")).toContain("tooth");
+  });
+
+  it("handles off-topic personal questions with zero clinical facts and blocks forbidden term leaks", async () => {
+    gateway.streamResponse
+      .mockImplementationOnce(async function* () {
+        yield {
+          type: "response.output_text.delta",
+          delta: JSON.stringify({ intent: "off_topic", fact_ids: [] }),
+        };
+      })
+      .mockImplementationOnce(async function* () {
+        yield {
+          type: "response.output_text.delta",
+          delta: JSON.stringify({
+            reply: "I usually enjoy watching football, though I haven't followed much lately.",
+          }),
+        };
+      });
+    const ok = await patientTurn({ ...input, question: "What is your favorite football team?" });
+    expect(ok.intent).toBe("off_topic");
+    expect(ok.factIds).toEqual([]);
+    expect(ok.source).toBe("ai");
+    expect(ok.reply).toContain("football");
+    // Persona call must never receive clinical FACTS
+    expect(gateway.streamResponse.mock.calls[1]?.[0]?.input).not.toContain("Approved answer 0");
+
+    // If the persona call leaks a forbidden clinical term, fall back to deterministic wording
+    gateway.streamResponse
+      .mockImplementationOnce(async function* () {
+        yield {
+          type: "response.output_text.delta",
+          delta: JSON.stringify({ intent: "off_topic", fact_ids: [] }),
+        };
+      })
+      .mockImplementationOnce(async function* () {
+        yield {
+          type: "response.output_text.delta",
+          delta: JSON.stringify({ reply: "My diagnosis is really worrying me." }),
+        };
+      });
+    const blocked = await patientTurn({
+      ...input,
+      question: "Are you married?",
+      forbidden: ["diagnosis"],
+    });
+    expect(blocked.intent).toBe("off_topic");
+    expect(blocked.factIds).toEqual([]);
+    expect(blocked.source).toBe("approved_wording");
+    expect(blocked.reply).toBe(personalityToneReply("off_topic", "calm", "en"));
   });
 });

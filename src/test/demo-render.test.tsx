@@ -2,6 +2,19 @@ import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/hooks/use-clinical-auth", () => ({
+  ClinicalAuthProvider: ({ children }: { children: import("react").ReactNode }) => children,
+  useClinicalAuth: () => ({
+    user: null,
+    loading: false,
+    account: null,
+    accountLoading: false,
+    accountError: null,
+    refreshAccount: async () => {},
+  }),
+}));
+
 import { routeTree } from "@/routeTree.gen";
 
 const makeRouter = () =>
