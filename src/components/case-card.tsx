@@ -64,7 +64,10 @@ export function CaseCard({
           className="aspect-[3/2] w-full object-cover"
         />
         <figcaption className="absolute bottom-3 start-3 rounded-md bg-card/95 px-2.5 py-1 text-[10px] font-medium text-muted-foreground shadow-sm">
-          {tr("Educational visual · not diagnostic evidence", "صورة تعليمية · ليست دليلًا تشخيصيًا")}
+          {tr(
+            "Educational visual · not diagnostic evidence",
+            "صورة تعليمية · ليست دليلًا تشخيصيًا",
+          )}
         </figcaption>
       </figure>
       <div className="flex flex-1 flex-col gap-4 p-5">

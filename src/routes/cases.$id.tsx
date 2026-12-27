@@ -209,7 +209,10 @@ function Briefing({ id }: { id: string }) {
                 </button>
               )}
               <span className="muted text-xs">
-                {tr("Earlier attempts are never overwritten.", "المحاولات السابقة لا تُستبدل أبدًا.")}
+                {tr(
+                  "Earlier attempts are never overwritten.",
+                  "المحاولات السابقة لا تُستبدل أبدًا.",
+                )}
               </span>
             </div>
           </div>
