@@ -15,7 +15,9 @@ describe("managed Cloud build identity", () => {
   });
   it("stops mismatched builds without printing the supplied value", () => {
     for (const key of Object.keys(PUBLIC_CLOUD_DEFAULTS)) {
-      expect(() => cloudBuildDefines({ [key]: "untrusted-value" }, {})).toThrow(`${key} does not match`);
+      expect(() => cloudBuildDefines({ [key]: "untrusted-value" }, {})).toThrow(
+        `${key} does not match`,
+      );
       try {
         cloudBuildDefines({}, { [key]: "untrusted-value" });
       } catch (error) {

@@ -15,7 +15,9 @@ export function cloudBuildDefines(
     const supplied = runtime[key] || file[key];
     if (supplied && supplied !== expected) {
       // Name the setting, never echo a potentially secret supplied value.
-      throw new Error(`${key} does not match this project's verified managed Lovable Cloud connection. Build stopped; no backend was changed.`);
+      throw new Error(
+        `${key} does not match this project's verified managed Lovable Cloud connection. Build stopped; no backend was changed.`,
+      );
     }
     if (!supplied) define[`import.meta.env.${key}`] = JSON.stringify(expected);
   }
