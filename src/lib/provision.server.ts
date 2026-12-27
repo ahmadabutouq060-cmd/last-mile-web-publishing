@@ -103,6 +103,35 @@ type SessionUser = {
 };
 
 /**
+ * Allows exactly one verified, owner-designated account to bootstrap the first Super Admin.
+ * The configured address is server-only; bootstrap is closed permanently after the first grant.
+ */
+async function canBootstrapInitialSuperAdmin(userId: string, email: string) {
+  const configuredEmail = process.env["INITIAL_SUPER_ADMIN_EMAIL"]?.trim().toLowerCase();
+  if (!configuredEmail || email !== configuredEmail) return false;
+
+  const { data, error } = await admin.auth.admin.getUserById(userId);
+  if (error) throw new Error("Could not verify the initial administrator identity.");
+  const authUser = data.user;
+  if (!authUser?.email_confirmed_at || authUser.email?.trim().toLowerCase() !== configuredEmail)
+    return false;
+
+  const [existingAdmin, priorBootstrap] = await Promise.all([
+    admin.from("user_roles").select("user_id").eq("role", "super_admin").limit(1).maybeSingle(),
+    admin
+      .from("role_history")
+      .select("id")
+      .eq("role", "super_admin")
+      .eq("source", "initial-owner-bootstrap")
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  if (existingAdmin.error || priorBootstrap.error)
+    throw new Error("Could not verify initial administrator setup.");
+  return !existingAdmin.data && !priorBootstrap.data;
+}
+
+/**
  * Makes sure the signed-in person has a profile, starts every new account as a student and applies
  * open invitations addressed to the email they proved at sign-in. Safe to run on every sign-in.
  */
@@ -124,14 +153,20 @@ export async function provisionAccount(
     .eq("id", user.id)
     .maybeSingle();
   let invites: Awaited<ReturnType<typeof openInvites>> | null = null;
+  let bootstrapChecked = false;
+  let bootstrapCandidate = false;
   if (!profile) {
     invites = await openInvites();
     if (!invites.length) {
-      const { data: settings, error: settingsError } = await admin
-        .from("platform_settings")
-        .select("student_signup_open")
-        .maybeSingle();
-      if (settingsError || !settings || !settings.student_signup_open) return "closed";
+      bootstrapCandidate = await canBootstrapInitialSuperAdmin(user.id, email);
+      bootstrapChecked = true;
+      if (!bootstrapCandidate) {
+        const { data: settings, error: settingsError } = await admin
+          .from("platform_settings")
+          .select("student_signup_open")
+          .maybeSingle();
+        if (settingsError || !settings || !settings.student_signup_open) return "closed";
+      }
     }
     const created = await admin
       .from("profiles")
@@ -147,18 +182,39 @@ export async function provisionAccount(
       .single();
     if (again.error) throw new Error("Could not create the profile.");
     profile = again.data;
-    await grantRole(user.id, "student", null, "registration", "Public registration");
-    await audit({
-      actor: user.id,
-      action: "account.registered",
-      targetType: "user",
-      targetId: user.id,
-      targetLabel: email,
-    });
+    if (!bootstrapCandidate) {
+      await grantRole(user.id, "student", null, "registration", "Public registration");
+      await audit({
+        actor: user.id,
+        action: "account.registered",
+        targetType: "user",
+        targetId: user.id,
+        targetLabel: email,
+      });
+    }
   }
   if (profile.status === "suspended") return "suspended";
   if (email && profile.email !== email)
     await admin.from("profiles").update({ email }).eq("id", user.id);
+  if (!bootstrapChecked) bootstrapCandidate = await canBootstrapInitialSuperAdmin(user.id, email);
+  if (bootstrapCandidate) {
+    const granted = await grantRole(
+      user.id,
+      "super_admin",
+      null,
+      "initial-owner-bootstrap",
+      "Initial Super Admin bootstrap for the owner-designated verified email",
+    );
+    if (granted)
+      await audit({
+        actor: null,
+        action: "role.initial_super_admin_bootstrapped",
+        targetType: "user",
+        targetId: user.id,
+        targetLabel: email,
+      });
+    if (granted) return "active";
+  }
   for (const inv of invites ?? (await openInvites())) {
     if (profile.university_id && inv.university_id && profile.university_id !== inv.university_id)
       continue;
