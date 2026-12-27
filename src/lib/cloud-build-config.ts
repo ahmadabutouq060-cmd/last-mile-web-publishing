@@ -11,15 +11,19 @@ export function cloudBuildDefines(
   file: Record<string, string | undefined>,
 ) {
   const define: Record<string, string> = {};
+  const mismatchedKeys: string[] = [];
   for (const [key, expected] of Object.entries(PUBLIC_CLOUD_DEFAULTS)) {
     const supplied = runtime[key] || file[key];
-    if (supplied && supplied !== expected) {
-      // Name the setting, never echo a potentially secret supplied value.
-      throw new Error(
-        `${key} does not match this project's verified managed Lovable Cloud connection. Build stopped; no backend was changed.`,
-      );
-    }
     if (!supplied) define[`import.meta.env.${key}`] = JSON.stringify(expected);
+    else if (supplied !== expected) mismatchedKeys.push(key);
+  }
+  if (mismatchedKeys.length > 0) {
+    // Report setting names only because an override may contain a secret.
+    const subject = mismatchedKeys.join(", ");
+    const verb = mismatchedKeys.length === 1 ? "does" : "do";
+    throw new Error(
+      `${subject} ${verb} not match this project's verified managed Lovable Cloud connection. Remove the mismatched overrides to use the built-in public settings.`,
+    );
   }
   return define;
 }

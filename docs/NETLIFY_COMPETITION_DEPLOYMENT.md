@@ -1,22 +1,22 @@
 # DENTBRIDGE competition deployment on Netlify
 
-This deployment profile keeps Supabase as the application backend and preserves the existing Vercel build. Netlify is only the web host. The Netlify profile uses the official TanStack Start Vite adapter and serverless functions.
+This deployment profile hosts DentBridge on Netlify and connects it to the project's verified managed Lovable Cloud backend. The Netlify profile uses the official TanStack Start Vite adapter and serverless functions.
 
 ## Build and run locally
 
 Run `npm run build:netlify` to build the Netlify target. Netlify publishes the files in `dist/client` and installs the server functions through the adapter.
 
-The normal `npm run build` command continues to produce the existing Vercel target.
+The normal `npm run build` command uses the default Lovable target. It selects the Vercel target when Vercel sets `VERCEL`.
 
 ## Netlify environment variables
 
-Add these in the Netlify project’s environment-variable settings. Never put private values in this file or in GitHub.
+The build already supplies `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_SUPABASE_PROJECT_ID` from the verified Lovable Cloud connection. Remove stale Netlify overrides for these settings so the build can use the built-in configuration. The build stops if an override points at a different connection.
 
-- `VITE_SUPABASE_URL` — public browser setting for the confirmed Supabase project.
-- `VITE_SUPABASE_PUBLISHABLE_KEY` — public browser key for the same project.
-- `SUPABASE_URL` — server-side URL for the same project.
+Configure the server-side variables for the same managed Lovable Cloud connection in Netlify. Keep private values in the project's environment settings.
+
+- `SUPABASE_URL` — server-side URL for the verified managed project.
 - `SUPABASE_PUBLISHABLE_KEY` — server-side publishable key used by authenticated server requests.
-- `SUPABASE_SERVICE_ROLE_KEY` — server-only privileged key. Do not prefix it with `VITE_`.
+- `SUPABASE_SERVICE_ROLE_KEY` — privileged key scoped to server functions.
 - `APP_URL` — exact Netlify production URL after the first deployment.
 - `VITE_GOOGLE_AUTH_ENABLED=false` until Google OAuth is configured in this Supabase project.
 
