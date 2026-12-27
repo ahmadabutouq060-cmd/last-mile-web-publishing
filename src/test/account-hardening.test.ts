@@ -4,10 +4,16 @@ const db = vi.hoisted(() => ({
   queue: [] as { table: string; data: unknown; error: unknown }[],
   calls: [] as { table: string; operations: { name: string; args: unknown[] }[] }[],
   sendInvite: vi.fn(),
+  authUser: null as null | { id: string; email: string; email_confirmed_at: string | null },
 }));
 
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
+    auth: {
+      admin: {
+        getUserById: async () => ({ data: { user: db.authUser }, error: null }),
+      },
+    },
     rpc(name: string) {
       const table = name === "valid_role_invitations" ? "role_invitations" : name;
       db.calls.push({ table, operations: [{ name: "rpc", args: [name] }] });
@@ -91,6 +97,8 @@ function makeCtx(opts: { userId?: string; email?: string; isAdmin?: boolean } = 
 beforeEach(() => {
   db.queue.length = 0;
   db.calls.length = 0;
+  db.authUser = null;
+  delete process.env["INITIAL_SUPER_ADMIN_EMAIL"];
   vi.clearAllMocks();
 });
 
@@ -147,6 +155,74 @@ describe("provisionAccount fail-closed behavior", () => {
         { signIn: true },
       ),
     ).toBe("closed");
+  });
+
+  it("bootstraps only the configured, email-verified owner when there is no prior Super Admin", async () => {
+    process.env["INITIAL_SUPER_ADMIN_EMAIL"] = "202412006@students.asu.edu.jo";
+    db.authUser = {
+      id: "owner-user",
+      email: "202412006@students.asu.edu.jo",
+      email_confirmed_at: "2026-12-27T00:00:00Z",
+    };
+    db.queue.push(
+      row("profiles", null),
+      row("role_invitations", []),
+      row("user_roles", null),
+      row("role_history", null),
+      row("profiles", null),
+      row("profiles", {
+        id: "owner-user",
+        email: "202412006@students.asu.edu.jo",
+        status: "active",
+        university_id: null,
+      }),
+      row("user_roles", [{ id: "role-1" }]),
+      row("user_roles", []),
+      row("role_history", null),
+      row("audit_logs", null),
+      row("profiles", null),
+    );
+
+    expect(
+      await provisionAccount(
+        { id: "owner-user", email: "202412006@students.asu.edu.jo" },
+        { signIn: true },
+      ),
+    ).toBe("active");
+    const grant = db.calls.find(
+      (call) =>
+        call.table === "user_roles" &&
+        call.operations.some((operation) => operation.name === "upsert"),
+    );
+    expect(grant?.table).toBe("user_roles");
+    expect(grant?.operations.find((operation) => operation.name === "upsert")?.args[0]).toEqual({
+      user_id: "owner-user",
+      role: "super_admin",
+    });
+    expect(db.calls.some((call) => call.table === "platform_settings")).toBe(false);
+    expect(db.calls.some((call) => call.table === "audit_logs")).toBe(true);
+  });
+
+  it("does not bootstrap an unverified owner email", async () => {
+    process.env["INITIAL_SUPER_ADMIN_EMAIL"] = "202412006@students.asu.edu.jo";
+    db.authUser = {
+      id: "owner-user",
+      email: "202412006@students.asu.edu.jo",
+      email_confirmed_at: null,
+    };
+    db.queue.push(
+      row("profiles", null),
+      row("role_invitations", []),
+      row("platform_settings", null),
+    );
+
+    expect(
+      await provisionAccount(
+        { id: "owner-user", email: "202412006@students.asu.edu.jo" },
+        { signIn: true },
+      ),
+    ).toBe("closed");
+    expect(db.calls.some((call) => call.table === "user_roles")).toBe(false);
   });
 });
 
