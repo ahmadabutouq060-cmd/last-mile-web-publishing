@@ -50,6 +50,20 @@
       "when": 1798277507338,
       "tag": "0006_protect_private_review_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798347291385,
+      "tag": "0007_restore_required_cloud_workflows",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798347299822,
+      "tag": "0008_enforce_current_university_relationships",
+      "breakpoints": true
     }
   ]
 }

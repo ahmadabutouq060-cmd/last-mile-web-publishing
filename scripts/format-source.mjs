@@ -1,11 +1,12 @@
 import { readdir, readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 const files = [];
 async function visit(dir) {
   for (const item of await readdir(dir, { withFileTypes: true })) {
     const path = `${dir}/${item.name}`;
     if (item.isDirectory()) {
-      if (!["generated", "node_modules"].includes(item.name)) await visit(path);
+      if (!["generated", "integrations", "node_modules"].includes(item.name)) await visit(path);
     } else if (/\.(ts|tsx|js|mjs)$/.test(item.name) && !item.name.includes(".gen.")) {
       const head = (await readFile(path, "utf8"))
         .split("\n")
@@ -19,7 +20,7 @@ async function visit(dir) {
 }
 await visit("src");
 await visit("scripts");
-await visit("supabase/functions");
+if (existsSync("supabase/functions")) await visit("supabase/functions");
 files.push("eslint.config.js", "vite.config.ts", "vitest.config.ts", "package.json");
 const result = spawnSync(
   process.execPath,

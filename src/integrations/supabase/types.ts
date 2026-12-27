@@ -290,6 +290,46 @@ export type Database = {
           },
         ]
       }
+      case_source_references: {
+        Row: {
+          case_id: string
+          created_at: string
+          id: string
+          passage_id: string
+          target_field: string
+        }
+        ComputedFields: never
+        Insert: {
+          case_id: string
+          created_at?: string
+          id?: string
+          passage_id: string
+          target_field: string
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          id?: string
+          passage_id?: string
+          target_field?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_source_references_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "clinical_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_source_references_passage_id_fkey"
+            columns: ["passage_id"]
+            isOneToOne: false
+            referencedRelation: "source_passages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clinical_cases: {
         Row: {
           ai_generated: boolean
@@ -517,6 +557,209 @@ export type Database = {
             columns: ["case_id"]
             isOneToOne: true
             referencedRelation: "clinical_cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_materials: {
+        Row: {
+          checksum: string
+          created_at: string
+          id: string
+          mime_type: string
+          original_filename: string
+          size_bytes: number
+          storage_path: string
+          university_id: string
+          uploaded_by: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          checksum: string
+          created_at?: string
+          id?: string
+          mime_type: string
+          original_filename: string
+          size_bytes: number
+          storage_path: string
+          university_id: string
+          uploaded_by: string
+          version?: number
+        }
+        Update: {
+          checksum?: string
+          created_at?: string
+          id?: string
+          mime_type?: string
+          original_filename?: string
+          size_bytes?: number
+          storage_path?: string
+          university_id?: string
+          uploaded_by?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_materials_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_materials_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_challenge_answer_keys: {
+        Row: {
+          answer_key: NonNullable<Json>
+          challenge_id: string
+          explanation: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer_key: NonNullable<Json>
+          challenge_id: string
+          explanation?: string
+        }
+        Update: {
+          answer_key?: NonNullable<Json>
+          challenge_id?: string
+          explanation?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_challenge_answer_keys_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: true
+            referencedRelation: "daily_challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_challenge_answer_keys_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: true
+            referencedRelation: "daily_challenges_public_v"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_challenge_attempts: {
+        Row: {
+          answer: string
+          challenge_id: string
+          created_at: string
+          id: string
+          is_correct: boolean | null
+          student_id: string
+          xp_awarded: number
+        }
+        ComputedFields: never
+        Insert: {
+          answer: string
+          challenge_id: string
+          created_at?: string
+          id?: string
+          is_correct?: boolean | null
+          student_id: string
+          xp_awarded?: number
+        }
+        Update: {
+          answer?: string
+          challenge_id?: string
+          created_at?: string
+          id?: string
+          is_correct?: boolean | null
+          student_id?: string
+          xp_awarded?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_challenge_attempts_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "daily_challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_challenge_attempts_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "daily_challenges_public_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_challenge_attempts_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_challenges: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          id: string
+          objective: string
+          prompt: string
+          scheduled_date: string
+          status: string
+          title: string
+          title_ar: string
+          university_id: string
+          xp_reward: number
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          id?: string
+          objective: string
+          prompt: string
+          scheduled_date: string
+          status?: string
+          title: string
+          title_ar?: string
+          university_id: string
+          xp_reward?: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          id?: string
+          objective?: string
+          prompt?: string
+          scheduled_date?: string
+          status?: string
+          title?: string
+          title_ar?: string
+          university_id?: string
+          xp_reward?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_challenges_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_challenges_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
             referencedColumns: ["id"]
           },
         ]
@@ -916,6 +1159,78 @@ export type Database = {
           },
         ]
       }
+      level_thresholds: {
+        Row: {
+          id: string
+          level: number
+          min_xp: number
+          title: string
+          title_ar: string
+          university_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          level: number
+          min_xp: number
+          title: string
+          title_ar: string
+          university_id: string
+        }
+        Update: {
+          id?: string
+          level?: number
+          min_xp?: number
+          title?: string
+          title_ar?: string
+          university_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "level_thresholds_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      material_extraction_jobs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          material_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          material_id: string
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          material_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "material_extraction_jobs_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "course_materials"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       patient_facts: {
         Row: {
           case_id: string
@@ -1140,6 +1455,45 @@ export type Database = {
           },
         ]
       }
+      source_passages: {
+        Row: {
+          checksum: string
+          created_at: string
+          excerpt: string
+          id: string
+          material_id: string
+          page_number: number
+          page_or_slide: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          checksum: string
+          created_at?: string
+          excerpt: string
+          id?: string
+          material_id: string
+          page_number?: number
+          page_or_slide?: string | null
+        }
+        Update: {
+          checksum?: string
+          created_at?: string
+          excerpt?: string
+          id?: string
+          material_id?: string
+          page_number?: number
+          page_or_slide?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "source_passages_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "course_materials"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       student_feedback: {
         Row: {
           body: string
@@ -1198,6 +1552,128 @@ export type Database = {
         }
         Relationships: []
       }
+      supervisor_help_requests: {
+        Row: {
+          assigned_doctor_id: string | null
+          case_id: string | null
+          created_at: string
+          encounter_id: string | null
+          id: string
+          question: string
+          resolved_at: string | null
+          status: string
+          student_id: string
+          university_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_doctor_id?: string | null
+          case_id?: string | null
+          created_at?: string
+          encounter_id?: string | null
+          id?: string
+          question: string
+          resolved_at?: string | null
+          status?: string
+          student_id: string
+          university_id: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_doctor_id?: string | null
+          case_id?: string | null
+          created_at?: string
+          encounter_id?: string | null
+          id?: string
+          question?: string
+          resolved_at?: string | null
+          status?: string
+          student_id?: string
+          university_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supervisor_help_requests_assigned_doctor_id_fkey"
+            columns: ["assigned_doctor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supervisor_help_requests_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "clinical_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supervisor_help_requests_encounter_id_fkey"
+            columns: ["encounter_id"]
+            isOneToOne: false
+            referencedRelation: "encounters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supervisor_help_requests_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supervisor_help_requests_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supervisor_help_responses: {
+        Row: {
+          attachment_path: string | null
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachment_path?: string | null
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          request_id: string
+        }
+        Update: {
+          attachment_path?: string | null
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supervisor_help_responses_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supervisor_help_responses_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "supervisor_help_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       universities: {
         Row: {
           created_at: string
@@ -1223,6 +1699,46 @@ export type Database = {
         }
         Relationships: []
       }
+      university_leaderboard_settings: {
+        Row: {
+          enabled: boolean
+          show_academic_year: boolean
+          university_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          show_academic_year?: boolean
+          university_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          show_academic_year?: boolean
+          university_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "university_leaderboard_settings_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: true
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "university_leaderboard_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -1242,9 +1758,177 @@ export type Database = {
         }
         Relationships: []
       }
+      xp_rules: {
+        Row: {
+          event_kind: string
+          id: string
+          university_id: string
+          updated_at: string
+          updated_by: string | null
+          xp_amount: number
+        }
+        ComputedFields: never
+        Insert: {
+          event_kind: string
+          id?: string
+          university_id: string
+          updated_at?: string
+          updated_by?: string | null
+          xp_amount: number
+        }
+        Update: {
+          event_kind?: string
+          id?: string
+          university_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          xp_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "xp_rules_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "xp_rules_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      xp_transactions: {
+        Row: {
+          case_id: string | null
+          created_at: string
+          encounter_id: string | null
+          event_id: string
+          event_kind: string
+          id: string
+          reason: string
+          student_id: string
+          university_id: string
+          xp_amount: number
+        }
+        ComputedFields: never
+        Insert: {
+          case_id?: string | null
+          created_at?: string
+          encounter_id?: string | null
+          event_id: string
+          event_kind: string
+          id?: string
+          reason: string
+          student_id: string
+          university_id: string
+          xp_amount: number
+        }
+        Update: {
+          case_id?: string | null
+          created_at?: string
+          encounter_id?: string | null
+          event_id?: string
+          event_kind?: string
+          id?: string
+          reason?: string
+          student_id?: string
+          university_id?: string
+          xp_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "xp_transactions_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "clinical_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "xp_transactions_encounter_id_fkey"
+            columns: ["encounter_id"]
+            isOneToOne: false
+            referencedRelation: "encounters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "xp_transactions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "xp_transactions_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
-      [_ in never]: never
+      daily_challenges_public_v: {
+        Row: {
+          id: string | null
+          objective: string | null
+          prompt: string | null
+          scheduled_date: string | null
+          status: string | null
+          title: string | null
+          title_ar: string | null
+          university_id: string | null
+          xp_reward: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string | null
+          objective?: string | null
+          prompt?: string | null
+          scheduled_date?: string | null
+          status?: string | null
+          title?: string | null
+          title_ar?: string | null
+          university_id?: string | null
+          xp_reward?: number | null
+        }
+        Update: {
+          id?: string | null
+          objective?: string | null
+          prompt?: string | null
+          scheduled_date?: string | null
+          status?: string | null
+          title?: string | null
+          title_ar?: string | null
+          university_id?: string | null
+          xp_reward?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_challenges_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      university_leaderboard_v: {
+        Row: {
+          academic_year: string | null
+          display_alias: string | null
+          rank_position: number | null
+          total_xp: number | null
+          unique_cases_completed: number | null
+          university_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       accept_role_invitation: {
@@ -1281,6 +1965,17 @@ export type Database = {
       }
       my_group_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_university: { Args: Record<PropertyKey, never>; Returns: string }
+      read_university_leaderboard: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          academic_year: string
+          display_alias: string
+          rank_position: number
+          total_xp: number
+          unique_cases_completed: number
+          university_id: string
+        }[]
+      }
       save_clinical_case: {
         Args: { as_ai: boolean; case_uuid: string; payload: Json }
         Returns: string

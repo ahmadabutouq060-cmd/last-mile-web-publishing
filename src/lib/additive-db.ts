@@ -70,8 +70,8 @@ export const materialGenerateCaseSchema = z.object({
 });
 
 /**
- * Helper for querying the 14 additive tables/views added on Supabase `kznzkzoaptslgjzaccqj`
- * without editing auto-generated `src/integrations/supabase/types.ts`.
+ * Helper for existing extension queries on this project's managed Lovable Cloud.
+ * Schema and generated types are maintained through the approved migration workflow.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function extTable(client: SupabaseClient<Database>, name: string): any {

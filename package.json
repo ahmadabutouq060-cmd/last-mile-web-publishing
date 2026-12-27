@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "format:check": "node scripts/format-source.mjs --check",
     "test": "vitest run",
     "test:watch": "vitest"
   },

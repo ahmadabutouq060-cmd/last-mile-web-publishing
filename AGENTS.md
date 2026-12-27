@@ -37,3 +37,4 @@ use the editor.
 - Invitation role grants are atomic, service-only database operations that revalidate the issuer; study-assistant history trusts only owner-scoped server-saved replies, to prevent stale authority and forged model turns.
 - Public Lovable Cloud connection values have a built-in fallback in `vite.config.ts` because `.env` is untracked; keep it so builds from the repository alone still connect (never put private keys there).
 - The Vercel build target in `vite.config.ts` applies only when the build runs on Vercel (`VERCEL` set); never force it for all builds, because Lovable hosting needs the default target.
+- Validate public build identifiers against the verified managed Cloud connection and stop mismatched builds; never silently repoint an external deployment or embed server credentials.
