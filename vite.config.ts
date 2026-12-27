@@ -29,9 +29,12 @@ export default defineConfig({
       ? { nitro: { preset: "vercel" as const } }
       : {}),
   vite: {
-    define: publicCloudDefines(
-      process.env["NODE_ENV"] === "development" ? "development" : "production",
-    ),
+    define: {
+      ...publicCloudDefines(
+        process.env["NODE_ENV"] === "development" ? "development" : "production",
+      ),
+      "import.meta.env.DENTBRIDGE_NETLIFY_RUNTIME": JSON.stringify(deployToNetlify),
+    },
     plugins: deployToNetlify ? [netlify({ target: "function" })] : [],
   },
   tanstackStart: {

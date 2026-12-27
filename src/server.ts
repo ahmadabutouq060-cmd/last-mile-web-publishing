@@ -2,6 +2,11 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { configureNetlifyCloud } from "./lib/cloud-runtime-config.server";
+
+if (import.meta.env.DENTBRIDGE_NETLIFY_RUNTIME) {
+  configureNetlifyCloud(process.env);
+}
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
