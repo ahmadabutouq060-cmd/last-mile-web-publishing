@@ -8,8 +8,11 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import netlify from "@netlify/vite-plugin-tanstack-start";
 import { loadEnv } from "vite";
 import { cloudBuildDefines } from "./src/lib/cloud-build-config";
+
+const deployToNetlify = process.env["DENTBRIDGE_DEPLOY_TARGET"] === "netlify";
 
 // Public Lovable Cloud connection values (address and publishable key only, never a private key).
 // The .env file that normally carries them is not saved with the project, so a freshly built copy
@@ -20,14 +23,17 @@ function publicCloudDefines(mode: string) {
 }
 
 export default defineConfig({
+  ...(deployToNetlify
+    ? { nitro: false }
+    : process.env["VERCEL"]
+      ? { nitro: { preset: "vercel" as const } }
+      : {}),
   vite: {
     define: publicCloudDefines(
       process.env["NODE_ENV"] === "development" ? "development" : "production",
     ),
+    plugins: deployToNetlify ? [netlify({ target: "function" })] : [],
   },
-  // Lovable hosting needs the default build target; only a build running on Vercel switches to
-  // Vercel's layout. Forcing the Vercel target everywhere breaks the Lovable-published site.
-  ...(process.env["VERCEL"] ? { nitro: { preset: "vercel" as const } } : {}),
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

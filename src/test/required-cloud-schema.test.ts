@@ -210,18 +210,29 @@ describe("Required Cloud workflow schema (isolated 2-university Postgres)", () =
   it("keeps draft challenges and answer keys hidden from students", async () => {
     await db.exec(`INSERT INTO daily_challenge_answer_keys VALUES ('${CH1}', '{"answer":"A"}', 'private explanation');
       UPDATE daily_challenges SET status='Draft' WHERE id='${CH1}'`);
-    expect((await asUser(S1, () => db.query('SELECT * FROM daily_challenges_public_v'))).rows).toEqual([]);
-    await expect(asUser(S1, () => db.query('SELECT * FROM daily_challenge_answer_keys'))).rejects.toThrow(/permission denied/);
-    expect((await asUser(D1, () => db.query('SELECT id FROM daily_challenges'))).rows).toHaveLength(1);
+    expect(
+      (await asUser(S1, () => db.query("SELECT * FROM daily_challenges_public_v"))).rows,
+    ).toEqual([]);
+    await expect(
+      asUser(S1, () => db.query("SELECT * FROM daily_challenge_answer_keys")),
+    ).rejects.toThrow(/permission denied/);
+    expect((await asUser(D1, () => db.query("SELECT id FROM daily_challenges"))).rows).toHaveLength(
+      1,
+    );
     await db.exec(`UPDATE daily_challenges SET status='Published' WHERE id='${CH1}'`);
-    expect((await asUser(S1, () => db.query('SELECT * FROM daily_challenges_public_v'))).rows).toHaveLength(1);
+    expect(
+      (await asUser(S1, () => db.query("SELECT * FROM daily_challenges_public_v"))).rows,
+    ).toHaveLength(1);
   });
   it("disallows direct client writes and supports the material pipeline columns", async () => {
-    await expect(asUser(D1, () => db.exec(`UPDATE course_materials SET checksum='tampered'`))).rejects.toThrow(/permission denied/);
+    await expect(
+      asUser(D1, () => db.exec(`UPDATE course_materials SET checksum='tampered'`)),
+    ).rejects.toThrow(/permission denied/);
     await db.exec(`INSERT INTO source_passages(material_id,excerpt,checksum,page_number) VALUES ('${MAT1}','Educational passage','abc',1);
       INSERT INTO material_extraction_jobs(material_id,status) VALUES ('${MAT1}','completed')`);
-    expect((await asUser(D1, () => db.query('SELECT page_number FROM source_passages'))).rows).toEqual([{page_number: 1}]);
-    expect((await asUser(S1, () => db.query('SELECT * FROM source_passages'))).rows).toEqual([]);
+    expect(
+      (await asUser(D1, () => db.query("SELECT page_number FROM source_passages"))).rows,
+    ).toEqual([{ page_number: 1 }]);
+    expect((await asUser(S1, () => db.query("SELECT * FROM source_passages"))).rows).toEqual([]);
   });
-
 });

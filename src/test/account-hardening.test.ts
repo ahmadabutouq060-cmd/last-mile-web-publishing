@@ -4,10 +4,16 @@ const db = vi.hoisted(() => ({
   queue: [] as { table: string; data: unknown; error: unknown }[],
   calls: [] as { table: string; operations: { name: string; args: unknown[] }[] }[],
   sendInvite: vi.fn(),
+  authUser: null as null | { id: string; email: string; email_confirmed_at: string | null },
 }));
 
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
+    auth: {
+      admin: {
+        getUserById: async () => ({ data: { user: db.authUser }, error: null }),
+      },
+    },
     rpc(name: string) {
       const table = name === "valid_role_invitations" ? "role_invitations" : name;
       db.calls.push({ table, operations: [{ name: "rpc", args: [name] }] });
@@ -91,6 +97,8 @@ function makeCtx(opts: { userId?: string; email?: string; isAdmin?: boolean } = 
 beforeEach(() => {
   db.queue.length = 0;
   db.calls.length = 0;
+  db.authUser = null;
+  delete process.env["INITIAL_SUPER_ADMIN_EMAIL"];
   vi.clearAllMocks();
 });
 
@@ -147,6 +155,74 @@ describe("provisionAccount fail-closed behavior", () => {
         { signIn: true },
       ),
     ).toBe("closed");
+  });
+
+  it("bootstraps only the configured, email-verified owner when there is no prior Super Admin", async () => {
+    process.env["INITIAL_SUPER_ADMIN_EMAIL"] = "202412006@students.asu.edu.jo";
+    db.authUser = {
+      id: "owner-user",
+      email: "202412006@students.asu.edu.jo",
+      email_confirmed_at: "2026-12-27T00:00:00Z",
+    };
+    db.queue.push(
+      row("profiles", null),
+      row("role_invitations", []),
+      row("user_roles", null),
+      row("role_history", null),
+      row("profiles", null),
+      row("profiles", {
+        id: "owner-user",
+        email: "202412006@students.asu.edu.jo",
+        status: "active",
+        university_id: null,
+      }),
+      row("user_roles", [{ id: "role-1" }]),
+      row("user_roles", []),
+      row("role_history", null),
+      row("audit_logs", null),
+      row("profiles", null),
+    );
+
+    expect(
+      await provisionAccount(
+        { id: "owner-user", email: "202412006@students.asu.edu.jo" },
+        { signIn: true },
+      ),
+    ).toBe("active");
+    const grant = db.calls.find(
+      (call) =>
+        call.table === "user_roles" &&
+        call.operations.some((operation) => operation.name === "upsert"),
+    );
+    expect(grant?.table).toBe("user_roles");
+    expect(grant?.operations.find((operation) => operation.name === "upsert")?.args[0]).toEqual({
+      user_id: "owner-user",
+      role: "super_admin",
+    });
+    expect(db.calls.some((call) => call.table === "platform_settings")).toBe(false);
+    expect(db.calls.some((call) => call.table === "audit_logs")).toBe(true);
+  });
+
+  it("does not bootstrap an unverified owner email", async () => {
+    process.env["INITIAL_SUPER_ADMIN_EMAIL"] = "202412006@students.asu.edu.jo";
+    db.authUser = {
+      id: "owner-user",
+      email: "202412006@students.asu.edu.jo",
+      email_confirmed_at: null,
+    };
+    db.queue.push(
+      row("profiles", null),
+      row("role_invitations", []),
+      row("platform_settings", null),
+    );
+
+    expect(
+      await provisionAccount(
+        { id: "owner-user", email: "202412006@students.asu.edu.jo" },
+        { signIn: true },
+      ),
+    ).toBe("closed");
+    expect(db.calls.some((call) => call.table === "user_roles")).toBe(false);
   });
 });
 
@@ -212,7 +288,7 @@ describe("account.server hardening", () => {
       row("profiles", null),
       row("audit_logs", null),
     );
-    const joined = await joinUniversity(makeCtx(), "abcd");
+    const joined = await joinUniversity(makeCtx(), "ab12cd34");
     expect(joined).toEqual({ id: "uni-1", name: "Test U" });
     const auditCall = db.calls.find((c) => c.table === "audit_logs");
     expect(auditCall).toBeDefined();
@@ -223,5 +299,59 @@ describe("account.server hardening", () => {
       target_id: "uni-1",
       target_label: "Test U",
     });
+  });
+
+  it("surfaces backend lookup errors instead of masking them as an unrecognised code", async () => {
+    db.queue.push(row("universities", null, { code: "PGRST301", message: "JWT expired" }));
+    await expect(joinUniversity(makeCtx(), "AB12CD34")).rejects.toThrow(
+      "Unable to verify the university code right now.",
+    );
+  });
+
+  it("rejects the legacy four-digit demo code before querying universities", async () => {
+    await expect(joinUniversity(makeCtx(), "1111")).rejects.toThrow(
+      "That university code was not recognised.",
+    );
+    expect(db.calls).toHaveLength(0);
+  });
+
+  it("rejects wildcard/malformed codes without querying the database", async () => {
+    await expect(joinUniversity(makeCtx(), "%%%%")).rejects.toThrow(
+      "That university code was not recognised.",
+    );
+    await expect(joinUniversity(makeCtx(), "11 1")).rejects.toThrow(
+      "That university code was not recognised.",
+    );
+    expect(db.calls).toHaveLength(0);
+  });
+
+  it("does not duplicate enrollment or audit when already a member of the same university", async () => {
+    db.queue.push(
+      row("universities", { id: "uni-1", name: "Test U" }),
+      row("profiles", { university_id: "uni-1" }),
+    );
+    const joined = await joinUniversity(makeCtx(), " ab12 cd34 ");
+    expect(joined).toEqual({ id: "uni-1", name: "Test U" });
+    expect(db.calls.find((c) => c.table === "audit_logs")).toBeUndefined();
+  });
+
+  it("prevents joining a second university when already enrolled in another", async () => {
+    db.queue.push(
+      row("universities", { id: "uni-2", name: "Other U" }),
+      row("profiles", { university_id: "uni-1" }),
+    );
+    await expect(joinUniversity(makeCtx(), "CD34EF56")).rejects.toThrow(
+      "Your account already belongs to a university.",
+    );
+  });
+
+  it("surfaces profile lookup errors instead of proceeding with membership update", async () => {
+    db.queue.push(
+      row("universities", { id: "uni-1", name: "Test U" }),
+      row("profiles", null, { code: "57014", message: "timeout" }),
+    );
+    await expect(joinUniversity(makeCtx(), "AB12CD34")).rejects.toThrow(
+      "Could not verify your account membership.",
+    );
   });
 });
