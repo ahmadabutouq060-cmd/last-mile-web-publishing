@@ -110,7 +110,7 @@ export async function loadAccount(ctx: Ctx) {
 
 export async function joinUniversity(ctx: Ctx, code: string) {
   const normalized = code.replace(/\s+/g, "").toUpperCase();
-  if (normalized.length < 4 || normalized.length > 20 || !/^[A-Z0-9-]+$/.test(normalized)) {
+  if (normalized.length < 8 || normalized.length > 20 || !/^[A-Z0-9-]+$/.test(normalized)) {
     throw new Error("That university code was not recognised. Check it with your instructor.");
   }
   const { data: uni, error: uniError } = await admin

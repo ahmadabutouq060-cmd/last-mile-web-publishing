@@ -288,7 +288,7 @@ describe("account.server hardening", () => {
       row("profiles", null),
       row("audit_logs", null),
     );
-    const joined = await joinUniversity(makeCtx(), "abcd");
+    const joined = await joinUniversity(makeCtx(), "ab12cd34");
     expect(joined).toEqual({ id: "uni-1", name: "Test U" });
     const auditCall = db.calls.find((c) => c.table === "audit_logs");
     expect(auditCall).toBeDefined();
@@ -303,9 +303,16 @@ describe("account.server hardening", () => {
 
   it("surfaces backend lookup errors instead of masking them as an unrecognised code", async () => {
     db.queue.push(row("universities", null, { code: "PGRST301", message: "JWT expired" }));
-    await expect(joinUniversity(makeCtx(), "1111")).rejects.toThrow(
+    await expect(joinUniversity(makeCtx(), "AB12CD34")).rejects.toThrow(
       "Unable to verify the university code right now.",
     );
+  });
+
+  it("rejects the legacy four-digit demo code before querying universities", async () => {
+    await expect(joinUniversity(makeCtx(), "1111")).rejects.toThrow(
+      "That university code was not recognised.",
+    );
+    expect(db.calls).toHaveLength(0);
   });
 
   it("rejects wildcard/malformed codes without querying the database", async () => {
@@ -323,7 +330,7 @@ describe("account.server hardening", () => {
       row("universities", { id: "uni-1", name: "Test U" }),
       row("profiles", { university_id: "uni-1" }),
     );
-    const joined = await joinUniversity(makeCtx(), " ab cd ");
+    const joined = await joinUniversity(makeCtx(), " ab12 cd34 ");
     expect(joined).toEqual({ id: "uni-1", name: "Test U" });
     expect(db.calls.find((c) => c.table === "audit_logs")).toBeUndefined();
   });
@@ -333,7 +340,7 @@ describe("account.server hardening", () => {
       row("universities", { id: "uni-2", name: "Other U" }),
       row("profiles", { university_id: "uni-1" }),
     );
-    await expect(joinUniversity(makeCtx(), "2222")).rejects.toThrow(
+    await expect(joinUniversity(makeCtx(), "CD34EF56")).rejects.toThrow(
       "Your account already belongs to a university.",
     );
   });
@@ -343,7 +350,7 @@ describe("account.server hardening", () => {
       row("universities", { id: "uni-1", name: "Test U" }),
       row("profiles", null, { code: "57014", message: "timeout" }),
     );
-    await expect(joinUniversity(makeCtx(), "1111")).rejects.toThrow(
+    await expect(joinUniversity(makeCtx(), "AB12CD34")).rejects.toThrow(
       "Could not verify your account membership.",
     );
   });
