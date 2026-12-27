@@ -437,7 +437,7 @@ function JoinUniversity() {
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s/g, ""))}
             placeholder={tr("University code", "رمز الجامعة")}
-            minLength={4}
+            minLength={8}
             maxLength={20}
             required
             dir="ltr"
@@ -447,7 +447,10 @@ function JoinUniversity() {
             aria-describedby="join-code-help"
           />
           <span id="join-code-help" className="muted text-xs sm:hidden">
-            {tr("Letters and numbers only; spaces are removed.", "أحرف وأرقام فقط؛ تُحذف المسافات.")}
+            {tr(
+              "Use the 8-character code from your university; spaces are removed.",
+              "أدخل الرمز المكوّن من 8 أحرف الذي أعطتك إياه الجامعة؛ تُحذف المسافات.",
+            )}
           </span>
         </div>
         <button className="primary-button" disabled={m.isPending}>
