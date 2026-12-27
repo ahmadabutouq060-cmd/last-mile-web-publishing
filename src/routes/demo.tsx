@@ -76,7 +76,7 @@ const choices = [
   "Vertical root fracture",
 ];
 
-export function Demo() {
+function Demo() {
   const { tr, lang } = useI18n();
   const [step, setStep] = useState(1);
   const [covered, setCovered] = useState<string[]>([]);
