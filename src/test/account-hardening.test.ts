@@ -224,4 +224,51 @@ describe("account.server hardening", () => {
       target_label: "Test U",
     });
   });
+
+  it("surfaces backend lookup errors instead of masking them as an unrecognised code", async () => {
+    db.queue.push(row("universities", null, { code: "PGRST301", message: "JWT expired" }));
+    await expect(joinUniversity(makeCtx(), "1111")).rejects.toThrow(
+      "Unable to verify the university code right now.",
+    );
+  });
+
+  it("rejects wildcard/malformed codes without querying the database", async () => {
+    await expect(joinUniversity(makeCtx(), "%%%%")).rejects.toThrow(
+      "That university code was not recognised.",
+    );
+    await expect(joinUniversity(makeCtx(), "11 1")).rejects.toThrow(
+      "That university code was not recognised.",
+    );
+    expect(db.calls).toHaveLength(0);
+  });
+
+  it("does not duplicate enrollment or audit when already a member of the same university", async () => {
+    db.queue.push(
+      row("universities", { id: "uni-1", name: "Test U" }),
+      row("profiles", { university_id: "uni-1" }),
+    );
+    const joined = await joinUniversity(makeCtx(), " ab cd ");
+    expect(joined).toEqual({ id: "uni-1", name: "Test U" });
+    expect(db.calls.find((c) => c.table === "audit_logs")).toBeUndefined();
+  });
+
+  it("prevents joining a second university when already enrolled in another", async () => {
+    db.queue.push(
+      row("universities", { id: "uni-2", name: "Other U" }),
+      row("profiles", { university_id: "uni-1" }),
+    );
+    await expect(joinUniversity(makeCtx(), "2222")).rejects.toThrow(
+      "Your account already belongs to a university.",
+    );
+  });
+
+  it("surfaces profile lookup errors instead of proceeding with membership update", async () => {
+    db.queue.push(
+      row("universities", { id: "uni-1", name: "Test U" }),
+      row("profiles", null, { code: "57014", message: "timeout" }),
+    );
+    await expect(joinUniversity(makeCtx(), "1111")).rejects.toThrow(
+      "Could not verify your account membership.",
+    );
+  });
 });
