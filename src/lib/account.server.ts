@@ -109,22 +109,39 @@ export async function loadAccount(ctx: Ctx) {
 }
 
 export async function joinUniversity(ctx: Ctx, code: string) {
-  const { data: uni } = await admin
+  const normalized = code.replace(/\s+/g, "").toUpperCase();
+  if (normalized.length < 4 || normalized.length > 20 || !/^[A-Z0-9-]+$/.test(normalized)) {
+    throw new Error("That university code was not recognised. Check it with your instructor.");
+  }
+  const { data: uni, error: uniError } = await admin
     .from("universities")
     .select("id,name")
-    .eq("join_code", code.trim().toUpperCase())
+    .eq("join_code", normalized)
     .maybeSingle();
+  if (uniError) {
+    console.error("[joinUniversity] university lookup failed", uniError.code, uniError.message);
+    throw new Error("Unable to verify the university code right now. Please try again shortly.");
+  }
   if (!uni)
     throw new Error("That university code was not recognised. Check it with your instructor.");
-  const { data: profile } = await admin
+  const { data: profile, error: profileError } = await admin
     .from("profiles")
     .select("university_id")
     .eq("id", ctx.userId)
     .maybeSingle();
+  if (profileError) {
+    console.error(
+      "[joinUniversity] profile lookup failed",
+      profileError.code,
+      profileError.message,
+    );
+    throw new Error("Could not verify your account membership. Please try again shortly.");
+  }
   if (profile?.university_id && profile.university_id !== uni.id)
     throw new Error(
       "Your account already belongs to a university. Ask your administrator to move you.",
     );
+  if (profile?.university_id === uni.id) return uni;
   const { error } = await admin
     .from("profiles")
     .update({ university_id: uni.id })
