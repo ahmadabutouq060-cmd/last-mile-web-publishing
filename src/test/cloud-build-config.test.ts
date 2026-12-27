@@ -25,4 +25,17 @@ describe("managed Cloud build identity", () => {
       }
     }
   });
+
+  it("reports every mismatched public setting in one error", () => {
+    const resolveDefines = () =>
+      cloudBuildDefines(
+        { VITE_SUPABASE_URL: "wrong-url", VITE_SUPABASE_PROJECT_ID: "wrong-id" },
+        { VITE_SUPABASE_PUBLISHABLE_KEY: "wrong-key" },
+      );
+
+    expect(resolveDefines).toThrow(
+      /^VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_SUPABASE_PROJECT_ID do not match/,
+    );
+    expect(resolveDefines).not.toThrow(/wrong-(url|id|key)/);
+  });
 });
