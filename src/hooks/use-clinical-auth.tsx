@@ -29,18 +29,31 @@ export function ClinicalAuthProvider({ children }: { children: ReactNode }) {
   const [isPending, setPending] = useState(true);
   useEffect(() => {
     let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (active) {
-        setSession(data.session);
-        setPending(false);
-      }
-    });
+    let authEventReceived = false;
     const { data } = supabase.auth.onAuthStateChange((_event, current) => {
+      authEventReceived = true;
       if (active) {
         setSession(current);
         setPending(false);
       }
     });
+
+    // Subscribe before reading storage. Supabase can emit INITIAL_SESSION while
+    // getSession() is still resolving; the event is newer and must win that race.
+    void supabase.auth
+      .getSession()
+      .then(({ data: current }) => {
+        if (active && !authEventReceived) setSession(current.session);
+      })
+      .catch((error: unknown) => {
+        // A storage or network error must not leave protected routes loading forever.
+        console.error("Unable to restore the Supabase session.", error);
+        if (active && !authEventReceived) setSession(null);
+      })
+      .finally(() => {
+        if (active) setPending(false);
+      });
+
     return () => {
       active = false;
       data.subscription.unsubscribe();
