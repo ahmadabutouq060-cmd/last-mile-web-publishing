@@ -8,10 +8,17 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import netlify from "@netlify/vite-plugin-tanstack-start";
+
+const deployToNetlify = process.env["DENTBRIDGE_DEPLOY_TARGET"] === "netlify";
 
 export default defineConfig({
-  nitro: {
-    preset: "vercel",
+  // Netlify's TanStack adapter packages the Start server as a Function. Disable
+  // the wrapper's Nitro deployment adapter for this target to avoid competing
+  // server outputs. The default Vercel build keeps its existing Nitro preset.
+  nitro: deployToNetlify ? false : { preset: "vercel" },
+  vite: {
+    plugins: deployToNetlify ? [netlify({ target: "function" })] : [],
   },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
