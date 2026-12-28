@@ -8,11 +8,15 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import netlify from "@netlify/vite-plugin-tanstack-start";
 import { loadEnv } from "vite";
 import { cloudBuildDefines } from "./src/lib/cloud-build-config";
 
 const deployToNetlify = process.env["DENTBRIDGE_DEPLOY_TARGET"] === "netlify";
+// Netlify's plugin installs Node runtime globals when imported. Load it only for
+// that deployment target, never while Lovable evaluates this config for preview.
+const deploymentPlugins = deployToNetlify
+  ? [(await import("@netlify/vite-plugin-tanstack-start")).default({ target: "function" })]
+  : [];
 
 // Public Lovable Cloud connection values (address and publishable key only, never a private key).
 // The .env file that normally carries them is not saved with the project, so a freshly built copy
@@ -32,7 +36,7 @@ export default defineConfig({
     define: publicCloudDefines(
       process.env["NODE_ENV"] === "development" ? "development" : "production",
     ),
-    plugins: deployToNetlify ? [netlify({ target: "function" })] : [],
+    plugins: deploymentPlugins,
   },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
