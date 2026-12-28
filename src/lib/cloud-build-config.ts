@@ -15,8 +15,7 @@ export function cloudBuildDefines(
   const publicSetting = (name: string) => runtime[name] || file[name];
   if (
     runtime["DENTBRIDGE_BACKEND"] === "asu-supabase" ||
-    (runtime["DENTBRIDGE_DEPLOY_TARGET"] === "netlify" &&
-      publicSetting("VITE_SUPABASE_URL") === url)
+    publicSetting("VITE_SUPABASE_URL") === url
   ) {
     const key = publicSetting("VITE_SUPABASE_PUBLISHABLE_KEY");
     if (
