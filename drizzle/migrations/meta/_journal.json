@@ -64,6 +64,13 @@
       "when": 1798347299822,
       "tag": "0008_enforce_current_university_relationships",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798469699365,
+      "tag": "0009_withdraw_ended_clinician_assignment_access",
+      "breakpoints": true
     }
   ]
 }
