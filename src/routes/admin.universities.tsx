@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { Copy } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { PageHeading } from "@/components/clinical-shell";
 import { DataTable, RolePage, Section, privateHead, useAct, useDates } from "@/components/role-ui";
 import { listUniversities, saveUniversity } from "@/lib/dentbridge.functions";
@@ -69,9 +71,27 @@ function Universities() {
               )}
             </td>
             <td>
-              <code dir="ltr" className="font-bold tracking-widest text-primary">
-                {u.join_code}
-              </code>
+              <div className="flex items-center gap-2">
+                <code dir="ltr" className="font-bold tracking-widest text-primary">
+                  {u.join_code}
+                </code>
+                <button
+                  type="button"
+                  className="text-button"
+                  aria-label={tr(`Copy join code for ${u.name}`, `نسخ رمز انضمام ${u.name}`)}
+                  title={tr("Copy", "نسخ")}
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(u.join_code);
+                      toast.success(tr("Copied.", "تم النسخ."));
+                    } catch {
+                      toast.error(tr("Could not copy the code.", "تعذّر نسخ الرمز."));
+                    }
+                  }}
+                >
+                  <Copy size={15} aria-hidden="true" />
+                </button>
+              </div>
             </td>
             <td>{u.members}</td>
             <td>{u.cases}</td>
