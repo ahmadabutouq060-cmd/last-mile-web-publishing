@@ -39,6 +39,7 @@ import { useClinicalAuth } from "@/hooks/use-clinical-auth";
 import { AccountControls } from "@/components/account-controls";
 import { primaryRole } from "@/lib/clinical";
 import { joinUniversity } from "@/lib/dentbridge.functions";
+import { isUniversityCode, normalizeUniversityCode } from "@/lib/university-code";
 import { useI18n } from "@/lib/i18n";
 
 export function LanguageToggle() {
@@ -435,11 +436,11 @@ function JoinUniversity() {
         noValidate
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
-          if (!/^[A-Z0-9-]{8,20}$/.test(code)) {
+          if (!isUniversityCode(code)) {
             setError(
               tr(
-                "University codes are 8–20 letters or numbers. Check the code with your instructor.",
-                "رمز الجامعة يتكوّن من 8 إلى 20 حرفًا أو رقمًا. تحقّق من الرمز مع مدرّسك.",
+                "Check the university code with your instructor.",
+                "تحقّق من رمز الجامعة مع مدرّسك.",
               ),
             );
             return;
@@ -456,7 +457,7 @@ function JoinUniversity() {
             id="join-code"
             value={code}
             onChange={(e) => {
-              setCode(e.target.value.toUpperCase().replace(/\s/g, ""));
+              setCode(normalizeUniversityCode(e.target.value));
               if (error) setError(null);
             }}
             placeholder={tr("University code", "رمز الجامعة")}
@@ -476,8 +477,8 @@ function JoinUniversity() {
           )}
           <span id="join-code-help" className="muted text-xs">
             {tr(
-              "Use the 8-character code from your university; spaces are removed.",
-              "أدخل الرمز المكوّن من 8 أحرف الذي أعطتك إياه الجامعة؛ تُحذف المسافات.",
+              "Enter the code provided by your university. Spaces are removed.",
+              "أدخل الرمز الذي أعطتك إياه الجامعة. تُحذف المسافات.",
             )}
           </span>
         </div>

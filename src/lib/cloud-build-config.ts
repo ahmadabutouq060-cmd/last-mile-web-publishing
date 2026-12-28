@@ -10,6 +10,33 @@ export function cloudBuildDefines(
   runtime: Record<string, string | undefined>,
   file: Record<string, string | undefined>,
 ) {
+  const project = "kznzkzoaptslgjzaccqj";
+  const url = `https://${project}.supabase.co`;
+  const publicSetting = (name: string) => runtime[name] || file[name];
+  if (
+    runtime["DENTBRIDGE_BACKEND"] === "asu-supabase" ||
+    (runtime["DENTBRIDGE_DEPLOY_TARGET"] === "netlify" &&
+      publicSetting("VITE_SUPABASE_URL") === url)
+  ) {
+    const key = publicSetting("VITE_SUPABASE_PUBLISHABLE_KEY");
+    if (
+      publicSetting("VITE_SUPABASE_URL") !== url ||
+      runtime["SUPABASE_URL"] !== url ||
+      !key?.startsWith("sb_publishable_") ||
+      runtime["SUPABASE_PUBLISHABLE_KEY"] !== key ||
+      (publicSetting("VITE_SUPABASE_PROJECT_ID") &&
+        publicSetting("VITE_SUPABASE_PROJECT_ID") !== project)
+    ) {
+      throw new Error(
+        "ASU Supabase requires matching browser and server project settings and a publishable key.",
+      );
+    }
+    return {
+      "import.meta.env.VITE_SUPABASE_PROJECT_ID": JSON.stringify(project),
+      "import.meta.env.VITE_GOOGLE_AUTH_ENABLED": "true",
+    };
+  }
+
   const define: Record<string, string> = {};
   for (const [key, expected] of Object.entries(PUBLIC_CLOUD_DEFAULTS)) {
     const supplied = runtime[key] || file[key];
