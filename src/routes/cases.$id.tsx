@@ -236,8 +236,8 @@ function Briefing({ id }: { id: string }) {
               </strong>
               <p className="muted mt-1 text-xs">
                 {tr(
-                  "Educational setting. Request only the examinations defined for this approved case.",
-                  "بيئة تعليمية. اطلب فقط الفحوص المحددة لهذه الحالة المعتمدة.",
+                  "Educational setting. Request the examinations defined for this case. DEMO cases are synthetic software tests.",
+                  "بيئة تعليمية. اطلب الفحوص المحددة للحالة. حالات DEMO بيانات اصطناعية لاختبار النظام.",
                 )}
               </p>
             </figcaption>

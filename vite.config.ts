@@ -36,6 +36,19 @@ export default defineConfig({
         ? { nitro: { preset: "vercel" as const } }
         : {}),
   vite: {
+    server: {
+      fs: {
+        // Replit development previews must not serve the reproducible answer-key fixtures.
+        deny: [
+          "**/.env",
+          "**/.env.*",
+          "**/*.{crt,pem}",
+          "**/.git/**",
+          "**/data/demo-cases.*",
+          "**/data/live-*.json",
+        ],
+      },
+    },
     define: publicCloudDefines(
       process.env["NODE_ENV"] === "development" ? "development" : "production",
     ),

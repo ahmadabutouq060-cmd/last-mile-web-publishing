@@ -1,0 +1,384 @@
+{
+  "checkedAt": "2026-12-28T19:46:37.182Z",
+  "syntheticOnly": true,
+  "encounterId": "56050f6b-bd1a-4aa8-a423-d9d5aeb1c5a9",
+  "patient": {
+    "answer": "Pain in the lower-right posterior region, around the first molar. The pain began several days ago and is intermittent, with occasional spontaneous episodes. Cold and hot drinks trigger pain; it lingers for approximately 30–60 seconds after the stimulus is removed."
+  },
+  "examinations": [
+    {
+      "id": "a242786d-5bd2-487a-b8e8-4c3ca816cc25",
+      "kind": "examination",
+      "description": "Cold test",
+      "created_at": "2026-12-28T19:43:08.05922+00:00",
+      "examination": "cold",
+      "available": true,
+      "result": "Exaggerated response on the affected tooth lasting about 45 seconds. A control tooth responds and settles immediately.",
+      "result_ar": "استجابة شديدة في السن المصاب تستمر قرابة 45 ثانية. تستجيب السن الضابطة ثم تهدأ فورًا.",
+      "note": "",
+      "image": ""
+    },
+    {
+      "id": "303f08a8-85c2-4934-aeaa-b2654fa90f7c",
+      "kind": "examination",
+      "description": "Visual inspection",
+      "created_at": "2026-12-28T19:45:57.944783+00:00",
+      "examination": "visual",
+      "available": true,
+      "result": "Deep caries is visible in the mandibular right first molar.",
+      "result_ar": "يظهر تسوس عميق في الرحى الأولى السفلية اليمنى.",
+      "note": "",
+      "image": "/cases/db-endo-001.svg"
+    },
+    {
+      "id": "01a676d5-d4a1-458f-88e3-c7cb453344f4",
+      "kind": "examination",
+      "description": "Percussion",
+      "created_at": "2026-12-28T19:46:01.55521+00:00",
+      "examination": "percussion",
+      "available": true,
+      "result": "Negative; no tenderness compared with control teeth.",
+      "result_ar": "سلبي؛ لا توجد حساسية مقارنة بالأسنان الضابطة.",
+      "note": "",
+      "image": ""
+    },
+    {
+      "id": "15e8a63e-7458-4f6f-98f9-0cbbb764264d",
+      "kind": "examination",
+      "description": "Apical palpation",
+      "created_at": "2026-12-28T19:46:03.589696+00:00",
+      "examination": "palpation",
+      "available": true,
+      "result": "Negative.",
+      "result_ar": "سلبي.",
+      "note": "",
+      "image": ""
+    },
+    {
+      "id": "ed7dd692-b36f-402c-b7ca-0aeea471f546",
+      "kind": "examination",
+      "description": "Periapical radiograph",
+      "created_at": "2026-12-28T19:46:06.044239+00:00",
+      "examination": "radiograph",
+      "available": true,
+      "result": "Deep caries approaches the pulp. No definite apical radiolucency is seen.",
+      "result_ar": "يقترب التسوس العميق من اللب. لا تُرى شفافية ذروية واضحة.",
+      "note": "",
+      "image": ""
+    }
+  ],
+  "assessment": {
+    "id": "b079f161-91bc-4a6b-99f7-6cee1cfb60ac",
+    "status": "Pending Doctor Review",
+    "score": 58.7,
+    "original_score": 58.7,
+    "clinical_rating": null,
+    "clinical_rating_note": "",
+    "reviewed_at": null,
+    "created_at": "2026-12-28T19:46:22.317972+00:00",
+    "report": {
+      "version": 2,
+      "total": 58.7,
+      "level": "Developing",
+      "summary": "The automatic assessments differed or some items lacked student evidence. Credit reflects the evidence and the lower of the two verdicts. The result is pending doctor review.",
+      "categories": [
+        {
+          "key": "history",
+          "category": "History Taking",
+          "score": 8,
+          "maximum": 20,
+          "explanation": "You elicited 3 of 9 pieces of information from the patient. Critical information counts double.",
+          "evidence": [
+            "Chief complaint and location",
+            "Onset and course",
+            "Thermal triggers and duration"
+          ],
+          "expected": "Award points only for evidence in the student's own interview, examination requests, or submitted reasoning. Faculty must calibrate before use.",
+          "advice": "Next time ask about: Sleep and referral; Medical history; Regular medicines; Drug allergies; Dental history.",
+          "items": []
+        },
+        {
+          "key": "examination",
+          "category": "Examination Selection",
+          "score": 10.7,
+          "maximum": 15,
+          "explanation": "You requested 5 of the 7 indicated examinations.",
+          "evidence": [
+            "Visual inspection",
+            "Cold test",
+            "Percussion",
+            "Apical palpation",
+            "Periapical radiograph"
+          ],
+          "expected": "Award points only for evidence in the student's own interview, examination requests, or submitted reasoning. Faculty must calibrate before use.",
+          "advice": "Not requested: Electric pulp test; Periodontal probing and mobility.",
+          "items": []
+        },
+        {
+          "key": "reasoning",
+          "category": "Clinical Reasoning",
+          "score": 0,
+          "maximum": 20,
+          "explanation": "The automatic assessments differed or some items lacked student evidence. Credit reflects the evidence and the lower of the two verdicts. The result is pending doctor review.",
+          "evidence": [],
+          "expected": "Award points only for evidence in the student's own interview, examination requests, or submitted reasoning. Faculty must calibrate before use.",
+          "advice": "",
+          "items": [
+            {
+              "id": "reasoning-1",
+              "text": "Integrates lingering thermal and spontaneous/night symptoms",
+              "verdict": "not_met",
+              "evidence": "The automatic assessments differed or some items lacked student evidence. Credit reflects the evidence and the lower of the two verdicts. The result is pending doctor review."
+            },
+            {
+              "id": "reasoning-2",
+              "text": "Uses control tooth comparison and interprets EPT cautiously",
+              "verdict": "not_met",
+              "evidence": "The automatic assessments differed or some items lacked student evidence. Credit reflects the evidence and the lower of the two verdicts. The result is pending doctor review."
+            }
+          ]
+        },
+        {
+          "key": "diagnosis",
+          "category": "Diagnosis",
+          "score": 20,
+          "maximum": 20,
+          "explanation": "The student successfully identified symptomatic irreversible pulpitis and normal apical tissues separately in their submission.",
+          "evidence": [],
+          "expected": "Symptomatic irreversible pulpitis with Normal apical tissues",
+          "advice": "Ensure diagnoses are also verbally discussed with the patient in conversational language during the encounter.",
+          "items": [
+            {
+              "id": "diagnosis-1",
+              "text": "Identifies symptomatic irreversible pulpitis",
+              "verdict": "met",
+              "evidence": "“Educational working diagnosis: symptomatic irreversible pulpitis with normal apical tissues; confirm under clinical supervision.” — The student provided the correct working diagnosis in the submission."
+            },
+            {
+              "id": "diagnosis-2",
+              "text": "Identifies normal apical tissues separately",
+              "verdict": "met",
+              "evidence": "“Educational working diagnosis: symptomatic irreversible pulpitis with normal apical tissues; confirm under clinical supervision.” — The student separated the pulpal and apical diagnoses in the submission text."
+            }
+          ]
+        },
+        {
+          "key": "radiograph",
+          "category": "Radiographic Interpretation",
+          "score": 10,
+          "maximum": 10,
+          "explanation": "The student correctly described deep caries approaching the pulp and avoided claiming a definite apical lesion in the submission.",
+          "evidence": [],
+          "expected": "Award points only for evidence in the student's own interview, examination requests, or submitted reasoning. Faculty must calibrate before use.",
+          "advice": "Continue to interpret radiographs cautiously without over-interpreting pulp vitality or apical status.",
+          "items": [
+            {
+              "id": "radiograph-1",
+              "text": "Describes deep caries approaching pulp",
+              "verdict": "met",
+              "evidence": "“Deep caries approaching the pulp without a definite apical radiolucency does not directly establish pulp vitality.” — The student addressed the radiographic depth of the caries in the submission."
+            },
+            {
+              "id": "radiograph-2",
+              "text": "Does not claim a definite apical lesion",
+              "verdict": "met",
+              "evidence": "“Deep caries approaching the pulp without a definite apical radiolucency does not directly establish pulp vitality.” — The student noted the lack of an apical radiolucency in the submission."
+            }
+          ]
+        },
+        {
+          "key": "treatment",
+          "category": "Treatment Planning and Safety",
+          "score": 10,
+          "maximum": 10,
+          "explanation": "The student mentioned assessing restorability and discussed supervised evidence-based options in the submission.",
+          "evidence": [],
+          "expected": "Award points only for evidence in the student's own interview, examination requests, or submitted reasoning. Faculty must calibrate before use.",
+          "advice": "Explicitly discuss restorability and treatment pathways during patient interactions.",
+          "items": [
+            {
+              "id": "treatment-1",
+              "text": "Mentions restorability and supervised options",
+              "verdict": "met",
+              "evidence": "“Assess restorability, consent, medical history, medication and allergies, then discuss supervised evidence-based vital-pulp/endodontic and restorative options.” — The student mentioned restorability and supervised options in the submission."
+            },
+            {
+              "id": "treatment-2",
+              "text": "Avoids unsupported treatment certainty",
+              "verdict": "met",
+              "evidence": "“This fictional QA case does not authorize a real patient's treatment.” — The student avoided unsupported treatment certainty by framing options under supervision."
+            }
+          ]
+        },
+        {
+          "key": "communication",
+          "category": "Communication",
+          "score": 0,
+          "maximum": 5,
+          "explanation": "The student asked initial pain questions in the dialogue, but did not use empathetic checks of understanding or clear explanations during the interaction.",
+          "evidence": [],
+          "expected": "Award points only for evidence in the student's own interview, examination requests, or submitted reasoning. Faculty must calibrate before use.",
+          "advice": "Actively check understanding and use empathetic language throughout the patient encounter.",
+          "items": [
+            {
+              "id": "communication-1",
+              "text": "Uses clear, empathetic language and checks understanding",
+              "verdict": "not_met",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "strengths": [],
+      "weaknesses": [],
+      "missed": [
+        "Sleep and referral",
+        "Medical history",
+        "Regular medicines",
+        "Drug allergies",
+        "Dental history",
+        "Occupation and daily life",
+        "Electric pulp test",
+        "Periodontal probing and mobility"
+      ],
+      "incorrect": [],
+      "recommendations": [],
+      "coverage": {
+        "hpi": {
+          "covered": 1,
+          "total": 1
+        },
+        "pain": {
+          "covered": 1,
+          "total": 2
+        },
+        "dental": {
+          "covered": 0,
+          "total": 1
+        },
+        "medical": {
+          "covered": 0,
+          "total": 1
+        },
+        "concerns": {
+          "covered": 0,
+          "total": 0
+        },
+        "allergies": {
+          "covered": 0,
+          "total": 1
+        },
+        "medications": {
+          "covered": 0,
+          "total": 1
+        },
+        "risk_factors": {
+          "covered": 0,
+          "total": 1
+        },
+        "chief_complaint": {
+          "covered": 1,
+          "total": 1
+        },
+        "previous_treatment": {
+          "covered": 0,
+          "total": 0
+        }
+      },
+      "mode": "Guided",
+      "hints": 0,
+      "teaching": {
+        "case_summary": "SYNTHETIC SOFTWARE TEST DATA; faculty clinical validation pending. A 27-year-old accountant reports lingering thermal pain in a lower-right molar. Students must distinguish pulpal diagnosis from apical diagnosis and use control teeth.",
+        "diagnosis": "Symptomatic irreversible pulpitis with Normal apical tissues",
+        "pulpal_diagnosis": "Symptomatic irreversible pulpitis",
+        "apical_diagnosis": "Normal apical tissues",
+        "differentials": [
+          "Reversible pulpitis: less likely because the thermal pain lingers and spontaneous/night pain is reported.",
+          "Symptomatic apical periodontitis: less likely because percussion and palpation are negative.",
+          "Cracked tooth: consider if symptoms or examination later support it; bite test is negative here.",
+          "Dentin hypersensitivity: less likely given deep caries and lingering/spontaneous pain."
+        ],
+        "positive_findings": [
+          "Lingering thermal response and spontaneous/night pain",
+          "Separate pulpal diagnosis from apical diagnosis",
+          "No percussion/palpation tenderness and no definite apical radiolucency"
+        ],
+        "negative_findings": [
+          "No reported chronic disease or regular medicines",
+          "No known drug allergies",
+          "No swelling or mobility reported in the scripted findings"
+        ],
+        "missed_history": [
+          "Sleep and referral",
+          "Medical history",
+          "Regular medicines",
+          "Drug allergies",
+          "Dental history",
+          "Occupation and daily life"
+        ],
+        "missing_investigations": [
+          "Electric pulp test",
+          "Periodontal probing and mobility"
+        ],
+        "unnecessary_investigations": [],
+        "interpretation": "The findings support a pulpal diagnosis of symptomatic irreversible pulpitis and normal apical tissues in this teaching scenario. Clinical diagnosis is not histology; treatment choices depend on a complete assessment, restorability, patient factors, current evidence, and supervision.",
+        "investigation_notes": [
+          {
+            "name": "Visual inspection",
+            "interpretation": "Deep caries approaches the pulp; assess pulp and apical status separately."
+          },
+          {
+            "name": "Cold test",
+            "interpretation": "A lingering response supports significant pulpal inflammation but is interpreted with the history and other tests."
+          },
+          {
+            "name": "Percussion",
+            "interpretation": "No elicited percussion tenderness in this scenario."
+          },
+          {
+            "name": "Apical palpation",
+            "interpretation": "No tenderness on palpation."
+          },
+          {
+            "name": "Electric pulp test",
+            "interpretation": "A positive response indicates sensory response, not pulp health by itself."
+          },
+          {
+            "name": "Periodontal probing and mobility",
+            "interpretation": "No isolated deep pocket or mobility is found."
+          },
+          {
+            "name": "Periapical radiograph",
+            "interpretation": "No definite apical radiolucency. The normal apical diagnosis is supported by negative percussion and palpation."
+          }
+        ],
+        "radiographic_interpretation": "Deep caries approaches the pulp. No definite apical radiolucency. A radiograph alone does not diagnose pulp status.",
+        "reasoning": "Use the symptom pattern and comparative testing together. A positive EPT only indicates a neural response and does not establish pulp health. State the pulpal diagnosis separately from the apical diagnosis; do not infer apical disease from deep caries alone.",
+        "treatment_plan": "Educational discussion only: assess restorability and explain options after diagnosis; consider appropriate vital pulp/endodontic or restorative pathways under qualified supervision and current local guidance. Do not prescribe or promise a specific procedure from this case alone.",
+        "follow_up": "Explain the need for timely definitive dental assessment and review after treatment; provide clear instructions to seek urgent help if swelling, fever, or worsening symptoms develop.",
+        "patient_education": "Explain the separate meanings of pulp and apical diagnoses in plain language, discuss uncertainty and options, and invite questions.",
+        "common_mistakes": [
+          "Calling EPT proof of a healthy pulp",
+          "Diagnosing apical periodontitis despite the scripted negative apical tests",
+          "Using a radiograph alone to determine pulp vitality",
+          "Failing to assess restorability and patient preferences"
+        ],
+        "objectives": [
+          "Take a focused pain history",
+          "Select and compare sensibility tests with control teeth",
+          "State separate pulpal and apical diagnoses",
+          "Discuss restorability and supervised treatment planning"
+        ],
+        "references": [
+          "AAE Position Statement on Vital Pulp Therapy (2021), https://www.aae.org/wp-content/uploads/2021/05/VitalPulpTherapyPositionStatement_v2.pdf — sensibility, diagnosis limitations and supervised treatment selection."
+        ]
+      }
+    }
+  },
+  "completed": true,
+  "retryStable": true,
+  "tutor": {
+    "reply": "أهلاً بك! اختبار البرد يقيس **الحساسية (Sensibility)** العصبية للسن وليس **الحيوية (Vitality)** الوعائية الحقيقية.\n\n### التفسير البسيط:\nاختبار البرد يعتمد على تحفيز الألياف العصبية (A-delta fibers) داخل اللب لنشعر بالألم أو البرودة. لكنه لا يخبرنا أبداً إذا كان الدم يتدفق داخل الأوعية الدموية للسن أم لا؛ فالسن الميت عصبياً قد يستجيب أحياناً، والسن الحي قد لا يظهر استجابة واضحة أحياناً.\n\n### التفسير العلمي:\nالسن يمتلك إمداداً دموياً وإمداداً عصبياً. فحوصات البرد والكهرباء تقيس الاستجابة للإنذار العصبي (Sensibility)، بينما الحيوية الحقيقية (Vitality) تعتمد على تدفق الدم (Blood perfusion) الذي لا يمكن قياسه بدقة إلا بأجهزة متقدمة مثل Laser Doppler Flowmetry، وهي غير مستخدمة عادة في العيادات اليومية. لذلك، اعتمادنا الإكلينيكي هو على الـ Sensibility كدليل غير مباشر.\n\n### مثال تعليمي:\nتخيل أنك تفحص سن مريض تعرض لحادث صدمة (Dental Trauma). السن قد يبدو طبيعياً في اختبار البرد لأن الأعصاب ما زالت متصلة مؤقتاً، ولكن الأوعية الدموية انقطعت وبدأ اللب يتحلل (Pulp necrosis). الاعتماد على اختبار البرد وحده هنا قد يخدعك!\n\n> **الخلاصة:** اختبار البرد يختبر استجابة العصب (Sensibility) ولا يؤكد وجود تدفق دموي (Vitality). دائماً قارن النتيجة مع أسنان كنترول سليمة وصور الأشعة، وناقش الحالة مع مشرفك الإكلينيكي.\n\n*(مرجع معتمد: AAE Position Statement on Vital Pulp Therapy, 2021).* \n\nهل تحب أن نتعمق في كيفية تأثير عوامل أخرى على نتائج الفحص؟",
+    "replyId": "7e5f4529-f1c3-418c-86dd-59eabf33a83e"
+  }
+}

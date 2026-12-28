@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-12-28T19:49:05.412Z",
+  "syntheticOnly": true,
+  "hiddenTables": [
+    {
+      "table": "clinical_keys",
+      "hiddenFromStudent": true
+    },
+    {
+      "table": "patient_facts",
+      "hiddenFromStudent": true
+    }
+  ],
+  "ownAssessmentReadable": true
+}

@@ -8,6 +8,7 @@ import { AiError } from "./clinical-ai.server";
 import { audit } from "./provision.server";
 import { studyInput } from "./assistant-attachments.server";
 import type { StudyRequest } from "./assistant-attachments";
+import { DENTAL_TEACHING } from "./dental-teaching.server";
 
 const one = <T>(v: T | T[] | null | undefined): T | undefined =>
   Array.isArray(v) ? v[0] : (v ?? undefined);
@@ -464,7 +465,7 @@ Rules:
 - Do not claim access to a student's grades, cases, or learning history unless they are explicitly present in this conversation. Attachments are only available in the turn where they are included.
 - Be concise: short paragraphs or bullet points. Reply in the language and register the student writes in (English or Arabic).`;
 
-function tutorInstructions(input: StudyRequest) {
+export function tutorInstructions(input: StudyRequest) {
   const mode = {
     ask: "Answer the student's educational question directly and clearly.",
     explain:
@@ -482,7 +483,7 @@ function tutorInstructions(input: StudyRequest) {
       "Use advanced clinical detail while preserving uncertainty and supervision boundaries.",
     exam: "Use an exam-focused structure: key facts, discriminating findings, common trap, and one concise takeaway.",
   }[input.level ?? "bds"];
-  return `${TUTOR}\n\nCURRENT MODE: ${mode}\nACADEMIC LEVEL: ${level}`;
+  return `${TUTOR}\n\n${DENTAL_TEACHING}\n\nCURRENT MODE: ${mode}\nACADEMIC LEVEL: ${level}`;
 }
 
 export async function studyAssistant(ctx: Ctx, input: StudyRequest) {

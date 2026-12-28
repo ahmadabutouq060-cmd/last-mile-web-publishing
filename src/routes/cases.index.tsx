@@ -54,8 +54,8 @@ function Page() {
         eyebrow={tr("CASE LIBRARY", "مكتبة الحالات")}
         title={tr("Learn Through Cases", "تعلّم عبر الحالات")}
         description={tr(
-          "Every case here has its own virtual patient and has been reviewed, approved and published by a doctor at your university.",
-          "لكل حالة هنا مريضها الافتراضي، وقد راجعها واعتمدها ونشرها طبيب في جامعتك.",
+          "Practise with your university's published virtual patients. Cases marked DEMO are synthetic software-testing examples and still require faculty clinical validation.",
+          "تدرّب مع المرضى الافتراضيين المنشورين لجامعتك. الحالات الموسومة DEMO بيانات اصطناعية لاختبار النظام وتحتاج مراجعة سريرية من هيئة التدريس.",
         )}
       />
       <AccountGate>

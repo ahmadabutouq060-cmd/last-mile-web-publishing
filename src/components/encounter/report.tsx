@@ -524,8 +524,8 @@ function TeachingReport({ t }: { t: Teaching }) {
       <h2 className="card-title">{tr("Case teaching report", "التقرير التعليمي للحالة")}</h2>
       <p className="muted mt-1 text-xs">
         {tr(
-          "The doctor-approved answer for the version of the case you practised on.",
-          "الإجابة المعتمدة من الطبيب لنسخة الحالة التي تدرّبت عليها.",
+          "The teaching key for this case version. DEMO examples require faculty clinical validation.",
+          "المفتاح التعليمي لنسخة الحالة. أمثلة DEMO تحتاج مراجعة سريرية من هيئة التدريس.",
         )}
       </p>
       <div className="mt-5 grid gap-5">
