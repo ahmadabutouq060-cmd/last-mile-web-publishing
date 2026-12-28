@@ -18,7 +18,9 @@ Add these in the Netlify project’s environment-variable settings. Never put pr
 - `SUPABASE_PUBLISHABLE_KEY` — server-side publishable key used by authenticated server requests.
 - `SUPABASE_SERVICE_ROLE_KEY` — server-only privileged key. Do not prefix it with `VITE_`.
 - `APP_URL` — exact Netlify production URL after the first deployment.
-- `VITE_GOOGLE_AUTH_ENABLED=false` until Google OAuth is configured in this Supabase project.
+- For the ASU Supabase project (`kznzkzoaptslgjzaccqj`), the Netlify build enables Google when
+  the browser and server settings both point to that project and use the same publishable key.
+  An alternate host can select this profile explicitly with `DENTBRIDGE_BACKEND=asu-supabase`.
 
 Current AI case generation, Denti, and image generation still call the Lovable AI Gateway. A Supabase-only AI path requires replacing those calls and configuring an approved AI provider secret before that functionality can be called Lovable-free.
 

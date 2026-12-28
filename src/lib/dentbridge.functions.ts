@@ -60,7 +60,7 @@ export const syncAccount = createServerFn({ method: "POST" })
   .handler(({ context }) => account.loadAccount(context));
 export const joinUniversity = createServerFn({ method: "POST" })
   .middleware([requireAccount])
-  .validator(z.object({ code: z.string().trim().min(4).max(20) }))
+  .validator(z.object({ code: z.string().trim().min(3).max(20) }))
   .handler(({ data, context }) => account.joinUniversity(context, data.code));
 export const getAdminOverview = createServerFn({ method: "GET" })
   .middleware([requireAccount])

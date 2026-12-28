@@ -4,6 +4,7 @@ import { supabaseAdmin as admin } from "@/integrations/supabase/client.server";
 import { audit, grantRole, provisionAccount, revokeRole } from "./provision.server";
 import { sendInvitationEmail } from "./invitation-email.server";
 import { mediaPathAllowed } from "./clinical";
+import { isUniversityCode, normalizeUniversityCode } from "./university-code";
 
 export type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 
@@ -109,8 +110,8 @@ export async function loadAccount(ctx: Ctx) {
 }
 
 export async function joinUniversity(ctx: Ctx, code: string) {
-  const normalized = code.replace(/\s+/g, "").toUpperCase();
-  if (normalized.length < 8 || normalized.length > 20 || !/^[A-Z0-9-]+$/.test(normalized)) {
+  const normalized = normalizeUniversityCode(code);
+  if (!isUniversityCode(normalized)) {
     throw new Error("That university code was not recognised. Check it with your instructor.");
   }
   const { data: uni, error: uniError } = await admin

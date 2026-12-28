@@ -308,6 +308,15 @@ describe("account.server hardening", () => {
     );
   });
 
+  it("resolves the ASU code without relaxing validation for other short codes", async () => {
+    db.queue.push(
+      row("universities", { id: "uni-1", name: "Applied Science Private University" }),
+      row("profiles", { university_id: "uni-1" }),
+    );
+    await expect(joinUniversity(makeCtx(), " asu ")).resolves.toMatchObject({ id: "uni-1" });
+    expect(db.calls[0]?.operations).toContainEqual({ name: "eq", args: ["join_code", "ASU"] });
+  });
+
   it("rejects the legacy four-digit demo code before querying universities", async () => {
     await expect(joinUniversity(makeCtx(), "1111")).rejects.toThrow(
       "That university code was not recognised.",
