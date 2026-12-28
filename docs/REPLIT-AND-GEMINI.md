@@ -55,3 +55,12 @@ Run `npx tsc --noEmit`, `npm test -- --maxWorkers=2` and the relevant build comm
 Provider tests use synthetic content and mocked transport. Live verification must test
 the deployed assistant separately. A passing build is insufficient to establish live AI
 access or medical accuracy. Never claim complete clinical validation from unit tests.
+
+Verified on 2026-12-28: 238 tests across 42 files passed, TypeScript and changed-file
+lint passed, both deployment builds succeeded, and the Node entry served HTTP 200.
+After installing dependencies independently from `bun.lock` and bypassing the Netlify
+function cache, the production assistant returned an Arabic dental explanation through
+Gemini and saved the reply successfully. Public homepage, demo, login, privacy and
+password-reset routes returned HTTP 200. The answer was not clinically validated.
+The ASU library had zero published cases, so a full live patient encounter and assessment
+could not be tested. Speech, image generation and semantic search were not verified live.
