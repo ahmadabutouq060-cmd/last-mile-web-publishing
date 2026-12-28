@@ -344,8 +344,8 @@ function Chat() {
         </label>
         <p className="muted mb-3 text-xs">
           {tr(
-            "Files are stored privately in Lovable Cloud and sent to Lovable AI with your question. Use fictional or de-identified educational material only. PNG, JPG, WebP, PDF, TXT · 3 per message · 5 MB each.",
-            "تُحفظ الملفات بشكل خاص في Lovable Cloud وتُرسل إلى Lovable AI مع السؤال. استخدم مواد تعليمية خيالية أو منزوعة الهوية فقط. PNG وJPG وWebP وPDF وTXT · 3 لكل رسالة · 5 ميغابايت لكل ملف.",
+            "Files are stored privately and sent to the configured AI provider with your question. Free-tier providers may use content to improve their services. Use fictional or de-identified educational material only. PNG, JPG, WebP, PDF, TXT · 3 per message · 5 MB each.",
+            "تُحفظ الملفات بشكل خاص وتُرسل إلى مزوّد الذكاء الاصطناعي المهيأ مع السؤال. قد يستخدم المزوّد المجاني المحتوى لتحسين خدماته. استخدم مواد تعليمية خيالية أو منزوعة الهوية فقط. PNG وJPG وWebP وPDF وTXT · 3 لكل رسالة · 5 ميغابايت لكل ملف.",
           )}
         </p>
         <PromptInput

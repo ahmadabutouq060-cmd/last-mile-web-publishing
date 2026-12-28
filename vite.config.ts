@@ -12,6 +12,7 @@ import { loadEnv } from "vite";
 import { cloudBuildDefines } from "./src/lib/cloud-build-config";
 
 const deployToNetlify = process.env["DENTBRIDGE_DEPLOY_TARGET"] === "netlify";
+const deployToNode = process.env["DENTBRIDGE_DEPLOY_TARGET"] === "node";
 // Netlify's plugin installs Node runtime globals when imported. Load it only for
 // that deployment target, never while Lovable evaluates this config for preview.
 const deploymentPlugins = deployToNetlify
@@ -29,9 +30,11 @@ function publicCloudDefines(mode: string) {
 export default defineConfig({
   ...(deployToNetlify
     ? { nitro: false }
-    : process.env["VERCEL"]
-      ? { nitro: { preset: "vercel" as const } }
-      : {}),
+    : deployToNode
+      ? { nitro: { preset: "node-server" as const } }
+      : process.env["VERCEL"]
+        ? { nitro: { preset: "vercel" as const } }
+        : {}),
   vite: {
     define: publicCloudDefines(
       process.env["NODE_ENV"] === "development" ? "development" : "production",

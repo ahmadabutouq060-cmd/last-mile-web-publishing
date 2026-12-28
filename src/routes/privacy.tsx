@@ -20,8 +20,8 @@ function Privacy() {
     [
       tr("AI processing and attachments", "معالجة الذكاء الاصطناعي والمرفقات"),
       tr(
-        "Questions, relevant conversation context and any educational attachments you select are sent to the configured Lovable AI service. Private attachments are stored in the configured cloud storage. Upload only fictional or de-identified material you have permission to use. Do not upload identifiable patient records.",
-        "تُرسل الأسئلة وسياق المحادثة ذي الصلة والمرفقات التعليمية المختارة إلى خدمة Lovable AI المهيأة. تُحفظ المرفقات الخاصة في التخزين السحابي المهيأ. ارفع مواد خيالية أو منزوعة الهوية تملك إذن استخدامها؛ ولا ترفع سجلات مرضى يمكن التعرف عليهم.",
+        "Questions, relevant conversation context and any educational attachments you select are sent to the configured AI provider. The Gemini free tier may use submitted content to improve Google services. Private attachments are stored in the configured cloud storage. Upload only fictional or de-identified material you have permission to use. Do not upload identifiable patient records.",
+        "تُرسل الأسئلة وسياق المحادثة ذي الصلة والمرفقات التعليمية المختارة إلى مزوّد الذكاء الاصطناعي المهيأ. قد تستخدم خطة Gemini المجانية المحتوى المرسل لتحسين خدمات Google. تُحفظ المرفقات الخاصة في التخزين السحابي المهيأ. ارفع مواد خيالية أو منزوعة الهوية تملك إذن استخدامها؛ ولا ترفع سجلات مرضى يمكن التعرف عليهم.",
       ),
     ],
     [

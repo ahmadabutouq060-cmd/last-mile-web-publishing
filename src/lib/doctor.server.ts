@@ -1,4 +1,5 @@
-import { streamResponse, GatewayError } from "@lovable.dev/ai-gateway";
+import { GatewayError } from "@lovable.dev/ai-gateway";
+import { streamResponse } from "./ai-provider.server";
 import { supabaseAdmin as admin } from "@/integrations/supabase/client.server";
 import { type Ctx, requireClinician, requireUniversity } from "./account.server";
 import { assessmentScore, computeStudentXp } from "./xp";

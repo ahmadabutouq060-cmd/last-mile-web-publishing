@@ -1,5 +1,4 @@
 import {
-  streamResponse,
   generateEmbeddings,
   generateSpeech,
   transcribeAudio,
@@ -9,6 +8,7 @@ import {
   PaymentRequiredError,
   RateLimitError,
 } from "@lovable.dev/ai-gateway";
+import { streamResponse } from "./ai-provider.server";
 import { z } from "zod";
 import {
   bindEvidence,

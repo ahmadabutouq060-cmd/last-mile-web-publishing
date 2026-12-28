@@ -7,6 +7,8 @@
     "dev": "vite dev",
     "build": "vite build",
     "build:netlify": "node scripts/build-netlify.mjs",
+    "build:replit": "node scripts/build-replit.mjs",
+    "start": "node .output/server/index.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
