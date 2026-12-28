@@ -402,16 +402,21 @@ function JoinUniversity() {
   const { tr } = useI18n();
   const { refreshAccount } = useClinicalAuth();
   const [code, setCode] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const join = useServerFn(joinUniversity);
   const qc = useQueryClient();
   const m = useMutation({
     mutationFn: join,
     onSuccess: async (uni) => {
+      setError(null);
       toast.success(tr(`You joined ${uni.name}.`, `انضممت إلى ${uni.name}.`));
       await refreshAccount();
       await qc.invalidateQueries();
     },
-    onError: (e) => toast.error(e.message),
+    onError: (e) => {
+      setError(e.message);
+      toast.error(e.message);
+    },
   });
   return (
     <div className="account-prompt panel">
@@ -427,8 +432,19 @@ function JoinUniversity() {
       </p>
       <form
         className="mx-auto flex max-w-sm flex-col gap-3 sm:flex-row"
+        noValidate
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
+          if (!/^[A-Z0-9-]{8,20}$/.test(code)) {
+            setError(
+              tr(
+                "University codes are 8–20 letters or numbers. Check the code with your instructor.",
+                "رمز الجامعة يتكوّن من 8 إلى 20 حرفًا أو رقمًا. تحقّق من الرمز مع مدرّسك.",
+              ),
+            );
+            return;
+          }
+          setError(null);
           m.mutate({ data: { code } });
         }}
       >
@@ -439,18 +455,26 @@ function JoinUniversity() {
           <input
             id="join-code"
             value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s/g, ""))}
+            onChange={(e) => {
+              setCode(e.target.value.toUpperCase().replace(/\s/g, ""));
+              if (error) setError(null);
+            }}
             placeholder={tr("University code", "رمز الجامعة")}
-            minLength={8}
             maxLength={20}
             required
             dir="ltr"
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck={false}
-            aria-describedby="join-code-help"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "join-code-error join-code-help" : "join-code-help"}
           />
-          <span id="join-code-help" className="muted text-xs sm:hidden">
+          {error && (
+            <span id="join-code-error" role="alert" className="text-destructive text-sm">
+              {error}
+            </span>
+          )}
+          <span id="join-code-help" className="muted text-xs">
             {tr(
               "Use the 8-character code from your university; spaces are removed.",
               "أدخل الرمز المكوّن من 8 أحرف الذي أعطتك إياه الجامعة؛ تُحذف المسافات.",
