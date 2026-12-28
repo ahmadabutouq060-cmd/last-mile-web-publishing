@@ -47,5 +47,8 @@ export function cloudBuildDefines(
     }
     if (!supplied) define[`import.meta.env.${key}`] = JSON.stringify(expected);
   }
+  // Google is enabled on the verified managed Cloud provider. Keep this public UI flag
+  // independent of the optional external-deployment branch above.
+  define["import.meta.env.VITE_GOOGLE_AUTH_ENABLED"] = JSON.stringify("true");
   return define;
 }

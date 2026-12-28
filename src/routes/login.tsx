@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "@/components/clinical-shell";
 import { useClinicalAuth } from "@/hooks/use-clinical-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 import { homeFor, meta } from "@/lib/clinical";
 import { useI18n } from "@/lib/i18n";
 
@@ -26,7 +27,13 @@ export const Route = createFileRoute("/login")({
 
 function GoogleMark() {
   return (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       <path
         fill="#4285F4"
         d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
@@ -108,15 +115,18 @@ function Login() {
     }
   }
   async function signInWithGoogle() {
+    setBusy(true);
     setError(null);
     try {
-      const result = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: `${window.location.origin}/auth/callback`,
       });
       if (result.error) throw result.error;
+      if (result.redirected) return;
     } catch (failure) {
       setError(authMessage(failure, lang));
+    } finally {
+      setBusy(false);
     }
   }
   return (
@@ -222,6 +232,7 @@ function Login() {
               variant="outline"
               className="h-11 w-full gap-2.5 px-3 font-medium"
               style={{ background: "#FFFFFF", borderColor: "#747775", color: "#1F1F1F" }}
+              disabled={busy}
               onClick={() => void signInWithGoogle()}
             >
               <GoogleMark />

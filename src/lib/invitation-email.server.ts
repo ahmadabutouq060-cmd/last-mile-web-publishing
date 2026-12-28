@@ -3,14 +3,28 @@ import { canonicalAppOrigin } from "@/lib/app-url.server";
 
 export type InvitationEmailResult = {
   sent: boolean;
-  reason: "" | "not_published" | "has_account" | "unavailable";
+  reason: "" | "not_published" | "has_account" | "unavailable" | "not_approved";
 };
+
+function isApprovedInvitationRecipient(email: string, allowlist: string | undefined): boolean {
+  const approved = (allowlist ?? "")
+    .split(",")
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+  return approved.includes(email.trim().toLowerCase());
+}
 
 /**
  * Emails the invited person a link to create their account. The role itself is never in the
  * link: it is applied on the server once they sign in with the invited address.
  */
 export async function sendInvitationEmail(email: string): Promise<InvitationEmailResult> {
+  const recipient = email.trim().toLowerCase();
+  // This owner-controlled server setting cannot be changed by invitation callers.
+  // Empty or missing configuration fails closed and sends no invitation email.
+  if (!isApprovedInvitationRecipient(recipient, process.env["INVITATION_EMAIL_ALLOWLIST"])) {
+    return { sent: false, reason: "not_approved" };
+  }
   try {
     let requestUrl: string | undefined;
     if (!process.env["APP_URL"]?.trim()) {
@@ -22,7 +36,7 @@ export async function sendInvitationEmail(email: string): Promise<InvitationEmai
       requestUrl,
       process.env["NODE_ENV"] === "development",
     );
-    const result = await admin.auth.admin.inviteUserByEmail(email, {
+    const result = await admin.auth.admin.inviteUserByEmail(recipient, {
       redirectTo: `${origin}/reset-password`,
     });
     if (result.error) {

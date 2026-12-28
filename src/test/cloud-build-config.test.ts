@@ -29,11 +29,13 @@ describe("managed Cloud build identity", () => {
     for (const [key, expected] of Object.entries(PUBLIC_CLOUD_DEFAULTS)) {
       expect(JSON.parse(definitions[`import.meta.env.${key}`]!)).toBe(expected);
     }
-    expect(Object.keys(definitions)).toHaveLength(3);
+    expect(definitions["import.meta.env.VITE_GOOGLE_AUTH_ENABLED"]).toBe(JSON.stringify("true"));
+    expect(Object.keys(definitions)).toHaveLength(4);
   });
   it("accepts only the verified managed public connection", () => {
-    expect(cloudBuildDefines(PUBLIC_CLOUD_DEFAULTS, {})).toEqual({});
-    expect(cloudBuildDefines({}, PUBLIC_CLOUD_DEFAULTS)).toEqual({});
+    const google = { "import.meta.env.VITE_GOOGLE_AUTH_ENABLED": JSON.stringify("true") };
+    expect(cloudBuildDefines(PUBLIC_CLOUD_DEFAULTS, {})).toEqual(google);
+    expect(cloudBuildDefines({}, PUBLIC_CLOUD_DEFAULTS)).toEqual(google);
   });
   it("stops mismatched builds without printing the supplied value", () => {
     for (const key of Object.keys(PUBLIC_CLOUD_DEFAULTS)) {

@@ -1,7 +1,7 @@
 # Current work
 
 - [x] Selected private-note protections: isolated access tests passed, shared permissions verified, signed-in profile and case editor reload checked (193 regression tests pass).
-- [ ] Selected invitation email findings: awaiting owner choice between approved recipients and disabling invitation email.
+- [x] Selected invitation email findings: owner-controlled recipient approval covers create/resend; 232 regression tests pass; no recipients configured yet.
 - [x] Selected ended assignment exposure: isolated access tests passed and restricted clinician reads applied and verified; no records deleted.
 - [x] Verify GitHub main, local integrity, and older branch ancestry without merging.
 - [ ] Audit code, live schema/policies, feature readiness, and production configuration.
@@ -12,6 +12,9 @@
 - [ ] Production publishing: awaiting explicit approval and completed staging checks.
 - Earlier request: four rank emblems and private portrait completion need a fresh asset/feature audit; no regeneration of valid images.
 - Original data import/account linking still awaits supplied records and verified account prerequisites.
+
+- [x] Managed Cloud Google provider enabled; login button uses the managed flow and passed visible/refresh browser checks. Full OAuth sign-in not exercised.
+- [x] Change the Applied Science Private University join code to ASU; preserve the testing university.
 
 ## Backend correction and readiness
 
