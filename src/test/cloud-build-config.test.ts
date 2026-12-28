@@ -12,13 +12,13 @@ describe("managed Cloud build identity", () => {
     };
     const browser = { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key };
     expect(cloudBuildDefines(runtime, browser)["import.meta.env.VITE_GOOGLE_AUTH_ENABLED"]).toBe(
-      "true",
+      JSON.stringify("true"),
     );
     expect(
       cloudBuildDefines({ SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: key }, browser)[
         "import.meta.env.VITE_GOOGLE_AUTH_ENABLED"
       ],
-    ).toBe("true");
+    ).toBe(JSON.stringify("true"));
     expect(() =>
       cloudBuildDefines({ ...runtime, SUPABASE_URL: "https://wrong.example" }, browser),
     ).toThrow("matching browser and server project settings");

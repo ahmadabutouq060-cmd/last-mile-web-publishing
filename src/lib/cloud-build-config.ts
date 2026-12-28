@@ -32,7 +32,7 @@ export function cloudBuildDefines(
     }
     return {
       "import.meta.env.VITE_SUPABASE_PROJECT_ID": JSON.stringify(project),
-      "import.meta.env.VITE_GOOGLE_AUTH_ENABLED": "true",
+      "import.meta.env.VITE_GOOGLE_AUTH_ENABLED": JSON.stringify("true"),
     };
   }
 
