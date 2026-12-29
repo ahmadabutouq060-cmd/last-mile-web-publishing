@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const gateway = vi.hoisted(() => ({
   streamResponse: vi.fn(),
   GatewayError: class extends Error {
@@ -61,7 +61,12 @@ function response(data: unknown) {
     yield { type: "response.output_text.delta", delta: JSON.stringify(data) };
   });
 }
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  // Keep requests on the mocked gateway, whatever provider the workspace selects.
+  vi.stubEnv("AI_PROVIDER", "lovable");
+});
+afterEach(() => vi.unstubAllEnvs());
 describe("AI fact selection never authors clinical sentences", () => {
   it("keeps Dinti guidance to one safe next step and falls back when the model leaks a diagnosis", async () => {
     const guidance = {

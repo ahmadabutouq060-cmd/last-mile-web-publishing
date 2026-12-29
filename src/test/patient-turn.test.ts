@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PatientFact } from "@/lib/clinical";
 const sdk = vi.hoisted(() => ({ stream: vi.fn() }));
 vi.mock("@lovable.dev/ai-gateway", async (original) => ({
@@ -50,7 +50,12 @@ function answer(reply: string, ids = ["night"]) {
     .mockResolvedValueOnce(output({ intent: "history", fact_ids: ids, reply }))
     .mockResolvedValueOnce(output({ intent: "history", fact_ids: ids }));
 }
-beforeEach(() => sdk.stream.mockReset());
+beforeEach(() => {
+  sdk.stream.mockReset();
+  // Keep requests on the mocked gateway, whatever provider the workspace selects.
+  vi.stubEnv("AI_PROVIDER", "lovable");
+});
+afterEach(() => vi.unstubAllEnvs());
 describe("Fictional patient grounding and conversation context", () => {
   it("passes previous turns and free-form follow-up together, returning approved wording", async () => {
     answer("It wakes me up at night.");
