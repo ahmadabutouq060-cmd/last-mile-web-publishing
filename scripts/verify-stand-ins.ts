@@ -313,6 +313,7 @@ const person = (role: "student" | "doctor", name: string) => ({
   name,
   email: `${role}@stand-in.invalid`,
   suspended: false,
+  universityId,
 });
 
 const attempt = (

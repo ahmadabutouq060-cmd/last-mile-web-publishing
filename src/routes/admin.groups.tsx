@@ -50,8 +50,8 @@ function Groups() {
   });
   const member = useAct(useServerFn(setGroupMember), [["sa"]]);
   const everyone = [
-    ...people.doctors.map((d) => ({ id: d.id, name: `${d.name} · ${tr("Doctor", "طبيب")}` })),
-    ...people.students.map((s) => ({ id: s.id, name: `${s.name} · ${tr("Student", "طالب")}` })),
+    ...people.doctors.map((d) => ({ ...d, name: `${d.name} · ${tr("Doctor", "طبيب")}` })),
+    ...people.students.map((s) => ({ ...s, name: `${s.name} · ${tr("Student", "طالب")}` })),
   ];
   return (
     <>
@@ -138,12 +138,20 @@ function Groups() {
                   </div>
                 </div>
               ))}
-              <div className="flex items-end gap-2 border-t border-border pt-4">
+              <div
+                className="flex items-end gap-2 border-t border-border pt-4"
+                hidden={Boolean(g.archived_at)}
+              >
                 <Pick
                   label={tr("Add a doctor or student", "إضافة طبيب أو طالب")}
                   value={adding[g.id] ?? ""}
                   onChange={(v) => setAdding({ ...adding, [g.id]: v })}
-                  options={everyone.filter((p) => !g.members.some((m) => m.userId === p.id))}
+                  options={everyone.filter(
+                    (p) =>
+                      p.universityId === g.university_id &&
+                      !p.suspended &&
+                      !g.members.some((m) => m.userId === p.id),
+                  )}
                   placeholder={tr("Choose a person", "اختر شخصًا")}
                 />
                 <button

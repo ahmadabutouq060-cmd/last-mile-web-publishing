@@ -716,7 +716,7 @@ export async function assignmentBoard(ctx: Ctx) {
   const { data: people } = everyone.length
     ? await admin
         .from("profiles")
-        .select("id,display_name,email,status")
+        .select("id,display_name,email,status,university_id")
         .in("id", everyone)
         .order("email")
         .limit(5000)
@@ -728,6 +728,7 @@ export async function assignmentBoard(ctx: Ctx) {
       name: p?.display_name || p?.email || "—",
       email: p?.email ?? "",
       suspended: p?.status === "suspended",
+      universityId: p?.university_id ?? null,
     };
   };
   return {
@@ -898,12 +899,17 @@ export async function setGroupMember(
   await requireSuperAdmin(ctx);
   const { data: group } = await admin
     .from("clinical_groups")
-    .select("id,name")
+    .select("id,name,university_id,archived_at")
     .eq("id", input.groupId)
     .maybeSingle();
   if (!group) throw new Error("That group was not found.");
   const target = await profileOf(input.userId);
   if (input.add) {
+    // Only adding is restricted: removal stays possible so a wrong or stale membership can be cleared.
+    if (group.archived_at) throw new Error("That group is archived and cannot take new members.");
+    if (target.status !== "active") throw new Error("Only active accounts can join a group.");
+    if (target.university_id !== group.university_id)
+      throw new Error("This person belongs to a different university than the group.");
     const role = (await hasRole(input.userId, ["doctor"]))
       ? "doctor"
       : (await hasRole(input.userId, ["student"]))
