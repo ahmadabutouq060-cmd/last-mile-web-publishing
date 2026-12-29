@@ -8,6 +8,9 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   {
     ignores: [
+      ".cache/**",
+      // Replit's workspace-only tooling is not part of the repository sources.
+      ".local/**",
       "dist",
       ".netlify",
       ".output",
