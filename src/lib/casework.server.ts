@@ -165,7 +165,8 @@ export async function doctorDashboard(ctx: Ctx) {
   const rows = assessments.data.flatMap((a) => {
     const score = assessmentScore(a.score);
     if (score == null) return [];
-    const e = Array.isArray(a.encounters) ? a.encounters[0]! : a.encounters;
+    // Declared type: on its own, Array.isArray turns this single joined row into "any".
+    const e: typeof a.encounters = Array.isArray(a.encounters) ? a.encounters[0]! : a.encounters;
     return [
       {
         id: a.id,

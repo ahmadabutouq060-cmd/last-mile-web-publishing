@@ -1133,7 +1133,10 @@ export async function studentDashboard(ctx: Ctx) {
   const areas = new Map<string, { missed: number; seen: number }>();
   const bySpecialty = new Map<string, { total: number; count: number }>();
   const attempts = encounters.data.map((e) => {
-    const a = Array.isArray(e.assessment_results) ? e.assessment_results[0] : e.assessment_results;
+    // Declared type: on its own, Array.isArray turns this single joined row into "any".
+    const a: typeof e.assessment_results = Array.isArray(e.assessment_results)
+      ? e.assessment_results[0]
+      : e.assessment_results;
     let communication_percent: number | null = null;
     let reasoning_percent: number | null = null;
     if (a) {
