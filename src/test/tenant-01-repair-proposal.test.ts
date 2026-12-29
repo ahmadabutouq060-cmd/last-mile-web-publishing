@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { createTestDb } from "./pglite";
 
 const doctor = "11111111-1111-4111-8111-111111111111";
 const student = "22222222-2222-4222-8222-222222222222";
@@ -17,7 +17,7 @@ const m0003 = readFileSync(
 
 describe("TENANT-01 RLS repair proposal (isolated 2-university Postgres)", () => {
   it("blocks stale direct and group links after a student moves to another university", async () => {
-    const db = new PGlite();
+    const db = await createTestDb();
     try {
       await db.exec(`
         CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;

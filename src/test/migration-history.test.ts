@@ -1,8 +1,9 @@
 // @vitest-environment node
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
 import { readdirSync, readFileSync } from "node:fs";
 import { intendedChanges, recordsAfter, type IntendedChange } from "./migration-records";
+import { createTestDb } from "./pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const folder = "drizzle/migrations";
@@ -136,7 +137,7 @@ describe("detecting lost or altered records", () => {
 
   // One database for every case, as starting one is slow. Each case is rolled back.
   beforeAll(async () => {
-    db = new PGlite();
+    db = await createTestDb();
     await db.exec(`
       CREATE TABLE public.t(id int PRIMARY KEY, filled text, empty text);
       INSERT INTO public.t VALUES (1, 'a', NULL), (2, 'b', NULL);
@@ -191,7 +192,7 @@ it("applies the whole migration history in order without losing existing records
   // A misspelt or renamed key would otherwise skip its records without failing.
   expect(tags).toEqual(expect.arrayContaining(Object.keys(recordsAfter)));
   expect(tags).toEqual(expect.arrayContaining(Object.keys(intendedChanges)));
-  const db = new PGlite({ extensions: { vector } });
+  const db = await createTestDb({ extensions: { vector } });
   try {
     await db.exec(platform);
     // Each table, with the migration that created it.
@@ -265,7 +266,7 @@ describe("university isolation after the whole migration history", () => {
   let db: PGlite;
 
   beforeAll(async () => {
-    db = new PGlite({ extensions: { vector } });
+    db = await createTestDb({ extensions: { vector } });
     await applyHistory(db);
     for (const { own, other } of universities) {
       const r = records(own);

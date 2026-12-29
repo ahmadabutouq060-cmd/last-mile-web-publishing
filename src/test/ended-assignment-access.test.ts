@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { createTestDb } from "./pglite";
 
 const doctor = "11111111-1111-4111-8111-111111111111";
 const student = "22222222-2222-4222-8222-222222222222";
@@ -10,7 +10,7 @@ const owner = "33333333-3333-4333-8333-333333333333";
 it.each(["ended", "demoted", "suspended"])(
   "withdraws %s clinician access without deleting assignment history",
   async (reason) => {
-    const db = new PGlite();
+    const db = await createTestDb();
     try {
       await db.exec(`
       CREATE ROLE authenticated;

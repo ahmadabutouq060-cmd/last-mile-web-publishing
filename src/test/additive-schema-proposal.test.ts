@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestDb } from "./pglite";
 
 const U1 = "10000000-0000-4000-8000-000000000001";
 const U2 = "20000000-0000-4000-8000-000000000002";
@@ -31,7 +32,7 @@ async function asUser<T>(userId: string, fn: () => Promise<T>): Promise<T> {
 }
 
 beforeAll(async () => {
-  db = new PGlite();
+  db = await createTestDb();
   await db.exec(`
     CREATE ROLE authenticated;
     CREATE SCHEMA auth;

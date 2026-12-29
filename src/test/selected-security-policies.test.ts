@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestDb } from "./pglite";
 
 // Isolated PostgreSQL: no production accounts or settled records are changed.
 const doctor = "11111111-1111-4111-8111-111111111111";
@@ -15,7 +16,7 @@ const migration = readFileSync(
 );
 
 beforeAll(async () => {
-  db = new PGlite();
+  db = await createTestDb();
   await db.exec(`
     CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
     CREATE SCHEMA auth; CREATE SCHEMA storage;
