@@ -41,6 +41,10 @@ args = "blank-page"
 task = "workflow.run"
 args = "test"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "lockfile"
+
 [[workflows.workflow]]
 name = "Start application"
 author = "agent"
@@ -96,6 +100,17 @@ isValidation = true
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "env -u GEMINI_API_KEY -u LOVABLE_API_KEY AI_PROVIDER=lovable npm test -- --maxWorkers=2 --testTimeout=30000"
+
+[[workflows.workflow]]
+name = "lockfile"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "node scripts/check-lockfile.mjs"
+
+[workflows.workflow.metadata]
+isValidation = true
 
 [postMerge]
 path = "scripts/post-merge.sh"
