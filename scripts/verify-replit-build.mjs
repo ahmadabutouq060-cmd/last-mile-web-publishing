@@ -2,7 +2,8 @@
 // port and checks that the home page and its scripts and styles load. It then opens the home,
 // sign-in, password reset, privacy, terms and support screens in Chromium, and signs in as a
 // stand-in student, doctor and admin to open each dashboard and the role's other screens listed
-// with the stand-ins. Any browser error fails the check.
+// with the stand-ins, including the case library, a case page, a patient interview and the
+// doctor's case editor. Any browser error fails the check.
 // Last, it checks that the build can reach its sign-in and data service.
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
