@@ -96,3 +96,7 @@ isValidation = true
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "env -u GEMINI_API_KEY -u LOVABLE_API_KEY AI_PROVIDER=lovable npm test -- --maxWorkers=2 --testTimeout=30000"
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 120000
