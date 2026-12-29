@@ -33,6 +33,10 @@ args = "lint"
 task = "workflow.run"
 args = "typecheck"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "blank-page"
+
 [[workflows.workflow]]
 name = "Start application"
 author = "agent"
@@ -66,3 +70,14 @@ args = "npx tsc --noEmit -p ."
 
 [workflows.workflow.metadata]
 isValidation = true
+
+[[workflows.workflow]]
+name = "blank-page"
+author = "agent"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx --yes bun install --frozen-lockfile && npm run verify:replit"
