@@ -462,6 +462,16 @@ export const roles: StandIn[] = [
         ],
       },
       {
+        name: "student learning hub",
+        path: "/learning",
+        shows: ["Choose what you want to practise.", "Clinical case library", "DENTBRIDGE VR"],
+      },
+      {
+        name: "student personal hub",
+        path: "/my-space",
+        shows: ["My progress", "Achievements", "My profile"],
+      },
+      {
         name: "student 3D simulation",
         path: "/vr",
         shows: ["DENTBRIDGE VR", "Structures and layers", "Show enamel"],

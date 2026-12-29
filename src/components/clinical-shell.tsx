@@ -2,31 +2,26 @@ import { Link, linkOptions, useRouterState, type LinkProps } from "@tanstack/rea
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  Award,
   BarChart3,
   BookOpen,
-  Box,
   Building2,
   CalendarDays,
+  ChevronLeft,
   ChevronRight,
   ClipboardCheck,
   FileText,
   GraduationCap,
-  History,
   Languages,
   LayoutDashboard,
   ListChecks,
   type LucideIcon,
   Menu,
-  MessageSquare,
   Network,
   PenSquare,
   ScrollText,
   Settings,
   ShieldCheck,
-  Sparkles,
   Stethoscope,
-  TrendingUp,
   Trophy,
   UserRound,
   Users,
@@ -42,6 +37,7 @@ import { primaryRole } from "@/lib/clinical";
 import { joinUniversity } from "@/lib/dentbridge.functions";
 import { isUniversityCode, normalizeUniversityCode } from "@/lib/university-code";
 import { useI18n } from "@/lib/i18n";
+import { sectionFor, STUDENT_SECTIONS } from "@/lib/student-sections";
 
 export function LanguageToggle() {
   const { lang, setLang, tr } = useI18n();
@@ -81,49 +77,23 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
     };
   }, [open]);
   const kind = account ? primaryRole(account.roles) : "student";
+  const section = sectionFor(path);
   const student: NavItem[] = [
     {
       link: linkOptions({ to: "/dashboard" }),
-      label: tr("My dashboard", "لوحتي"),
+      label: tr("Dashboard", "لوحتي"),
       icon: LayoutDashboard,
       exact: true,
     },
     {
-      link: linkOptions({ to: "/cases" }),
-      label: tr("Clinical case library", "مكتبة الحالات السريرية"),
+      link: linkOptions({ to: "/learning" }),
+      label: tr(...STUDENT_SECTIONS[0]!.title),
       icon: BookOpen,
     },
     {
-      link: linkOptions({ to: "/patient" }),
-      label: tr("Virtual patient", "المريض الافتراضي"),
-      icon: MessageSquare,
-    },
-    {
-      link: linkOptions({ to: "/history" }),
-      label: tr("My encounters", "مقابلاتي"),
-      icon: History,
-    },
-    {
-      link: linkOptions({ to: "/assessments" }),
-      label: tr("My assessments", "تقييماتي"),
-      icon: ClipboardCheck,
-    },
-    {
-      link: linkOptions({ to: "/progress" }),
-      label: tr("My progress", "تقدّمي"),
-      icon: TrendingUp,
-    },
-    {
-      link: linkOptions({ to: "/assistant" }),
-      label: tr("AI study assistant", "مساعد الدراسة الذكي"),
-      icon: Sparkles,
-    },
-    { link: linkOptions({ to: "/groups" }), label: tr("My groups", "مجموعاتي"), icon: Users },
-    { link: linkOptions({ to: "/vr" }), label: "DENTBRIDGE VR", icon: Box },
-    {
-      link: linkOptions({ to: "/achievements" }),
-      label: tr("Achievements", "الإنجازات"),
-      icon: Award,
+      link: linkOptions({ to: "/my-space" }),
+      label: tr(...STUDENT_SECTIONS[1]!.title),
+      icon: UserRound,
     },
   ];
   const doctor: NavItem[] = [
@@ -256,10 +226,13 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
   // Only the items the signed-in role may use are shown; the pages and the server check the role again.
   const nav = kind === "super_admin" ? superAdmin : kind === "student" ? student : doctor;
   const target = (n: NavItem) => (n.link.to === "/review/$id" ? "/review/new" : String(n.link.to));
+  // A student's hub stays highlighted on every page that belongs to it.
   const isActive = (n: NavItem) =>
-    n.exact
-      ? path === target(n) || path === `${target(n)}/`
-      : path.startsWith(target(n)) && !(target(n) === "/review" && path === "/review/new");
+    kind === "student" && n.link.to !== "/dashboard"
+      ? section?.hub === n.link.to
+      : n.exact
+        ? path === target(n) || path === `${target(n)}/`
+        : path.startsWith(target(n)) && !(target(n) === "/review" && path === "/review/new");
   const role =
     kind === "super_admin"
       ? tr("Super Admin", "المدير العام")
@@ -268,7 +241,7 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
         : kind === "doctor"
           ? tr("Doctor", "طبيب")
           : tr("Student", "طالب");
-  const section =
+  const menuTitle =
     kind === "super_admin"
       ? tr("PLATFORM", "المنصة")
       : kind === "student"
@@ -285,7 +258,7 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
       )}
       <aside id="clinical-navigation" className={`side-panel ${open ? "is-open" : ""}`}>
         <Brand to="/dashboard" />
-        <div className="workspace-label">{section}</div>
+        <div className="workspace-label">{menuTitle}</div>
         <nav className="min-h-0 overflow-y-auto">
           {!(loading || accountLoading) &&
             nav.map((n) => (
@@ -301,16 +274,21 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
                 {isActive(n) && <span className="nav-dot" />}
               </Link>
             ))}
-          <div className="nav-divider" />
-          <Link
-            to="/profile"
-            activeProps={{}}
-            onClick={() => setOpen(false)}
-            className={`nav-item ${path === "/profile" ? "active" : ""}`}
-          >
-            <UserRound size={19} />
-            {tr("My profile", "ملفي الشخصي")}
-          </Link>
+          {/* Students reach their profile through My Space. */}
+          {kind !== "student" && (
+            <>
+              <div className="nav-divider" />
+              <Link
+                to="/profile"
+                activeProps={{}}
+                onClick={() => setOpen(false)}
+                className={`nav-item ${path === "/profile" ? "active" : ""}`}
+              >
+                <UserRound size={19} />
+                {tr("My profile", "ملفي الشخصي")}
+              </Link>
+            </>
+          )}
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-user">
@@ -362,6 +340,14 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
           </div>
         </header>
         <main className="page-content">
+          {kind === "student" && section && path.replace(/\/$/, "") !== section.hub && (
+            <nav aria-label={tr("You are here", "موقعك الحالي")} className="mb-5">
+              <Link to={section.hub} className="text-button w-fit">
+                <ChevronLeft size={15} className="flip-rtl" />
+                {tr(`Back to ${section.title[0]}`, `العودة إلى ${section.title[1]}`)}
+              </Link>
+            </nav>
+          )}
           <Suspense fallback={<Loading />}>{children}</Suspense>
         </main>
         <footer className="page-footer flex-wrap gap-3">

@@ -45,8 +45,12 @@ export const SIMPLIFICATIONS: readonly Both[] = [
     "ضرس سفلي مبسّط مولّد بالحاسوب وليس مسحًا لسن حقيقية. الأبعاد والسماكات ليست بمقياس حقيقي.",
   ],
   [
-    "Two roots with one canal each are shown. Real lower molars often have three or more canals, and anatomy varies.",
-    "يظهر جذران بقناة واحدة لكل منهما. الأضراس السفلية الحقيقية غالبًا لها ثلاث أقنية أو أكثر، والتشريح يتفاوت.",
+    "Five cusps and two roots with one canal each are shown. Real lower molars often have three or more canals, and anatomy varies.",
+    "تظهر خمس حدبات وجذران بقناة واحدة لكل منهما. الأضراس السفلية الحقيقية غالبًا لها ثلاث أقنية أو أكثر، والتشريح يتفاوت.",
+  ],
+  [
+    "The cutaway is one fixed slice through the middle from front to back of the tooth; it cannot be moved.",
+    "المقطع شريحة ثابتة واحدة عبر منتصف السن من الأمام إلى الخلف ولا يمكن تحريكها.",
   ],
   [
     "Not represented: cementum, periodontal ligament, gum, bone, apical openings and accessory canals.",

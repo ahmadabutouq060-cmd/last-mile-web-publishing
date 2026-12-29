@@ -23,13 +23,30 @@ export function bulge(s: number): number {
 const bump = (dx: number, dz: number, spread: number) =>
   Math.exp(-(dx * dx + dz * dz) / (spread * spread));
 
-/** Height of the outer enamel on the biting surface: four cusps and the fissures between them. */
+/**
+ * Five cusps, as on a typical lower first molar: [x, z, height, spread].
+ * Negative x is the front (mesial) side; positive z is the cheek (buccal) side.
+ */
+const CUSPS = [
+  [-0.62, -0.55, 0.46, 0.38],
+  [0.48, -0.56, 0.43, 0.38],
+  [-0.68, 0.5, 0.38, 0.38],
+  [0.12, 0.62, 0.34, 0.34],
+  [0.84, 0.3, 0.26, 0.3],
+] as const;
+
+const groove = (distance: number) => Math.exp(-(distance * distance) / 0.006);
+const within = (value: number, from: number, to: number) =>
+  Math.min(1, Math.max(0, (value - from) / (to - from)));
+
+/** Height of the outer enamel on the biting surface: the cusps and the grooves between them. */
 export function occlusalHeight(x: number, z: number): number {
   let y = CROWN_HEIGHT;
-  for (const cx of [-0.62, 0.62])
-    for (const cz of [-0.52, 0.52]) y += 0.42 * bump(x - cx, z - cz, 0.42);
-  y -= 0.12 * Math.exp(-(z * z) / 0.012);
-  y -= 0.08 * Math.exp(-(x * x) / 0.012);
+  for (const [cx, cz, height, spread] of CUSPS) y += height * bump(x - cx, z - cz, spread);
+  y -= 0.11 * groove(z - 0.05 * Math.sin(5 * x));
+  y -= 0.08 * groove(x + 0.28) * within(z, -0.05, 0.2);
+  y -= 0.08 * groove(x + 0.05) * within(-z, -0.05, 0.2);
+  y -= 0.07 * groove(x - 0.5 - 0.3 * z) * within(z, -0.05, 0.2);
   return y;
 }
 
@@ -71,6 +88,11 @@ export class LesionField {
 
   reset() {
     this.removed.fill(0);
+  }
+
+  /** Whether the bur has cut through the enamel anywhere, so softened dentine can be reached. */
+  enamelOpened(): boolean {
+    return this.removed.some((depth) => depth >= ENAMEL_THICKNESS - 1e-3);
   }
 
   /** Share of the carious volume that has actually been cut away, from 0 to 1. */

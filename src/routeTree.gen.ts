@@ -17,7 +17,9 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as LearningRouteImport } from './routes/learning'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MySpaceRouteImport } from './routes/my-space'
 import { Route as PatientRouteImport } from './routes/patient'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -96,9 +98,19 @@ const HistoryRoute = HistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearningRoute = LearningRouteImport.update({
+  id: '/learning',
+  path: '/learning',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MySpaceRoute = MySpaceRouteImport.update({
+  id: '/my-space',
+  path: '/my-space',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PatientRoute = PatientRouteImport.update({
@@ -296,7 +308,9 @@ export interface FileRoutesByFullPath {
   '/demo': typeof DemoRoute
   '/groups': typeof GroupsRoute
   '/history': typeof HistoryRoute
+  '/learning': typeof LearningRoute
   '/login': typeof LoginRoute
+  '/my-space': typeof MySpaceRoute
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -344,7 +358,9 @@ export interface FileRoutesByTo {
   '/demo': typeof DemoRoute
   '/groups': typeof GroupsRoute
   '/history': typeof HistoryRoute
+  '/learning': typeof LearningRoute
   '/login': typeof LoginRoute
+  '/my-space': typeof MySpaceRoute
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -393,7 +409,9 @@ export interface FileRoutesById {
   '/demo': typeof DemoRoute
   '/groups': typeof GroupsRoute
   '/history': typeof HistoryRoute
+  '/learning': typeof LearningRoute
   '/login': typeof LoginRoute
+  '/my-space': typeof MySpaceRoute
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -443,7 +461,9 @@ export interface FileRouteTypes {
     | '/demo'
     | '/groups'
     | '/history'
+    | '/learning'
     | '/login'
+    | '/my-space'
     | '/patient'
     | '/privacy'
     | '/profile'
@@ -491,7 +511,9 @@ export interface FileRouteTypes {
     | '/demo'
     | '/groups'
     | '/history'
+    | '/learning'
     | '/login'
+    | '/my-space'
     | '/patient'
     | '/privacy'
     | '/profile'
@@ -539,7 +561,9 @@ export interface FileRouteTypes {
     | '/demo'
     | '/groups'
     | '/history'
+    | '/learning'
     | '/login'
+    | '/my-space'
     | '/patient'
     | '/privacy'
     | '/profile'
@@ -588,7 +612,9 @@ export interface RootRouteChildren {
   DemoRoute: typeof DemoRoute
   GroupsRoute: typeof GroupsRoute
   HistoryRoute: typeof HistoryRoute
+  LearningRoute: typeof LearningRoute
   LoginRoute: typeof LoginRoute
+  MySpaceRoute: typeof MySpaceRoute
   PatientRoute: typeof PatientRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
@@ -686,11 +712,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learning': {
+      id: '/learning'
+      path: '/learning'
+      fullPath: '/learning'
+      preLoaderRoute: typeof LearningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-space': {
+      id: '/my-space'
+      path: '/my-space'
+      fullPath: '/my-space'
+      preLoaderRoute: typeof MySpaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/patient': {
@@ -964,7 +1004,9 @@ const rootRouteChildren: RootRouteChildren = {
   DemoRoute: DemoRoute,
   GroupsRoute: GroupsRoute,
   HistoryRoute: HistoryRoute,
+  LearningRoute: LearningRoute,
   LoginRoute: LoginRoute,
+  MySpaceRoute: MySpaceRoute,
   PatientRoute: PatientRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,

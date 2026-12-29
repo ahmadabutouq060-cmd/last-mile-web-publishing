@@ -31,7 +31,12 @@ const lowest = (molar: ReturnType<typeof buildMolar>, name: "enamel" | "dentin")
 describe("molar model", () => {
   it("is made of separate geometry for enamel, dentin, pulp and root", () => {
     const molar = buildMolar();
-    const geometries = STRUCTURES.flatMap((name) => meshes(molar, name).map((m) => m.geometry));
+    // The flat cutaway faces are checked separately.
+    const geometries = STRUCTURES.flatMap((name) =>
+      meshes(molar, name)
+        .filter((m) => !m.userData["cap"])
+        .map((m) => m.geometry),
+    );
     expect(new Set(geometries).size).toBe(geometries.length);
     for (const name of STRUCTURES) expect(meshes(molar, name).length).toBeGreaterThan(0);
     for (const geometry of geometries)
@@ -45,6 +50,32 @@ describe("molar model", () => {
     const pulpTop = new THREE.Box3().setFromObject(molar.groups.pulp).max.y;
     expect(lowest(molar, "enamel") - lowest(molar, "dentin")).toBeCloseTo(ENAMEL_THICKNESS, 1);
     expect(pulpTop).toBeLessThan(lowest(molar, "dentin"));
+  });
+});
+
+describe("cutaway", () => {
+  const caps = (molar: ReturnType<typeof buildMolar>, name: (typeof STRUCTURES)[number]) =>
+    meshes(molar, name).filter((m) => m.userData["cap"]);
+  const vertices = (mesh: THREE.Mesh) => mesh.geometry.getAttribute("position")?.count ?? 0;
+
+  it("gives every structure a cut face that stays hidden until asked for", () => {
+    const molar = buildMolar();
+    for (const name of STRUCTURES) {
+      expect(caps(molar, name).some((m) => vertices(m) > 0)).toBe(true);
+      expect(caps(molar, name).every((m) => !m.visible)).toBe(true);
+    }
+  });
+
+  it("shows the lesion on the cut face until it has been removed", () => {
+    const molar = buildMolar();
+    const field = new LesionField();
+    const carious = () => vertices(caps(molar, "enamel")[1]!) + vertices(caps(molar, "dentin")[1]!);
+    expect(carious()).toBe(0);
+    molar.showLesion(field);
+    expect(carious()).toBeGreaterThan(0);
+    sweep(field, "bur", 12);
+    molar.showLesion(field);
+    expect(carious()).toBe(0);
   });
 });
 

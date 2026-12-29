@@ -9,7 +9,13 @@ export type View = {
   /** The exercise's lesion, or null to show a healthy tooth. */
   lesion: LesionField | null;
   cursor: { x: number; z: number } | null;
+  /** Cuts away the cheek side to show the inside. */
+  cutaway: boolean;
+  /** Names to draw on the model, or null for none. */
+  labels: Record<Structure, string> | null;
 };
+
+export type Preset = "angled" | "cheek" | "side" | "top";
 
 export type SceneHandlers = {
   /** A click that was not a drag, on a structure and at a point of the model. */
@@ -20,10 +26,29 @@ export type SceneHandlers = {
   onContextLost: () => void;
 };
 
+const CAMERA: Record<Preset, [number, number, number]> = {
+  angled: [2.6, 3.4, 11],
+  cheek: [0, 0, 11.5],
+  side: [-11.5, 0, 0],
+  top: [0, 10, 0.05],
+};
+
+/** Where each name points: on the cut face, and on the outer surface. */
+const ANCHORS: Record<Structure, { cut: THREE.Vector3; whole: THREE.Vector3 }> = {
+  enamel: {
+    cut: new THREE.Vector3(-1.15, 1.35, 0),
+    whole: new THREE.Vector3(-0.5, 1.45, 1.1),
+  },
+  dentin: { cut: new THREE.Vector3(0.75, 0.75, 0), whole: new THREE.Vector3(0.3, 0.9, 0.95) },
+  pulp: { cut: new THREE.Vector3(0, 0.35, 0), whole: new THREE.Vector3(0, 0.35, 0.45) },
+  root: { cut: new THREE.Vector3(-0.9, -1.7, 0), whole: new THREE.Vector3(0.75, -1.7, 0.6) },
+};
+
 /** Throws when the browser cannot create a WebGL context. */
 export function createToothScene(container: HTMLElement, handlers: SceneHandlers) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.localClippingEnabled = true;
   const canvas = renderer.domElement;
   canvas.style.display = "block";
   canvas.style.touchAction = "none";
@@ -31,10 +56,15 @@ export function createToothScene(container: HTMLElement, handlers: SceneHandlers
   container.appendChild(canvas);
 
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x6b7a86, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.7);
-  sun.position.set(3, 6, 4);
-  scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x7a6f68, 1.5));
+  const light = (intensity: number, x: number, y: number, z: number) => {
+    const lamp = new THREE.DirectionalLight(0xffffff, intensity);
+    lamp.position.set(x, y, z);
+    scene.add(lamp);
+  };
+  light(1.6, 3, 6, 5);
+  light(0.5, -6, 1, 3);
+  light(0.9, -2, 3, -6);
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
   const molar = buildMolar();
   for (const name of STRUCTURES) scene.add(molar.groups[name]);
@@ -47,10 +77,44 @@ export function createToothScene(container: HTMLElement, handlers: SceneHandlers
   ring.visible = false;
   scene.add(ring);
 
+  const tags = {} as Record<Structure, HTMLSpanElement>;
+  for (const name of STRUCTURES) {
+    const tag = document.createElement("span");
+    tag.className =
+      "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-primary bg-card px-2 py-0.5 text-xs font-semibold text-foreground shadow-sm";
+    tag.setAttribute("aria-hidden", "true");
+    tag.hidden = true;
+    container.appendChild(tag);
+    tags[name] = tag;
+  }
+
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
   controls.minDistance = 4;
   controls.maxDistance = 18;
+
+  let view: View | null = null;
+  const projected = new THREE.Vector3();
+  function placeTags() {
+    if (!view) return;
+    const offset = camera.position.clone().sub(controls.target);
+    const fromAbove = offset.y / offset.length() > 0.8;
+    const behind = offset.z < -0.5;
+    for (const name of STRUCTURES) {
+      const tag = tags[name];
+      // Do not name what the camera cannot see: the root from above, or the cut face from behind.
+      tag.style.visibility =
+        (name === "root" && fromAbove && !view.cutaway) || (view.cutaway && behind)
+          ? "hidden"
+          : "visible";
+      projected.copy(ANCHORS[name][view.cutaway ? "cut" : "whole"]);
+      // Seen from the back, the name moves to the back surface.
+      if (!view.cutaway && behind) projected.z = -projected.z;
+      projected.project(camera);
+      tag.style.left = `${((projected.x + 1) / 2) * 100}%`;
+      tag.style.top = `${((1 - projected.y) / 2) * 100}%`;
+    }
+  }
 
   let frame = 0;
   const render = () => {
@@ -58,48 +122,64 @@ export function createToothScene(container: HTMLElement, handlers: SceneHandlers
     frame = requestAnimationFrame(() => {
       frame = 0;
       renderer.render(scene, camera);
+      placeTags();
     });
   };
   controls.addEventListener("change", render);
 
-  let lesionShown: LesionField | null = null;
-  function resetView() {
-    if (lesionShown) {
-      // Looking down onto the biting surface.
-      controls.target.set(0, 0.8, 0);
-      camera.position.set(0, 9, 4.2);
-    } else {
-      controls.target.set(0, -0.35, 0);
-      camera.position.set(2.6, 3.4, 11);
-    }
+  function preset(name: Preset) {
+    controls.target.set(0, view?.lesion && !view.cutaway ? 0.8 : -0.35, 0);
+    camera.position.set(...CAMERA[name]);
     controls.update();
     render();
   }
+  const resetView = () => preset(view?.cutaway ? "cheek" : view?.lesion ? "top" : "angled");
 
-  function update(view: View) {
-    const changedMode = lesionShown !== view.lesion;
-    lesionShown = view.lesion;
-    molar.showLesion(view.lesion);
+  const cut = [new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)];
+
+  function update(next: View) {
+    const changedMode = !view || view.lesion !== next.lesion || view.cutaway !== next.cutaway;
+    view = next;
+    molar.showLesion(next.lesion);
+    // A part is named only when it can actually be seen.
+    const exposed: Record<Structure, boolean> = {
+      enamel: true,
+      dentin: next.cutaway || !next.visible.enamel || next.selected === "dentin",
+      pulp:
+        next.cutaway || (!next.visible.enamel && !next.visible.dentin) || next.selected === "pulp",
+      root: true,
+    };
     for (const name of STRUCTURES) {
       const group = molar.groups[name];
-      group.visible = view.visible[name];
+      group.visible = next.visible[name];
       for (const child of group.children) {
-        const material = (child as THREE.Mesh).material as THREE.MeshStandardMaterial;
-        const chosen = view.selected === name;
+        const mesh = child as THREE.Mesh;
+        const material = mesh.material as THREE.MeshPhysicalMaterial;
+        const isCap = mesh.userData["cap"] === true;
+        if (isCap) mesh.visible = next.cutaway;
+        material.clippingPlanes = next.cutaway && !isCap ? cut : null;
+        const chosen = next.selected === name;
         // Other structures fade so that the chosen one can be seen even when it is inside.
-        const faded = view.selected !== null && !chosen;
+        const faded = next.selected !== null && !chosen;
         material.emissive.set(chosen ? 0x0f766e : 0x000000);
         material.emissiveIntensity = 0.55;
         material.transparent = faded;
-        material.opacity = faded ? 0.18 : 1;
+        material.opacity = faded ? 0.14 : 1;
         material.depthWrite = !faded;
         material.needsUpdate = true;
       }
+      const tag = tags[name];
+      tag.textContent = next.labels?.[name] ?? "";
+      tag.hidden =
+        !next.labels ||
+        !next.visible[name] ||
+        !exposed[name] ||
+        (next.selected !== null && next.selected !== name);
     }
-    ring.visible = view.cursor !== null;
-    if (view.cursor) {
-      const { x, z } = view.cursor;
-      const removed = view.lesion?.removedAt(x, z) ?? 0;
+    ring.visible = next.cursor !== null;
+    if (next.cursor) {
+      const { x, z } = next.cursor;
+      const removed = next.lesion?.removedAt(x, z) ?? 0;
       ring.position.set(x, occlusalHeight(x, z) - removed + 0.05, z);
     }
     if (changedMode) resetView();
@@ -115,16 +195,22 @@ export function createToothScene(container: HTMLElement, handlers: SceneHandlers
       -((event.clientY - box.top) / box.height) * 2 + 1,
     );
     raycaster.setFromCamera(pointer, camera);
-    const targets = STRUCTURES.filter((name) => molar.groups[name].visible).flatMap(
-      (name) => molar.groups[name].children,
-    );
-    const found = raycaster
-      .intersectObjects(targets, false)
-      .find((i) => !((i.object as THREE.Mesh).material as THREE.Material).transparent);
+    const targets = STRUCTURES.filter((name) => molar.groups[name].visible)
+      .flatMap((name) => molar.groups[name].children)
+      .filter((child) => child.visible);
+    const found = raycaster.intersectObjects(targets, false).find((i) => {
+      const mesh = i.object as THREE.Mesh;
+      if ((mesh.material as THREE.Material).transparent) return false;
+      // The half that was cut away cannot be clicked.
+      return !view?.cutaway || mesh.userData["cap"] === true || i.point.z <= 0.01;
+    });
     if (!found) return null;
     const structure = found.object.userData["structure"] as Structure;
     const { x, y, z } = found.point;
-    const onTop = (structure === "enamel" || structure === "dentin") && y > 1;
+    const onTop =
+      found.object.userData["cap"] !== true &&
+      (structure === "enamel" || structure === "dentin") &&
+      y > 1;
     return { structure, x, z, onTop };
   }
 
@@ -186,10 +272,10 @@ export function createToothScene(container: HTMLElement, handlers: SceneHandlers
   const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resize);
   observer?.observe(container);
   resize();
-  resetView();
 
   return {
     update,
+    preset,
     resetView,
     rotate(yaw: number, pitch: number) {
       const offset = camera.position.clone().sub(controls.target);
@@ -222,6 +308,7 @@ export function createToothScene(container: HTMLElement, handlers: SceneHandlers
       });
       renderer.dispose();
       canvas.remove();
+      for (const name of STRUCTURES) tags[name].remove();
     },
   };
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { INSTRUMENTS, SIMPLIFICATIONS, STRUCTURE_TEXT, type Both } from "@/lib/vr/content";
+import { SIMPLIFICATIONS, STRUCTURE_TEXT, type Both } from "@/lib/vr/content";
 import {
   EMPTY_PROGRESS,
   clearProgress,
@@ -11,26 +11,54 @@ import {
 } from "@/lib/vr/progress";
 import { LesionField, lesionDepth, type Instrument, type ToolResult } from "@/lib/vr/tooth-math";
 import type { Structure } from "@/lib/vr/tooth-meshes";
-import type { createToothScene } from "@/lib/vr/tooth-scene";
+import type { Preset, createToothScene } from "@/lib/vr/tooth-scene";
 import { VrAssessment } from "./vr-assessment";
+import { VrExercise, emptyTally, type Stage, type Tally } from "./vr-exercise";
 
 type Tab = "explore" | "exercise" | "assessment";
-type Stage = "find" | "treat" | "done";
 type Scene = ReturnType<typeof createToothScene>;
 
 const ALL: Record<Structure, boolean> = { enamel: true, dentin: true, pulp: true, root: true };
 const NAMES = Object.keys(ALL) as Structure[];
+const SWATCH: Record<Structure, string> = {
+  enamel: "#f4f0e4",
+  dentin: "#e3c27a",
+  pulp: "#c9484f",
+  root: "#d9b98a",
+};
 
-const FEEDBACK: Record<"found" | "missed" | ToolResult | "needFind" | "complete", Both> = {
+type Feedback =
+  | "found"
+  | "missed"
+  | ToolResult
+  | "useBur"
+  | "burChosen"
+  | "excavatorReady"
+  | "chooseFirst"
+  | "complete";
+
+const FEEDBACK: Record<Feedback, Both> = {
   found: [
-    "Correct: that dark area is the simulated lesion. Now choose an instrument and work on it.",
-    "صحيح: المنطقة الداكنة هي الآفة المحاكاة. اختر الآن أداة واعمل عليها.",
+    "Correct: that dark area is the simulated lesion.",
+    "صحيح: المنطقة الداكنة هي الآفة المحاكاة.",
   ],
+  useBur: [
+    "The enamel over the lesion is still intact, so the excavator cannot start. Choose the round bur.",
+    "المينا فوق الآفة ما زالت سليمة، فلا يمكن للمجرفة أن تبدأ. اختر السنبلة الكروية.",
+  ],
+  burChosen: [
+    "Good: the round bur cuts carious enamel and dentin. Keep it on the dark area.",
+    "جيد: السنبلة الكروية تزيل المينا والعاج المتسوسين. أبقها على المنطقة الداكنة.",
+  ],
+  excavatorReady: [
+    "Good: the enamel is open, so the excavator can lift softened dentin.",
+    "جيد: المينا مفتوحة، فيمكن للمجرفة رفع العاج الطري.",
+  ],
+  chooseFirst: ["Choose an instrument first.", "اختر أداة أولًا."],
   missed: [
     "That spot is healthy. Look for the dark area on the biting surface.",
     "هذا الموضع سليم. ابحث عن المنطقة الداكنة على السطح الإطباقي.",
   ],
-  needFind: ["First identify the lesion.", "حدّد الآفة أولًا."],
   removed: ["Removing carious tissue…", "جارٍ إزالة النسيج المتسوس…"],
   healthy: [
     "Healthy tissue: keep the instrument on the carious area.",
@@ -56,12 +84,15 @@ export function DentbridgeVr({ owner }: { owner: string }) {
   const [tab, setTab] = useState<Tab>("explore");
   const [visible, setVisible] = useState(ALL);
   const [selected, setSelected] = useState<Structure | null>(null);
-  const [stage, setStage] = useState<Stage>("find");
-  const [instrument, setInstrument] = useState<Instrument>("explorer");
+  const [stage, setStage] = useState<Stage>("inspect");
+  const [instrument, setInstrument] = useState<Instrument | null>(null);
+  const [cutaway, setCutaway] = useState(false);
+  const [labels, setLabels] = useState(true);
+  const tally = useRef<Tally>(emptyTally());
   const [cursor, setCursor] = useState({ x: -0.3, z: 0 });
   const [keyboard, setKeyboard] = useState(false);
   const [percent, setPercent] = useState(0);
-  const [feedback, setFeedback] = useState<keyof typeof FEEDBACK | null>(null);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [progress, setProgress] = useState<VrProgress>(EMPTY_PROGRESS);
   const [storageFailed, setStorageFailed] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
@@ -84,10 +115,21 @@ export function DentbridgeVr({ owner }: { owner: string }) {
   const stageNow = useRef(stage);
   stageNow.current = stage;
 
-  function applyInstrument(x: number, z: number) {
-    if (stageNow.current !== "treat") return;
+  /** `press` marks the start of a press, so that holding the bur down is counted once. */
+  function applyInstrument(x: number, z: number, press: boolean) {
+    if (stageNow.current !== "treat" || !instrument) return;
     const lesion = field.current!;
     const result = lesion.apply(x, z, instrument);
+    // A spot already cleaned out is not counted as a press on healthy tissue.
+    if (press && !(result === "healthy" && lesionDepth(x, z) > 0)) {
+      const counted = {
+        removed: "removing",
+        healthy: "healthy",
+        enamel: "enamel",
+        "no-effect": "looking",
+      } as const;
+      tally.current[counted[result]] += 1;
+    }
     const share = lesion.progress();
     setPercent(Math.floor(share * 100));
     if (result === "removed" && share >= 1) {
@@ -109,18 +151,46 @@ export function DentbridgeVr({ owner }: { owner: string }) {
     const found = lesionDepth(x, z) > 0;
     setFeedback(found ? "found" : "missed");
     if (found) {
-      setStage("treat");
+      stageNow.current = "select";
+      setStage("select");
       setCursor({ x, z });
+    } else tally.current.wrongSpot += 1;
+  }
+
+  function chooseInstrument(id: Instrument) {
+    setInstrument(id);
+    const opened = field.current!.enamelOpened();
+    const cuts = id === "bur" || (id === "excavator" && opened);
+    setFeedback(
+      id === "bur"
+        ? "burChosen"
+        : id === "excavator"
+          ? opened
+            ? "excavatorReady"
+            : "useBur"
+          : "no-effect",
+    );
+    if (cuts && stage === "select") {
+      stageNow.current = "treat";
+      setStage("treat");
     }
+  }
+
+  /** A click or key press on the surface during the exercise. */
+  function act(x: number, z: number) {
+    if (stage === "find") identify(x, z);
+    else if (stage === "select") setFeedback("chooseFirst");
+    else applyInstrument(x, z, true);
   }
 
   const handlers = useRef<Parameters<typeof createToothScene>[1]>(null!);
   handlers.current = {
     onPick(structure, x, z, onTop) {
       if (tab === "explore") setSelected(structure);
-      else if (stage === "find" && onTop) {
+      // A press on the lesion while treating was already handled when it started.
+      else if (onTop && !(stage === "treat" && lesionDepth(x, z) > 0)) {
         setCursor({ x, z });
-        identify(x, z);
+        act(x, z);
       }
     },
     onToolStart(x, z) {
@@ -128,22 +198,46 @@ export function DentbridgeVr({ owner }: { owner: string }) {
       // Pressing away from the lesion still rotates the view.
       if (lesionDepth(x, z) === 0) return false;
       setKeyboard(false);
-      applyInstrument(x, z);
+      applyInstrument(x, z, true);
       return true;
     },
-    onToolMove: applyInstrument,
+    onToolMove: (x, z) => applyInstrument(x, z, false),
     onContextLost: () => setStatus("failed"),
   };
 
   function redraw() {
+    const exploring = tab === "explore";
+    // The exercise always starts from the whole tooth; layers can be hidden again when reviewing.
+    const shown = exploring || stageNow.current === "done" ? visible : ALL;
     scene.current?.update({
-      visible,
-      selected: tab === "explore" ? selected : null,
+      visible: shown,
+      selected: exploring ? selected : null,
       lesion: tab === "exercise" ? field.current : null,
-      cursor: tab === "exercise" && keyboard && stage !== "done" ? cursor : null,
+      cursor: tab === "exercise" && keyboard && stageNow.current !== "done" ? cursor : null,
+      cutaway,
+      labels:
+        labels && exploring
+          ? {
+              enamel: say(STRUCTURE_TEXT.enamel.name),
+              dentin: say(STRUCTURE_TEXT.dentin.name),
+              pulp: say(STRUCTURE_TEXT.pulp.name),
+              root: say(STRUCTURE_TEXT.root.name),
+            }
+          : null,
     });
   }
-  useEffect(redraw, [visible, selected, tab, stage, cursor, keyboard, status]);
+  useEffect(redraw, [
+    visible,
+    selected,
+    tab,
+    stage,
+    cursor,
+    keyboard,
+    status,
+    cutaway,
+    labels,
+    say,
+  ]);
 
   useEffect(() => {
     let cancelled = false;
@@ -194,22 +288,31 @@ export function DentbridgeVr({ owner }: { owner: string }) {
     else if (event.key === "0") view.resetView();
     else if (tab === "exercise" && (event.key === "Enter" || event.key === " ")) {
       setKeyboard(true);
-      if (stage === "find") identify(cursor.x, cursor.z);
-      else applyInstrument(cursor.x, cursor.z);
+      if (stage === "inspect" || stage === "done") return;
+      act(cursor.x, cursor.z);
     } else return;
     event.preventDefault();
   }
 
   function resetExercise() {
     field.current!.reset();
-    stageNow.current = "find";
-    setStage("find");
+    tally.current = emptyTally();
+    stageNow.current = "inspect";
+    setStage("inspect");
     setPercent(0);
     setFeedback(null);
-    setInstrument("explorer");
+    setInstrument(null);
+    setCutaway(false);
     setCursor({ x: -0.3, z: 0 });
     redraw();
   }
+
+  const presets: [Preset, string][] = [
+    ["angled", tr("Angled", "مائل")],
+    ["cheek", tr("Cheek side", "الجهة الخدية")],
+    ["side", tr("Front end", "الجهة الأمامية")],
+    ["top", tr("Biting surface", "السطح الإطباقي")],
+  ];
 
   const tabs: [Tab, string][] = [
     ["explore", tr("Explore the molar", "استكشاف الضرس")],
@@ -284,31 +387,71 @@ export function DentbridgeVr({ owner }: { owner: string }) {
             aria-label={tr("3D molar model", "نموذج الضرس ثلاثي الأبعاد")}
             aria-describedby="vr-help"
             onKeyDown={onKey}
-            className="h-[26rem] w-full rounded-lg bg-muted focus-visible:outline-2 focus-visible:outline-primary"
+            dir="ltr"
+            className="relative h-[26rem] w-full overflow-hidden rounded-lg bg-muted focus-visible:outline-2 focus-visible:outline-primary"
             hidden={status === "failed"}
           />
-          <div className="mt-3 flex flex-wrap gap-2" hidden={status !== "ready"}>
-            <button
-              type="button"
-              className="outlined-button !mt-0"
-              onClick={() => scene.current?.zoom(0.85)}
+          <div className="mt-3 grid gap-2" hidden={status !== "ready"}>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className="outlined-button !mt-0"
+                onClick={() => scene.current?.zoom(0.85)}
+              >
+                <ZoomIn size={15} /> {tr("Zoom in", "تكبير")}
+              </button>
+              <button
+                type="button"
+                className="outlined-button !mt-0"
+                onClick={() => scene.current?.zoom(1.18)}
+              >
+                <ZoomOut size={15} /> {tr("Zoom out", "تصغير")}
+              </button>
+              <button
+                type="button"
+                className="outlined-button !mt-0"
+                onClick={() => scene.current?.resetView()}
+              >
+                <RotateCcw size={15} /> {tr("Reset view", "إعادة ضبط العرض")}
+              </button>
+            </div>
+            <div
+              className="flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label={tr("Camera views", "زوايا العرض")}
             >
-              <ZoomIn size={15} /> {tr("Zoom in", "تكبير")}
-            </button>
-            <button
-              type="button"
-              className="outlined-button !mt-0"
-              onClick={() => scene.current?.zoom(1.18)}
-            >
-              <ZoomOut size={15} /> {tr("Zoom out", "تصغير")}
-            </button>
-            <button
-              type="button"
-              className="outlined-button !mt-0"
-              onClick={() => scene.current?.resetView()}
-            >
-              <RotateCcw size={15} /> {tr("Reset view", "إعادة ضبط العرض")}
-            </button>
+              <span className="muted text-xs">{tr("View:", "العرض:")}</span>
+              {presets.map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="outlined-button !mt-0"
+                  onClick={() => scene.current?.preset(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-4 text-sm">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={cutaway}
+                  onChange={(e) => setCutaway(e.target.checked)}
+                />
+                {tr("Cutaway (show inside)", "مقطع (إظهار الداخل)")}
+              </label>
+              {tab === "explore" && (
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={labels}
+                    onChange={(e) => setLabels(e.target.checked)}
+                  />
+                  {tr("Names on the model", "الأسماء على النموذج")}
+                </label>
+              )}
+            </div>
           </div>
           <p id="vr-help" className="muted mt-3 text-xs">
             {tab === "exercise"
@@ -325,48 +468,21 @@ export function DentbridgeVr({ owner }: { owner: string }) {
 
         <div className="grid min-w-0 content-start gap-5">
           {tab === "exercise" && (
-            <section className="card" aria-label={tr("Caries exercise", "تمرين إزالة التسوس")}>
-              <p className="eyebrow">
-                {stage === "find"
-                  ? tr("STEP 1: FIND THE LESION", "الخطوة 1: حدّد الآفة")
-                  : stage === "treat"
-                    ? tr("STEP 2: REMOVE THE CARIES", "الخطوة 2: أزل التسوس")
-                    : tr("COMPLETED", "اكتمل")}
-              </p>
-              <fieldset className="mt-3 grid gap-2" disabled={stage === "done"}>
-                <legend className="text-sm font-semibold">{tr("Instrument", "الأداة")}</legend>
-                {(Object.keys(INSTRUMENTS) as Instrument[]).map((id) => (
-                  <label key={id} className="flex items-start gap-2 text-sm">
-                    <input
-                      type="radio"
-                      name="instrument"
-                      className="mt-1"
-                      checked={instrument === id}
-                      onChange={() => setInstrument(id)}
-                    />
-                    <span>
-                      <strong>{say(INSTRUMENTS[id].name)}</strong>
-                      <span className="muted block text-xs">{say(INSTRUMENTS[id].about)}</span>
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-              <label className="mt-4 block text-sm">
-                {tr(`Carious tissue removed: ${percent}%`, `النسيج المتسوس المُزال: ${percent}%`)}
-                <progress className="mt-1 block w-full" max={100} value={percent} />
-              </label>
-              <p role="status" className="mt-3 text-sm">
-                {feedback
-                  ? say(FEEDBACK[feedback])
-                  : tr(
-                      "Click the diseased spot on the biting surface.",
-                      "انقر على الموضع المصاب على السطح الإطباقي.",
-                    )}
-              </p>
-              <button type="button" className="outlined-button" onClick={resetExercise}>
-                {tr("Reset and try again", "إعادة التمرين")}
-              </button>
-            </section>
+            <VrExercise
+              stage={stage}
+              instrument={instrument}
+              percent={percent}
+              feedback={feedback && FEEDBACK[feedback]}
+              tally={tally.current}
+              onInspected={() => {
+                stageNow.current = "find";
+                setStage("find");
+                setCutaway(false);
+              }}
+              onInstrument={chooseInstrument}
+              onReview={() => setCutaway(true)}
+              onReset={resetExercise}
+            />
           )}
 
           <section className="card" hidden={tab === "exercise" && stage !== "done"}>
@@ -382,6 +498,11 @@ export function DentbridgeVr({ owner }: { owner: string }) {
                         setVisible({ ...visible, [name]: e.target.checked });
                         if (!e.target.checked && selected === name) setSelected(null);
                       }}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="size-3 shrink-0 rounded-full border border-border"
+                      style={{ background: SWATCH[name] }}
                     />
                     {tr(
                       `Show ${STRUCTURE_TEXT[name].name[0].toLowerCase()}`,
@@ -409,6 +530,16 @@ export function DentbridgeVr({ owner }: { owner: string }) {
                 </li>
               ))}
             </ul>
+            <button
+              type="button"
+              className="outlined-button"
+              onClick={() => {
+                setVisible(ALL);
+                setSelected(null);
+              }}
+            >
+              {tr("Show all parts", "إظهار كل الأجزاء")}
+            </button>
             {tab === "explore" && (
               <div className="mt-4 border-t border-border pt-4" aria-live="polite">
                 {info ? (
