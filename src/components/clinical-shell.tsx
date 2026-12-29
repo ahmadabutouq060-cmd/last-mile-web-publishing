@@ -5,6 +5,7 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  Box,
   Building2,
   CalendarDays,
   ChevronRight,
@@ -118,6 +119,7 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
       icon: Sparkles,
     },
     { link: linkOptions({ to: "/groups" }), label: tr("My groups", "مجموعاتي"), icon: Users },
+    { link: linkOptions({ to: "/vr" }), label: "DENTBRIDGE VR", icon: Box },
     {
       link: linkOptions({ to: "/achievements" }),
       label: tr("Achievements", "الإنجازات"),

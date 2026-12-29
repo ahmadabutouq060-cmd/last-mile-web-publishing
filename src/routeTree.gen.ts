@@ -26,6 +26,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UniversityRouteImport } from './routes/university'
+import { Route as VrRouteImport } from './routes/vr'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminApprovalsRouteImport } from './routes/admin.approvals'
@@ -138,6 +139,11 @@ const TermsRoute = TermsRouteImport.update({
 const UniversityRoute = UniversityRouteImport.update({
   id: '/university',
   path: '/university',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VrRoute = VrRouteImport.update({
+  id: '/vr',
+  path: '/vr',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -299,6 +305,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/university': typeof UniversityRoute
+  '/vr': typeof VrRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/approvals': typeof AdminApprovalsRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -346,6 +353,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/university': typeof UniversityRoute
+  '/vr': typeof VrRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/approvals': typeof AdminApprovalsRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -394,6 +402,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/university': typeof UniversityRoute
+  '/vr': typeof VrRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/approvals': typeof AdminApprovalsRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -443,6 +452,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/university'
+    | '/vr'
     | '/admin/analytics'
     | '/admin/approvals'
     | '/admin/audit'
@@ -490,6 +500,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/university'
+    | '/vr'
     | '/admin/analytics'
     | '/admin/approvals'
     | '/admin/audit'
@@ -537,6 +548,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/university'
+    | '/vr'
     | '/admin/analytics'
     | '/admin/approvals'
     | '/admin/audit'
@@ -585,6 +597,7 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
   UniversityRoute: typeof UniversityRoute
+  VrRoute: typeof VrRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminApprovalsRoute: typeof AdminApprovalsRoute
   AdminAuditRoute: typeof AdminAuditRoute
@@ -734,6 +747,13 @@ declare module '@tanstack/react-router' {
       path: '/university'
       fullPath: '/university'
       preLoaderRoute: typeof UniversityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vr': {
+      id: '/vr'
+      path: '/vr'
+      fullPath: '/vr'
+      preLoaderRoute: typeof VrRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -953,6 +973,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
   UniversityRoute: UniversityRoute,
+  VrRoute: VrRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminApprovalsRoute: AdminApprovalsRoute,
   AdminAuditRoute: AdminAuditRoute,
