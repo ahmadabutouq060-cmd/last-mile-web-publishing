@@ -1,0 +1,10 @@
+hand_landmarker.task
+  MediaPipe Hand Landmarker model (float16, version 1), Google LLC.
+  Source: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+  SHA-256: fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
+  Licence: Apache License 2.0 (as stated in the Hand Tracking model card).
+  Licence text: https://www.apache.org/licenses/LICENSE-2.0
+  Unmodified.
+
+The MediaPipe WebAssembly files in the built app come unmodified from the npm package
+@mediapipe/tasks-vision 0.10.35 (Google LLC, Apache License 2.0).

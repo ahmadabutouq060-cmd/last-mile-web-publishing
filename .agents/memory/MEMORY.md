@@ -1,1 +1,2 @@
 - [Bun lockfile download addresses](bun-lockfile-urls.md) — bun add or a re-resolving install on Replit writes internal URLs into bun.lock; keep them out
+- [MediaPipe stays on 0.10.35](mediapipe-metrics.md) — newer versions send metrics to Google

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { createInputOwner, type HandTarget, type Point } from "@/lib/interaction/input";
 import { occlusalHeight, type LesionField } from "./tooth-math";
 import { STRUCTURES, buildMolar, type Structure } from "./tooth-meshes";
 
@@ -188,12 +189,12 @@ export function createToothScene(container: HTMLElement, handlers: SceneHandlers
 
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  function hit(event: PointerEvent) {
+  const where = (event: PointerEvent): Point => {
     const box = canvas.getBoundingClientRect();
-    pointer.set(
-      ((event.clientX - box.left) / box.width) * 2 - 1,
-      -((event.clientY - box.top) / box.height) * 2 + 1,
-    );
+    return { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
+  };
+  function hit(at: Point) {
+    pointer.set(at.x * 2 - 1, 1 - at.y * 2);
     raycaster.setFromCamera(pointer, camera);
     const targets = STRUCTURES.filter((name) => molar.groups[name].visible)
       .flatMap((name) => molar.groups[name].children)
@@ -214,46 +215,88 @@ export function createToothScene(container: HTMLElement, handlers: SceneHandlers
     return { structure, x, z, onTop };
   }
 
-  let pressed: { x: number; y: number } | null = null;
+  // One source holds the tooth at a time: a pointer or the camera hand.
+  const owner = createInputOwner();
+  let pressed: Point | null = null;
   let tool: { x: number; z: number } | null = null;
   let repeat = 0;
   const stopTool = () => {
     tool = null;
     window.clearInterval(repeat);
+    repeat = 0;
     controls.enabled = true;
   };
-  const down = (event: PointerEvent) => {
-    if (event.button !== 0) return;
-    pressed = { x: event.clientX, y: event.clientY };
-    const at = hit(event);
-    if (at?.onTop && handlers.onToolStart(at.x, at.z)) {
-      controls.enabled = false;
-      tool = { x: at.x, z: at.z };
-      // Holding still keeps cutting, as a running bur would.
-      repeat = window.setInterval(() => tool && handlers.onToolMove(tool.x, tool.z), 90);
+  function startTool(at: ReturnType<typeof hit>) {
+    if (!at?.onTop || !handlers.onToolStart(at.x, at.z)) return false;
+    controls.enabled = false;
+    tool = { x: at.x, z: at.z };
+    // Holding still keeps cutting, as a running bur would.
+    repeat = window.setInterval(() => tool && handlers.onToolMove(tool.x, tool.z), 90);
+    return true;
+  }
+  const apart = (a: Point, b: Point) =>
+    Math.hypot((a.x - b.x) * canvas.clientWidth, (a.y - b.y) * canvas.clientHeight);
+  function finish(source: string, at: Point | null) {
+    if (!owner.owns(source)) return;
+    const usedTool = repeat !== 0;
+    const start = pressed;
+    stopTool();
+    pressed = null;
+    owner.release(source);
+    if (!usedTool && start && at && apart(at, start) < (source === "hand" ? 18 : 5)) {
+      const found = hit(at);
+      if (found) handlers.onPick(found.structure, found.x, found.z, found.onTop);
     }
+  }
+
+  const source = (event: PointerEvent) => `pointer:${event.pointerId}`;
+  const down = (event: PointerEvent) => {
+    if (event.button !== 0 || !owner.claim(source(event))) return;
+    pressed = where(event);
+    if (startTool(hit(pressed))) canvas.setPointerCapture?.(event.pointerId);
   };
   const move = (event: PointerEvent) => {
-    if (!tool) return;
-    const at = hit(event);
+    if (!tool || !owner.owns(source(event))) return;
+    const at = hit(where(event));
     if (at?.onTop) tool = { x: at.x, z: at.z };
   };
-  const up = (event: PointerEvent) => {
-    const usedTool = tool !== null;
-    stopTool();
-    if (!usedTool && pressed) {
-      if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) < 5) {
-        const at = hit(event);
-        if (at) handlers.onPick(at.structure, at.x, at.z, at.onTop);
-      }
-    }
-    pressed = null;
-  };
+  const up = (event: PointerEvent) => finish(source(event), where(event));
+  const cancel = (event: PointerEvent) => finish(source(event), null);
   // Capture, so that rotation is switched off before the controls see the same press.
   canvas.addEventListener("pointerdown", down, { capture: true });
   canvas.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
-  window.addEventListener("pointercancel", stopTool);
+  window.addEventListener("pointercancel", cancel);
+  canvas.addEventListener("lostpointercapture", cancel);
+
+  /** For the camera hand: a pinch turns the tooth ("inspect") or works on it ("use"). */
+  let mode: "inspect" | "use" = "inspect";
+  let handAt: Point = { x: 0.5, y: 0.5 };
+  const hand: HandTarget = {
+    aim: (at) => (mode === "use" && hit(at)?.onTop ? "✚" : null),
+    grab(at) {
+      if (!owner.claim("hand")) return;
+      controls.enabled = false;
+      pressed = handAt = at;
+      if (mode === "use") startTool(hit(at));
+    },
+    move(at) {
+      if (!owner.owns("hand")) return;
+      if (mode === "inspect") rotate(-(at.x - handAt.x) * 4, -(at.y - handAt.y) * 3);
+      else if (repeat) {
+        const found = hit(at);
+        // Off the biting surface the tool stops cutting until it is back.
+        tool = found?.onTop ? { x: found.x, z: found.z } : null;
+      }
+      handAt = at;
+    },
+    release() {
+      // Turning the tooth is not a tap on it.
+      finish("hand", mode === "use" ? handAt : null);
+    },
+    cancel: () => finish("hand", null),
+  };
+
   const lost = (event: Event) => {
     event.preventDefault();
     handlers.onContextLost();
@@ -273,18 +316,25 @@ export function createToothScene(container: HTMLElement, handlers: SceneHandlers
   observer?.observe(container);
   resize();
 
+  function rotate(yaw: number, pitch: number) {
+    const offset = camera.position.clone().sub(controls.target);
+    const spherical = new THREE.Spherical().setFromVector3(offset);
+    spherical.theta += yaw;
+    spherical.phi = Math.min(Math.PI - 0.05, Math.max(0.05, spherical.phi + pitch));
+    camera.position.copy(controls.target).add(offset.setFromSpherical(spherical));
+    controls.update();
+    render();
+  }
+
   return {
     update,
     preset,
     resetView,
-    rotate(yaw: number, pitch: number) {
-      const offset = camera.position.clone().sub(controls.target);
-      const spherical = new THREE.Spherical().setFromVector3(offset);
-      spherical.theta += yaw;
-      spherical.phi = Math.min(Math.PI - 0.05, Math.max(0.05, spherical.phi + pitch));
-      camera.position.copy(controls.target).add(offset.setFromSpherical(spherical));
-      controls.update();
-      render();
+    rotate,
+    hand,
+    setHandMode(next: "inspect" | "use") {
+      hand.cancel();
+      mode = next;
     },
     zoom(factor: number) {
       const offset = camera.position.clone().sub(controls.target).multiplyScalar(factor);
@@ -298,7 +348,8 @@ export function createToothScene(container: HTMLElement, handlers: SceneHandlers
       cancelAnimationFrame(frame);
       observer?.disconnect();
       window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", stopTool);
+      window.removeEventListener("pointercancel", cancel);
+      canvas.removeEventListener("lostpointercapture", cancel);
       canvas.removeEventListener("webglcontextlost", lost);
       controls.dispose();
       scene.traverse((object) => {

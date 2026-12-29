@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
-import { OPENING, buildMouth, paintSurface, surfaceAtFace } from "./anatomy";
+import { createInputOwner, type HandTarget, type Point } from "@/lib/interaction/input";
+import { startMouthXr, type XrWords } from "@/lib/xr/mouth-xr";
+import { OPENING, buildMouth, buildTooth, paintSurface, surfaceAtFace } from "./anatomy";
 import { placeFinding, practiceSetup } from "./exercise";
 import {
   MIRROR_RADIUS,
@@ -38,7 +40,16 @@ export type MouthHandlers = {
   /** The student dragged the mirror somewhere else. */
   onMirrorMove: (position: [number, number, number]) => void;
   onContextLost: () => void;
+  /** The hand holding the mirror rolled, in radians. */
+  onMirrorTurn?: (radians: number) => void;
+  /** The inspection copy was picked up, let go, or turned by some radians. */
+  onCopy?: (event: CopyEvent) => void;
 };
+
+export type CopyEvent = { type: "grab" } | { type: "release" } | { type: "turn"; radians: number };
+
+/** What dragging the inspection copy does. */
+export type CopyDrag = "move" | "rotate";
 
 /** Directions the mirror can be nudged in, relative to the tooth it is used on. */
 export type Nudge = "mesial" | "distal" | "facial" | "lingual" | "up" | "down";
@@ -87,9 +98,11 @@ export function createMouthScene(container: HTMLElement, handlers: MouthHandlers
   light(0.4, -60, 10, -20);
 
   const mouth = buildMouth();
-  for (const model of mouth.teeth.values()) scene.add(model.crown, model.roots);
+  const stage = new THREE.Group();
+  scene.add(stage);
+  for (const model of mouth.teeth.values()) stage.add(model.crown, model.roots);
   const soft = [mouth.gums.upper, mouth.gums.lower, mouth.palate, mouth.tongue];
-  scene.add(...soft);
+  stage.add(...soft);
 
   // The mirror: a true planar reflection of this scene, with a rim and a handle.
   const mirror = new THREE.Group();
@@ -134,7 +147,90 @@ export function createMouthScene(container: HTMLElement, handlers: MouthHandlers
   controls.minDistance = 18;
   controls.maxDistance = 220;
 
+  // The inspection copy lives in its own scene, drawn on top: it is never part of the mouth, its
+  // reflections or what blocks a view.
+  const bench = new THREE.Scene();
+  bench.add(new THREE.HemisphereLight(0xffffff, 0x8a7d78, 2.2));
+  const benchLamp = new THREE.DirectionalLight(0xffffff, 1);
+  benchLamp.position.set(2, 3, 5);
+  bench.add(benchLamp);
+  const benchCamera = new THREE.PerspectiveCamera(34, 1, 1, 600);
+  const BENCH = 120;
+  let copy: {
+    fdi: number;
+    holder: THREE.Group;
+    tooth: THREE.Group;
+    plate: THREE.Mesh;
+    /** Where it sits, in the view's own coordinates (-1 to 1). */
+    at: THREE.Vector2;
+  } | null = null;
+  let copyDrag: CopyDrag = "move";
+
+  /** A separate tooth built the same way, centred on its own origin. */
+  function makeCopy(fdi: number) {
+    const model = buildTooth(toothByFdi(fdi));
+    const inner = new THREE.Group();
+    inner.add(model.crown, model.roots);
+    inner.position
+      .copy(new THREE.Box3().setFromObject(inner).getCenter(new THREE.Vector3()))
+      .negate();
+    const turned = new THREE.Group();
+    turned.add(inner);
+    // Its cheek or lip side towards the student.
+    turned.quaternion.setFromUnitVectors(model.directions.facial, new THREE.Vector3(0, 0, 1));
+    const tooth = new THREE.Group();
+    tooth.add(turned);
+    return tooth;
+  }
+  function discard(object: THREE.Object3D) {
+    object.traverse((child) => {
+      const mesh = child as THREE.Mesh;
+      mesh.geometry?.dispose();
+      (mesh.material as THREE.Material | undefined)?.dispose();
+    });
+    object.removeFromParent();
+  }
+  function placeCopy() {
+    if (!copy) return;
+    const half = BENCH * Math.tan(THREE.MathUtils.degToRad(benchCamera.fov / 2));
+    copy.holder.position.set(copy.at.x * half * benchCamera.aspect, copy.at.y * half, -BENCH);
+  }
+  function inspect(fdi: number | null) {
+    if (copy?.fdi === fdi) return;
+    if (copy) discard(copy.holder);
+    copy = null;
+    if (fdi !== null) {
+      const holder = new THREE.Group();
+      const tooth = makeCopy(fdi);
+      tooth.scale.setScalar(1.25);
+      const plate = new THREE.Mesh(
+        new THREE.CircleGeometry(19, 48),
+        new THREE.MeshBasicMaterial({
+          color: 0x0f2a43,
+          transparent: true,
+          opacity: 0.22,
+          depthWrite: false,
+        }),
+      );
+      plate.position.z = -18;
+      holder.add(plate, tooth);
+      bench.add(holder);
+      copy = { fdi, holder, tooth, plate, at: new THREE.Vector2(-0.5, -0.1) };
+      placeCopy();
+    }
+    render();
+  }
+  function turnCopy(x: number, y: number, z: number) {
+    if (!copy) return;
+    copy.tooth.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), y);
+    copy.tooth.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), x);
+    copy.tooth.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), z);
+    handlers.onCopy?.({ type: "turn", radians: Math.abs(x) + Math.abs(y) + Math.abs(z) });
+    render();
+  }
+
   let view: MouthView | null = null;
+  let disposed = false;
   /** Where the close-up sits, in CSS pixels from the top left of the canvas. */
   let inset: { left: number; top: number; size: number } | null = null;
 
@@ -146,6 +242,12 @@ export function createMouthScene(container: HTMLElement, handlers: MouthHandlers
     renderer.render(scene, camera);
     inset = null;
     caption.hidden = true;
+    if (copy) {
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(bench, benchCamera);
+      renderer.autoClear = true;
+    }
     if (!view?.mirror) return;
     // The close-up is the same eye looking at the same mirror, only magnified.
     const size = Math.round(Math.min(width, height) * 0.42);
@@ -179,7 +281,8 @@ export function createMouthScene(container: HTMLElement, handlers: MouthHandlers
 
   let frame = 0;
   const render = () => {
-    if (frame) return;
+    // A headset session draws the scene itself.
+    if (frame || renderer.xr.isPresenting) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
       draw();
@@ -270,21 +373,36 @@ export function createMouthScene(container: HTMLElement, handlers: MouthHandlers
   }
 
   const raycaster = new THREE.Raycaster();
-  function pick(event: PointerEvent) {
+  const ndc = (at: Point) => new THREE.Vector2(at.x * 2 - 1, 1 - at.y * 2);
+  /** A pointer position as a place in the view, from 0 to 1. */
+  const where = (event: PointerEvent): Point => {
     const box = canvas.getBoundingClientRect();
-    let x = event.clientX - box.left;
-    let y = event.clientY - box.top;
+    return { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
+  };
+  const inCloseUp = (at: Point) => {
+    const x = at.x * container.clientWidth;
+    const y = at.y * container.clientHeight;
+    return (
+      inset !== null &&
+      x >= inset.left &&
+      x <= inset.left + inset.size &&
+      y >= inset.top &&
+      y <= inset.top + inset.size
+    );
+  };
+
+  /** What a line of sight through this place touches, by way of the mirror if it meets the glass. */
+  function pick(at: Point) {
+    let spot = at;
     let lens: THREE.PerspectiveCamera = camera;
-    let width = box.width;
-    let height = box.height;
-    const inClose = inCloseUp(x, y);
-    if (inClose) {
-      x -= inset!.left;
-      y -= inset!.top;
-      width = height = inset!.size;
+    if (inCloseUp(at)) {
+      spot = {
+        x: (at.x * container.clientWidth - inset!.left) / inset!.size,
+        y: (at.y * container.clientHeight - inset!.top) / inset!.size,
+      };
       lens = closeUp;
     }
-    raycaster.setFromCamera(new THREE.Vector2((x / width) * 2 - 1, -(y / height) * 2 + 1), lens);
+    raycaster.setFromCamera(ndc(spot), lens);
     const blockers = solids();
     let viaMirror = false;
     let ray = raycaster.ray.clone();
@@ -298,74 +416,23 @@ export function createMouthScene(container: HTMLElement, handlers: MouthHandlers
     return { found, viaMirror };
   }
 
-  const inCloseUp = (x: number, y: number) =>
-    inset !== null &&
-    x >= inset.left &&
-    x <= inset.left + inset.size &&
-    y >= inset.top &&
-    y <= inset.top + inset.size;
-
-  function onMirror(event: PointerEvent) {
-    if (!view?.mirror) return false;
-    const box = canvas.getBoundingClientRect();
+  function onCopyAt(at: Point) {
+    if (!copy || inCloseUp(at)) return false;
+    scene.updateMatrixWorld();
+    bench.updateMatrixWorld();
+    raycaster.setFromCamera(ndc(at), benchCamera);
+    return raycaster.intersectObjects([copy.tooth, copy.plate], true).length > 0;
+  }
+  function onMirror(at: Point) {
     // The close-up lies over the main view; a press there never grabs the mirror behind it.
-    if (inCloseUp(event.clientX - box.left, event.clientY - box.top)) return false;
-    raycaster.setFromCamera(
-      new THREE.Vector2(
-        ((event.clientX - box.left) / box.width) * 2 - 1,
-        -((event.clientY - box.top) / box.height) * 2 + 1,
-      ),
-      camera,
-    );
+    if (!view?.mirror || inCloseUp(at)) return false;
+    raycaster.setFromCamera(ndc(at), camera);
     // The handle and the rim are what is dragged; the glass is for looking and touching through.
     return raycaster.intersectObjects([rim, handle], false).length > 0;
   }
 
-  let pressed: { x: number; y: number } | null = null;
-  let drag: { plane: THREE.Plane; offset: THREE.Vector3 } | null = null;
-  const pointOn = (event: PointerEvent, plane: THREE.Plane) => {
-    const box = canvas.getBoundingClientRect();
-    raycaster.setFromCamera(
-      new THREE.Vector2(
-        ((event.clientX - box.left) / box.width) * 2 - 1,
-        -((event.clientY - box.top) / box.height) * 2 + 1,
-      ),
-      camera,
-    );
-    return raycaster.ray.intersectPlane(plane, new THREE.Vector3());
-  };
-  const down = (event: PointerEvent) => {
-    if (event.button !== 0) return;
-    pressed = { x: event.clientX, y: event.clientY };
-    if (onMirror(event)) {
-      const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(
-        camera.getWorldDirection(new THREE.Vector3()),
-        mirror.position,
-      );
-      const start = pointOn(event, plane);
-      if (!start) return;
-      drag = { plane, offset: mirror.position.clone().sub(start) };
-      controls.enabled = false;
-    }
-  };
-  const move = (event: PointerEvent) => {
-    if (!drag) return;
-    const point = pointOn(event, drag.plane);
-    if (!point) return;
-    point.add(drag.offset);
-    handlers.onMirrorMove([point.x, point.y, point.z]);
-  };
-  const release = () => {
-    drag = null;
-    pressed = null;
-    controls.enabled = true;
-  };
-  const up = (event: PointerEvent) => {
-    const click =
-      !drag && pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) < 6;
-    release();
-    if (!click) return;
-    const { found, viaMirror } = pick(event);
+  function select(at: Point) {
+    const { found, viaMirror } = pick(at);
     const fdi = found?.object.userData["fdi"] as number | undefined;
     if (!found?.face || !fdi) return;
     const model = mouth.teeth.get(fdi)!;
@@ -390,11 +457,124 @@ export function createMouthScene(container: HTMLElement, handlers: MouthHandlers
       viaMirror,
       onFinding: !!finding && found.point.distanceTo(finding.point) < 2,
     });
+  }
+
+  // One source holds the scene at a time: a pointer, the camera hand or a headset.
+  const owner = createInputOwner();
+  type Grip =
+    | { kind: "copy"; last: Point }
+    | { kind: "mirror"; plane: THREE.Plane; offset: THREE.Vector3 }
+    | { kind: "view"; start: Point; last: Point; moved: boolean };
+  let grip: Grip | null = null;
+
+  const pointOn = (at: Point, plane: THREE.Plane) => {
+    raycaster.setFromCamera(ndc(at), camera);
+    return raycaster.ray.intersectPlane(plane, new THREE.Vector3());
   };
+  /** How far apart two places in the view are, in screen pixels. */
+  const pixels = (a: Point, b: Point) =>
+    Math.hypot((a.x - b.x) * canvas.clientWidth, (a.y - b.y) * canvas.clientHeight);
+
+  function grab(source: string, at: Point) {
+    if (grip || !owner.claim(source)) return;
+    if (onCopyAt(at)) {
+      grip = { kind: "copy", last: at };
+      handlers.onCopy?.({ type: "grab" });
+    } else if (onMirror(at)) {
+      const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(
+        camera.getWorldDirection(new THREE.Vector3()),
+        mirror.position,
+      );
+      const start = pointOn(at, plane);
+      if (start) grip = { kind: "mirror", plane, offset: mirror.position.clone().sub(start) };
+    }
+    if (grip) controls.enabled = false;
+    else grip = { kind: "view", start: at, last: at, moved: false };
+    if (source === "hand") controls.enabled = false;
+  }
+
+  function drag(source: string, at: Point, twist = 0) {
+    if (!grip || !owner.owns(source)) return;
+    if (grip.kind === "copy" && copy) {
+      const dx = at.x - grip.last.x;
+      const dy = at.y - grip.last.y;
+      if (copyDrag === "move") {
+        copy.at.x = THREE.MathUtils.clamp(copy.at.x + dx * 2, -0.9, 0.9);
+        copy.at.y = THREE.MathUtils.clamp(copy.at.y - dy * 2, -0.9, 0.9);
+        placeCopy();
+        if (twist) turnCopy(0, 0, twist);
+        else render();
+      } else if (dx || dy || twist) turnCopy(dy * 5, dx * 5, twist);
+      grip.last = at;
+    } else if (grip.kind === "mirror") {
+      const point = pointOn(at, grip.plane);
+      if (!point) return;
+      point.add(grip.offset);
+      handlers.onMirrorMove([point.x, point.y, point.z]);
+      if (twist) handlers.onMirrorTurn?.(twist);
+    } else if (grip.kind === "view") {
+      grip.moved ||= pixels(at, grip.start) >= (source === "hand" ? 18 : 6);
+      // A pointer turns the view through the orbit controls; a hand turns it here.
+      if (source === "hand" && grip.moved) {
+        rotate(-(at.x - grip.last.x) * 4, -(at.y - grip.last.y) * 3);
+        grip.last = at;
+      }
+    }
+  }
+
+  function release(source: string, at: Point | null) {
+    if (!owner.owns(source)) return;
+    const was = grip;
+    grip = null;
+    owner.release(source);
+    controls.enabled = true;
+    if (was?.kind === "copy") handlers.onCopy?.({ type: "release" });
+    // A tap, not a drag: choose what was touched. A lost hand passes no position and chooses nothing.
+    if (was?.kind === "view" && at && !was.moved) select(at);
+  }
+
+  const source = (event: PointerEvent) => `pointer:${event.pointerId}`;
+  let last: Point = { x: 0, y: 0 };
+  const down = (event: PointerEvent) => {
+    if (event.button !== 0) return;
+    if (owner.current && !owner.owns(source(event))) {
+      // A second finger is a zoom, not a tap.
+      if (grip?.kind === "view") grip.moved = true;
+      return;
+    }
+    last = where(event);
+    grab(source(event), last);
+    if (grip && grip.kind !== "view") canvas.setPointerCapture?.(event.pointerId);
+  };
+  const move = (event: PointerEvent) => drag(source(event), where(event));
+  const up = (event: PointerEvent) => release(source(event), where(event));
+  const cancel = (event: PointerEvent) => release(source(event), null);
   canvas.addEventListener("pointerdown", down, { capture: true });
   canvas.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
-  window.addEventListener("pointercancel", release);
+  window.addEventListener("pointercancel", cancel);
+  canvas.addEventListener("lostpointercapture", cancel);
+
+  let handAt: Point = { x: 0.5, y: 0.5 };
+  const hand: HandTarget = {
+    aim(at) {
+      if (onCopyAt(at)) return "⤧";
+      if (onMirror(at)) return "◯";
+      const fdi = pick(at).found?.object.userData["fdi"] as number | undefined;
+      return fdi ? String(fdi) : null;
+    },
+    grab(at) {
+      handAt = at;
+      grab("hand", at);
+    },
+    move(at, twist) {
+      handAt = at;
+      drag("hand", at, twist);
+    },
+    release: () => release("hand", handAt),
+    cancel: () => release("hand", null),
+  };
+
   const lost = (event: Event) => {
     event.preventDefault();
     handlers.onContextLost();
@@ -410,12 +590,26 @@ export function createMouthScene(container: HTMLElement, handlers: MouthHandlers
     // A narrow screen keeps the whole width of the arches in view.
     camera.fov = width / height < 1 ? 34 / Math.max(0.6, width / height) : 34;
     camera.updateProjectionMatrix();
+    benchCamera.aspect = width / height;
+    benchCamera.updateProjectionMatrix();
+    placeCopy();
     render();
   };
   const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resize);
   observer?.observe(container);
   resize();
   place(PRESETS.front);
+
+  function rotate(yaw: number, pitch: number) {
+    const offset = camera.position.clone().sub(controls.target);
+    const spherical = new THREE.Spherical().setFromVector3(offset);
+    spherical.theta += yaw;
+    spherical.phi = THREE.MathUtils.clamp(spherical.phi + pitch, 0.05, Math.PI - 0.05);
+    place({
+      position: controls.target.clone().add(offset.setFromSpherical(spherical)),
+      target: controls.target.clone(),
+    });
+  }
 
   return {
     update,
@@ -438,15 +632,64 @@ export function createMouthScene(container: HTMLElement, handlers: MouthHandlers
     look(eye: THREE.Vector3, target: THREE.Vector3) {
       place({ position: eye, target });
     },
-    rotate(yaw: number, pitch: number) {
-      const offset = camera.position.clone().sub(controls.target);
-      const spherical = new THREE.Spherical().setFromVector3(offset);
-      spherical.theta += yaw;
-      spherical.phi = THREE.MathUtils.clamp(spherical.phi + pitch, 0.05, Math.PI - 0.05);
-      place({
-        position: controls.target.clone().add(offset.setFromSpherical(spherical)),
-        target: controls.target.clone(),
-      });
+    rotate,
+    hand,
+    inspect,
+    turnCopy,
+    setCopyDrag(mode: CopyDrag) {
+      copyDrag = mode;
+    },
+    /** Hands the view to a headset until the session ends. */
+    async enterXr(
+      session: XRSession,
+      words: XrWords,
+      nameOf: (fdi: number) => string,
+      ended: () => void,
+    ) {
+      release(owner.current ?? "", null);
+      owner.claim("xr");
+      controls.enabled = false;
+      cancelAnimationFrame(moving);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      inspect(null);
+      const shown = view;
+      // The whole mouth, without the desktop's mirror and instruments.
+      if (view)
+        update({
+          ...view,
+          arches: "both",
+          mirror: null,
+          explorer: false,
+          selected: null,
+          surface: null,
+          finding: null,
+        });
+      const back = () => {
+        if (disposed) return;
+        owner.release("xr");
+        controls.enabled = true;
+        if (shown) update(shown);
+        resize();
+        ended();
+      };
+      try {
+        await startMouthXr(session, {
+          renderer,
+          scene,
+          camera,
+          mouth: stage,
+          crowns: () => [...mouth.teeth.values()].map((model) => model.crown),
+          makeCopy,
+          nameOf,
+          onSelect: () => {},
+          onEnd: back,
+          words,
+        });
+      } catch (error) {
+        back();
+        throw error;
+      }
     },
     zoom(factor: number) {
       const offset = camera.position.clone().sub(controls.target).multiplyScalar(factor);
@@ -489,12 +732,17 @@ export function createMouthScene(container: HTMLElement, handlers: MouthHandlers
       return { ...pose, position: [next.x, next.y, next.z] };
     },
     dispose() {
-      release();
+      disposed = true;
+      void renderer.xr.getSession()?.end();
+      grip = null;
+      inspect(null);
       cancelAnimationFrame(frame);
+      frame = 1;
       cancelAnimationFrame(moving);
       observer?.disconnect();
       window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", release);
+      window.removeEventListener("pointercancel", cancel);
+      canvas.removeEventListener("lostpointercapture", cancel);
       canvas.removeEventListener("webglcontextlost", lost);
       controls.dispose();
       glass.dispose();

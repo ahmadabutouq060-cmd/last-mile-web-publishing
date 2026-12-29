@@ -12,7 +12,15 @@ vi.mock("@/lib/vr/tooth-scene", () => ({
   createToothScene: (_: HTMLElement, handlers: SceneHandlers) => {
     if (!view.works) throw new Error("WebGL unavailable");
     view.handlers = handlers;
-    return { update() {}, preset() {}, resetView() {}, rotate() {}, zoom() {}, dispose() {} };
+    return {
+      update() {},
+      preset() {},
+      resetView() {},
+      rotate() {},
+      zoom() {},
+      dispose() {},
+      setHandMode() {},
+    };
   },
 }));
 

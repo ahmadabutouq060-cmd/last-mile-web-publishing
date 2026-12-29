@@ -14,6 +14,10 @@ import {
   type PracticeTooth,
   type Surface,
 } from "@/lib/mouth/teeth";
+import type { HandTarget } from "@/lib/interaction/input";
+import { HandStage, type HudItem } from "../hand-stage";
+import { Challenge, useChallenge } from "./challenge";
+import { Headset } from "./headset";
 import { InstrumentTray } from "./instrument-tray";
 import { ToothChart } from "./tooth-chart";
 
@@ -71,6 +75,12 @@ export function MouthLab({
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
   const [run, setRun] = useState<Run | null>(null);
+  const [copy, setCopy] = useState<number | null>(null);
+  const [copyDrag, setCopyDrag] = useState<"move" | "rotate">("move");
+  /** "Inspect a copy" was pressed with no tooth chosen: the next tooth touched is copied. */
+  const [copying, setCopying] = useState(false);
+  const [inHeadset, setInHeadset] = useState(false);
+  const challenge = useChallenge(copy !== null);
   const box = useRef<HTMLDivElement>(null);
   const scene = useRef<MouthScene | null>(null);
 
@@ -91,6 +101,25 @@ export function MouthLab({
     if (instrument === "explorer") return setExplorer((held) => !held);
     if (mirror) return setMirror(null);
     if (scene.current) setMirror(run ? run.setup.start : scene.current.mirrorBeside(reference));
+  }
+
+  function inspectCopy() {
+    if (selected) setCopy(selected);
+    else {
+      setCopying(true);
+      setMessage(tr("Now choose the tooth to copy.", "اختر الآن السن المراد نسخه."));
+    }
+  }
+
+  function resetAll() {
+    setCopy(null);
+    setCopying(false);
+    setCopyDrag("move");
+    setMirror(null);
+    setExplorer(false);
+    setSoft({ gums: true, palate: true, tongue: true });
+    setMessage("");
+    fullMouth();
   }
 
   function fullMouth() {
@@ -188,6 +217,10 @@ export function MouthLab({
     }
     setSelected(pick.fdi);
     setSurface(pick.surface);
+    if (copying) {
+      setCopying(false);
+      setCopy(pick.fdi);
+    }
     const found = toothByFdi(pick.fdi);
     const [en, ar] = surfaceName(found, pick.surface);
     const through = pick.viaMirror ? tr(" through the mirror", " عبر المرآة") : "";
@@ -205,8 +238,8 @@ export function MouthLab({
   }
 
   // The scene calls these; a ref keeps them current without rebuilding the 3D view.
-  const handlers = useRef({ onPick, setMirror });
-  handlers.current = { onPick, setMirror };
+  const handlers = useRef({ onPick, setMirror, onCopy: challenge.onCopy });
+  handlers.current = { onPick, setMirror, onCopy: challenge.onCopy };
 
   useEffect(() => {
     let cancelled = false;
@@ -219,6 +252,9 @@ export function MouthLab({
           onMirrorMove: (position) =>
             handlers.current.setMirror((pose) => pose && { ...pose, position }),
           onContextLost: () => setStatus("failed"),
+          onMirrorTurn: (radians) =>
+            handlers.current.setMirror((pose) => pose && { ...pose, yaw: pose.yaw + radians }),
+          onCopy: (event) => handlers.current.onCopy(event),
         });
         setStatus("ready");
       })
@@ -245,6 +281,19 @@ export function MouthLab({
       finding: practising && run ? run.setup.finding : null,
     });
   }, [status, selected, surface, arches, soft, mirror, explorer, run, practising, tr]);
+
+  useEffect(() => {
+    scene.current?.inspect(practising ? null : copy);
+    scene.current?.setCopyDrag(copyDrag);
+  }, [status, copy, copyDrag, practising]);
+
+  const hand: HandTarget = {
+    aim: (at) => scene.current?.hand.aim(at) ?? null,
+    grab: (at) => scene.current?.hand.grab(at),
+    move: (at, twist) => scene.current?.hand.move(at, twist),
+    release: () => scene.current?.hand.release(),
+    cancel: () => scene.current?.hand.cancel(),
+  };
 
   function onKey(event: KeyboardEvent) {
     const view = scene.current;
@@ -280,6 +329,79 @@ export function MouthLab({
     ["down", tr("Move down", "حرّك للأسفل")],
   ];
   const small = "outlined-button !mt-0";
+  const turnMirror = (by: number) => turn({ yaw: (mirror?.yaw ?? 0) + by });
+  const mirrorTools: HudItem[] = [
+    {
+      id: "mirror",
+      label: tr("Mirror", "المرآة"),
+      active: mirror !== null,
+      run: () => toggle("mirror"),
+    },
+    ...(mirror
+      ? [
+          { id: "turn-a", label: "⟲", run: () => turnMirror(-0.1) },
+          { id: "turn-b", label: "⟳", run: () => turnMirror(0.1) },
+        ]
+      : []),
+  ];
+  const hud: HudItem[] = practising
+    ? [
+        ...PRACTICE_TEETH.map((fdi) => ({
+          id: `tooth-${fdi}`,
+          label: tr(`Tooth ${fdi}`, `السن ${fdi}`),
+          active: run?.fdi === fdi,
+          run: () => start(fdi),
+        })),
+        {
+          id: "surface",
+          label:
+            run && surface
+              ? say(surfaceName(toothByFdi(run.fdi), surface))
+              : tr("Surface", "السطح"),
+          disabled: !run || run.doneMs !== null,
+          run: () =>
+            setSurface(SURFACES[(surface ? SURFACES.indexOf(surface) + 1 : 0) % SURFACES.length]!),
+        },
+        ...mirrorTools,
+        {
+          id: "report",
+          label: tr("I see it", "أراها"),
+          disabled: !run || run.doneMs !== null,
+          run: report,
+        },
+      ]
+    : [
+        ...mirrorTools,
+        {
+          id: "explorer",
+          label: tr("Explorer", "المسبار"),
+          active: explorer,
+          run: () => toggle("explorer"),
+        },
+        {
+          id: "copy",
+          label: tr("Inspect a copy", "افحص نسخة"),
+          active: copying || copy !== null,
+          run: inspectCopy,
+        },
+        ...(copy !== null
+          ? [
+              {
+                id: "drag",
+                label: copyDrag === "move" ? tr("Move", "نقل") : tr("Rotate", "تدوير"),
+                run: () => setCopyDrag(copyDrag === "move" ? "rotate" : "move"),
+              },
+            ]
+          : []),
+        { id: "reset", label: tr("Reset", "إعادة ضبط"), run: resetAll },
+      ];
+  const turns: [string, string, number, number, number][] = [
+    ["←", tr("Turn copy left", "أدر النسخة يسارًا"), 0, -0.3, 0],
+    ["→", tr("Turn copy right", "أدر النسخة يمينًا"), 0, 0.3, 0],
+    ["↑", tr("Tip copy up", "أمل النسخة للأعلى"), -0.3, 0, 0],
+    ["↓", tr("Tip copy down", "أمل النسخة للأسفل"), 0.3, 0, 0],
+    ["⟳", tr("Roll copy", "لفّ النسخة"), 0, 0, -0.3],
+  ];
 
   return (
     <div className="grid gap-5">
@@ -307,17 +429,68 @@ export function MouthLab({
               </button>
             </div>
           )}
-          <div
-            ref={box}
-            tabIndex={0}
-            role="application"
-            aria-label={tr("3D mouth model", "نموذج الفم ثلاثي الأبعاد")}
-            aria-describedby="mouth-help"
-            onKeyDown={onKey}
-            dir="ltr"
-            className="relative h-[22rem] w-full overflow-hidden rounded-lg bg-muted focus-visible:outline-2 focus-visible:outline-primary sm:h-[30rem]"
+          <HandStage
+            target={hand}
+            hud={hud}
             hidden={status === "failed"}
-          />
+            disabled={inHeadset || status === "failed"}
+            onLost={challenge.onLost}
+          >
+            <div
+              ref={box}
+              tabIndex={0}
+              role="application"
+              aria-label={tr("3D mouth model", "نموذج الفم ثلاثي الأبعاد")}
+              aria-describedby="mouth-help"
+              onKeyDown={onKey}
+              dir="ltr"
+              className="relative h-[22rem] w-full overflow-hidden rounded-lg bg-muted focus-visible:outline-2 focus-visible:outline-primary sm:h-[30rem]"
+              hidden={status === "failed"}
+            />
+          </HandStage>
+          {copy !== null && (
+            <div
+              role="group"
+              aria-label={tr("Inspection copy", "نسخة الفحص")}
+              className="mt-3 grid gap-2 rounded-lg border-2 border-primary p-3"
+            >
+              <p className="text-sm font-semibold">
+                {tr(
+                  `Inspection copy of ${copy}. The original stays in its arch; this is not an extraction.`,
+                  `نسخة فحص من السن ${copy}. السن الأصلي باقٍ في قوسه؛ وهذا ليس خلعًا.`,
+                )}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {(["move", "rotate"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={copyDrag === mode}
+                    className={copyDrag === mode ? "primary-button !mt-0" : small}
+                    onClick={() => setCopyDrag(mode)}
+                  >
+                    {mode === "move"
+                      ? tr("Drag moves it", "السحب ينقلها")
+                      : tr("Drag rotates it", "السحب يدوّرها")}
+                  </button>
+                ))}
+                {turns.map(([icon, label, x, y, z]) => (
+                  <button
+                    key={icon}
+                    type="button"
+                    className={small}
+                    aria-label={label}
+                    onClick={() => scene.current?.turnCopy(x, y, z)}
+                  >
+                    {icon}
+                  </button>
+                ))}
+                <button type="button" className={small} onClick={() => setCopy(null)}>
+                  {tr("Remove copy", "أزل النسخة")}
+                </button>
+              </div>
+            </div>
+          )}
           <div className="mt-3 grid gap-2" hidden={status !== "ready"}>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={small} onClick={() => scene.current?.zoom(0.85)}>
@@ -326,6 +499,11 @@ export function MouthLab({
               <button type="button" className={small} onClick={() => scene.current?.zoom(1.18)}>
                 <ZoomOut size={15} /> {tr("Zoom out", "تصغير")}
               </button>
+              {!practising && (
+                <button type="button" className={small} onClick={inspectCopy}>
+                  {tr("Inspect a copy", "افحص نسخة")}
+                </button>
+              )}
               {run && practising ? (
                 <button
                   type="button"
@@ -382,6 +560,13 @@ export function MouthLab({
               </>
             )}
           </div>
+          {!practising && (
+            <Headset
+              scene={() => scene.current}
+              ready={status === "ready"}
+              onSession={setInHeadset}
+            />
+          )}
           <p role="status" className="mt-3 text-sm font-medium" data-testid="mouth-message">
             {message}
           </p>
@@ -541,6 +726,8 @@ export function MouthLab({
             </section>
           )}
 
+          {!practising && <Challenge challenge={challenge} />}
+
           <InstrumentTray
             held={{ mirror: mirror !== null, explorer }}
             onToggle={toggle}
@@ -609,8 +796,8 @@ export function MouthLab({
 
       <p className="muted text-xs">
         {tr(
-          "Simplified, computer-made teeth and soft tissues with approximate shapes and sizes; not a scan and not clinically validated. No force feedback and no headset. The mirror is a true flat reflection of this model. Caries removal is available only in the separate molar exercise. Awaiting review by a qualified dental educator.",
-          "أسنان وأنسجة رخوة مبسّطة مولّدة بالحاسوب بأشكال وأحجام تقريبية؛ ليست مسحًا ولم تُعتمد سريريًا. لا توجد استجابة لمسية ولا نظارة. المرآة انعكاس مستوٍ حقيقي لهذا النموذج. إزالة التسوس متاحة فقط في تمرين الضرس المنفصل. بانتظار مراجعة مدرّس أسنان مؤهل.",
+          "Simplified, computer-made teeth and soft tissues with approximate shapes and sizes; not a scan and not clinically validated. No force feedback. The mirror is a true flat reflection of this model. Caries removal is available only in the separate molar exercise. Awaiting review by a qualified dental educator.",
+          "أسنان وأنسجة رخوة مبسّطة مولّدة بالحاسوب بأشكال وأحجام تقريبية؛ ليست مسحًا ولم تُعتمد سريريًا. لا توجد استجابة لمسية. المرآة انعكاس مستوٍ حقيقي لهذا النموذج. إزالة التسوس متاحة فقط في تمرين الضرس المنفصل. بانتظار مراجعة مدرّس أسنان مؤهل.",
         )}
       </p>
     </div>

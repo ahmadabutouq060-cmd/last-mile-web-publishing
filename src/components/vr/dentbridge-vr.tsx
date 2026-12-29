@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { SIMPLIFICATIONS, STRUCTURE_TEXT, type Both } from "@/lib/vr/content";
+import { INSTRUMENTS, SIMPLIFICATIONS, STRUCTURE_TEXT, type Both } from "@/lib/vr/content";
 import {
   EMPTY_PROGRESS,
   clearProgress,
@@ -21,6 +21,8 @@ import {
   saveSkills,
   type Skills,
 } from "@/lib/mouth/progress";
+import type { HandTarget } from "@/lib/interaction/input";
+import { HandStage, type HudItem } from "./hand-stage";
 import { MouthLab } from "./mouth/mouth-lab";
 import { SkillMap } from "./mouth/skill-map";
 import { VrAssessment } from "./vr-assessment";
@@ -111,6 +113,8 @@ export function DentbridgeVr({ owner }: { owner: string }) {
   const [attempt, setAttempt] = useState(0);
   const field = useRef<LesionField>(null);
   field.current ??= new LesionField();
+  /** What a camera-hand pinch does on the molar: turn it, or work on it. */
+  const [handMode, setHandMode] = useState<"inspect" | "use">("inspect");
   const box = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
 
@@ -328,8 +332,54 @@ export function DentbridgeVr({ owner }: { owner: string }) {
     setInstrument(null);
     setCutaway(false);
     setCursor({ x: -0.3, z: 0 });
+    setHandMode("inspect");
     redraw();
   }
+
+  function inspected() {
+    stageNow.current = "find";
+    setStage("find");
+    setCutaway(false);
+  }
+
+  useEffect(() => {
+    scene.current?.setHandMode(handMode);
+  }, [handMode, status]);
+
+  const hand: HandTarget = {
+    aim: (at) => scene.current?.hand.aim(at) ?? null,
+    grab: (at) => scene.current?.hand.grab(at),
+    move: (at, twist) => scene.current?.hand.move(at, twist),
+    release: () => scene.current?.hand.release(),
+    cancel: () => scene.current?.hand.cancel(),
+  };
+  const choosing = stage === "select" || stage === "treat";
+  const hud: HudItem[] = [
+    {
+      id: "inspect",
+      label: tr("Inspect", "فحص"),
+      active: handMode === "inspect",
+      run: () => setHandMode("inspect"),
+    },
+    {
+      id: "use",
+      label: tr("Use tool", "استخدم الأداة"),
+      active: handMode === "use",
+      run: () => setHandMode("use"),
+    },
+    ...(stage === "inspect"
+      ? [{ id: "inspected", label: tr("I have inspected", "فحصت السن"), run: inspected }]
+      : []),
+    ...(choosing
+      ? (["bur", "excavator"] as const).map((id) => ({
+          id,
+          label: say(INSTRUMENTS[id].name),
+          active: instrument === id,
+          run: () => chooseInstrument(id),
+        }))
+      : []),
+    { id: "reset", label: tr("Reset", "إعادة ضبط"), run: resetExercise },
+  ];
 
   const presets: [Preset, string][] = [
     ["angled", tr("Angled", "مائل")],
@@ -353,8 +403,8 @@ export function DentbridgeVr({ owner }: { owner: string }) {
     <div className="grid gap-5">
       <p className="info-banner !my-0">
         {tr(
-          "An interactive 3D simulation on your screen for learning. It is not headset virtual reality and not clinical guidance. Progress is saved in this browser only; it does not sync with your DENTBRIDGE account.",
-          "محاكاة تفاعلية ثلاثية الأبعاد على الشاشة للتعلّم. ليست واقعًا افتراضيًا بنظارة وليست توجيهًا سريريًا. يُحفظ التقدّم في هذا المتصفح فقط ولا يتزامن مع حسابك في DENTBRIDGE.",
+          "An interactive 3D simulation for learning, on screen, with optional camera-hand control and, for the full mouth, a VR headset. It is not clinical guidance. Progress is saved in this browser only; it does not sync with your DENTBRIDGE account.",
+          "محاكاة تفاعلية ثلاثية الأبعاد للتعلّم على الشاشة، مع تحكم اختياري باليد عبر الكاميرا، ونظارة واقع افتراضي للفم الكامل. ليست توجيهًا سريريًا. يُحفظ التقدّم في هذا المتصفح فقط ولا يتزامن مع حسابك في DENTBRIDGE.",
         )}
       </p>
       <div className="flex flex-wrap gap-2" role="group" aria-label={tr("Activity", "النشاط")}>
@@ -417,17 +467,24 @@ export function DentbridgeVr({ owner }: { owner: string }) {
               </p>
             )
           )}
-          <div
-            ref={box}
-            tabIndex={0}
-            role="application"
-            aria-label={tr("3D molar model", "نموذج الضرس ثلاثي الأبعاد")}
-            aria-describedby="vr-help"
-            onKeyDown={onKey}
-            dir="ltr"
-            className="relative h-[26rem] w-full overflow-hidden rounded-lg bg-muted focus-visible:outline-2 focus-visible:outline-primary"
+          <HandStage
+            target={hand}
+            hud={hud}
+            disabled={tab !== "exercise" || status === "failed"}
+            offered={tab === "exercise"}
             hidden={status === "failed"}
-          />
+          >
+            <div
+              ref={box}
+              tabIndex={0}
+              role="application"
+              aria-label={tr("3D molar model", "نموذج الضرس ثلاثي الأبعاد")}
+              aria-describedby="vr-help"
+              onKeyDown={onKey}
+              dir="ltr"
+              className="relative h-[26rem] w-full overflow-hidden rounded-lg bg-muted focus-visible:outline-2 focus-visible:outline-primary"
+            />
+          </HandStage>
           <div className="mt-3 grid gap-2" hidden={status !== "ready"}>
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -511,11 +568,7 @@ export function DentbridgeVr({ owner }: { owner: string }) {
               percent={percent}
               feedback={feedback && FEEDBACK[feedback]}
               tally={tally.current}
-              onInspected={() => {
-                stageNow.current = "find";
-                setStage("find");
-                setCutaway(false);
-              }}
+              onInspected={inspected}
               onInstrument={chooseInstrument}
               onReview={() => setCutaway(true)}
               onReset={resetExercise}
