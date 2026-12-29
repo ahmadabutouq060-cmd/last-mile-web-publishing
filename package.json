@@ -13,6 +13,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
+    "audit:deps": "npx --yes bun audit --audit-level=high",
     "format": "prettier --write .",
     "format:check": "node scripts/format-source.mjs --check",
     "test": "vitest run",
@@ -21,7 +22,9 @@
   "overrides": {
     "rolldown": "1.2.1",
     "shell-quote": ">=1.11.0",
-    "cross-spawn": "7.1.2"
+    "cross-spawn": "7.1.2",
+    "tar": "^8.2.1",
+    "parse5": "^8.1.1"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

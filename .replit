@@ -45,6 +45,10 @@ args = "test"
 task = "workflow.run"
 args = "lockfile"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "audit"
+
 [[workflows.workflow]]
 name = "Start application"
 author = "agent"
@@ -108,6 +112,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "node scripts/check-lockfile.mjs"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "audit"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run audit:deps"
 
 [workflows.workflow.metadata]
 isValidation = true
