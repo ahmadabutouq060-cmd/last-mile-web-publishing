@@ -136,6 +136,45 @@ export async function listCourseMaterials(ctx: Ctx): Promise<CourseMaterialSumma
   }));
 }
 
+/*
+ * Some projects created source_passages before page_number existed. There the order is kept in the
+ * text column page_or_slide, zero-padded so that it sorts numerically.
+ */
+export async function insertPassages(
+  materialId: string,
+  chunks: ReturnType<typeof chunkMaterialText>,
+) {
+  const rows = chunks.map(({ excerpt, checksum }) => ({
+    material_id: materialId,
+    excerpt,
+    checksum,
+  }));
+  const { error } = await extTable(admin, "source_passages").insert(
+    rows.map((row, i) => ({ ...row, page_number: chunks[i]!.page_number })),
+  );
+  // PGRST204: PostgREST does not know the column being written.
+  if (error?.code !== "PGRST204") return error;
+  const retry = await extTable(admin, "source_passages").insert(
+    rows.map((row, i) => ({
+      ...row,
+      page_or_slide: String(chunks[i]!.page_number).padStart(4, "0"),
+    })),
+  );
+  return retry.error;
+}
+
+export async function readPassages(ctx: Ctx, materialId: string) {
+  const read = (order: "page_number" | "page_or_slide") =>
+    extTable(ctx.supabase, "source_passages")
+      .select(`id,excerpt,${order}`)
+      .eq("material_id", materialId)
+      .order(order, { ascending: true })
+      .limit(20);
+  const result = await read("page_number");
+  // 42703: undefined column.
+  return result.error?.code === "42703" ? read("page_or_slide") : result;
+}
+
 export async function registerCourseMaterial(
   ctx: Ctx,
   input: {
@@ -180,15 +219,12 @@ export async function registerCourseMaterial(
 
   const chunks = chunkMaterialText(input.extractedText);
   if (chunks.length) {
-    const { error: passError } = await extTable(admin, "source_passages").insert(
-      chunks.map((c) => ({
-        material_id: material.id,
-        excerpt: c.excerpt,
-        page_number: c.page_number,
-        checksum: c.checksum,
-      })),
-    );
-    if (passError) throw new Error("Could not store extracted source passages.");
+    const passError = await insertPassages(material.id, chunks);
+    if (passError) {
+      // A material without passages would be "reused" forever by the checksum check above.
+      await extTable(admin, "course_materials").delete().eq("id", material.id);
+      throw new Error("Could not store extracted source passages.");
+    }
   }
 
   const { error: jobError } = await extTable(admin, "material_extraction_jobs").insert({
@@ -245,11 +281,7 @@ export async function generateCaseFromMaterial(
     .maybeSingle();
   if (matError || !material) throw new Error("Course material not found in your university.");
 
-  const { data: passages, error: passError } = await extTable(ctx.supabase, "source_passages")
-    .select("id,excerpt,page_number")
-    .eq("material_id", input.materialId)
-    .order("page_number", { ascending: true })
-    .limit(20);
+  const { data: passages, error: passError } = await readPassages(ctx, input.materialId);
   if (passError || !(passages ?? []).length) {
     throw new Error("No extracted source passages are available for this material.");
   }

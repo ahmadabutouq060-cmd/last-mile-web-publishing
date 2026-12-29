@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Uqp8haqJNt4JA8_v3csaO"
+uri = "file://reports/DENTBRIDGE_AUDIT_2026-12-29.md"
+type = "text"
+title = "DENTBRIDGE audit report"
+description = "Findings, fixes, untested areas and scores"
+logical_id = "309726ca-1f22-44cc-9d7f-703b1b797ea5"
+content_hash = "sha256:5ed03b2f276ac3f3885d80eda7a9e1c3bef7cc86ff632a4ef1efc942b3245acd"
+size = 6553
+mtime_ms = 1798535614971
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:e9480e5a-3659-4fcb-a8ee-7c2c22bd3a11/309726ca-1f22-44cc-9d7f-703b1b797ea5/1ae9ba18-c63b-4072-bfb6-cc6d646e7562"
+storage_version_token = "1798535617072572"
+content_type = "text/markdown"

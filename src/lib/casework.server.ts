@@ -237,8 +237,24 @@ export async function doctorDashboard(ctx: Ctx) {
   };
 }
 
+/**
+ * Projects without the private-notes migration have no clinician_case_review_notes function
+ * (PostgREST PGRST202). Only then, read the column with the same clinician and university checks.
+ */
+export async function reviewNotesFor(ctx: Ctx, caseId: string, universityId: string) {
+  const result = await ctx.supabase.rpc("clinician_case_review_notes", { case_uuid: caseId });
+  if (result.error?.code !== "PGRST202") return result;
+  return admin
+    .from("clinical_cases")
+    .select("review_comments")
+    .eq("id", caseId)
+    .eq("university_id", universityId)
+    .maybeSingle()
+    .then(({ data, error }) => ({ data: data?.review_comments ?? "", error }));
+}
+
 export async function caseEditor(ctx: Ctx, id: string) {
-  await requireClinician(ctx);
+  const university = await requireClinician(ctx);
   const [c, facts, keys, exams, approvals, reviewNotes] = await Promise.all([
     ctx.supabase
       .from("clinical_cases")
@@ -256,7 +272,7 @@ export async function caseEditor(ctx: Ctx, id: string) {
       .eq("case_id", id)
       .order("created_at", { ascending: false })
       .limit(40),
-    ctx.supabase.rpc("clinician_case_review_notes", { case_uuid: id }),
+    reviewNotesFor(ctx, id, university),
   ]);
   if (c.error || !c.data || !facts.data || !keys.data || exams.error || reviewNotes.error)
     throw new Error("Case not found in your university.");
