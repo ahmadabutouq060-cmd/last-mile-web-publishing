@@ -2,7 +2,7 @@ run = "npm run dev -- --host 0.0.0.0 --port 3000"
 modules = ["nodejs-24"]
 
 [deployment]
-build = ["sh", "-c", "npx --yes bun install --frozen-lockfile && npm run build:replit"]
+build = ["sh", "-c", "npx --yes bun install --frozen-lockfile && npm run lint -- --quiet && npx tsc --noEmit -p . && npm run build:replit"]
 run = ["sh", "-c", "HOST=0.0.0.0 npm start"]
 deploymentTarget = "autoscale"
 
