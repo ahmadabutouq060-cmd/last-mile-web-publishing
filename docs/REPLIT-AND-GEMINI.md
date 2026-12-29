@@ -12,6 +12,21 @@ development command and a production Node build. Install with the committed Bun 
 and start with `npm start`. The built server entry is `.output/server/index.mjs`.
 Set HOST to `0.0.0.0` and PORT to the platform's assigned port.
 
+Run unit tests with a command-local provider override so the gateway mocks do not
+inherit the live Gemini setting from Replit Secrets:
+
+```sh
+AI_PROVIDER=lovable npm test
+npx tsc --noEmit
+npm run lint -- --quiet
+npm run build:replit
+```
+
+This override applies only to that test command. Keep the app's `AI_PROVIDER=gemini`
+Secret unchanged. The direct-provider unit tests mock their own Gemini requests.
+Replit's generated `.cache/` directory is excluded from Git and ESLint; its
+workspace-generated `.local/` tools are also excluded from ESLint.
+
 Configure Secrets using `.env.example`. The ASU deployment needs:
 
 - `VITE_SUPABASE_URL` and `SUPABASE_URL` both set to `https://kznzkzoaptslgjzaccqj.supabase.co`.
