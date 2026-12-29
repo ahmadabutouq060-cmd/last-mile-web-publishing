@@ -13,6 +13,7 @@ import { cloudBuildDefines } from "./src/lib/cloud-build-config";
 
 const deployToNetlify = process.env["DENTBRIDGE_DEPLOY_TARGET"] === "netlify";
 const deployToNode = process.env["DENTBRIDGE_DEPLOY_TARGET"] === "node";
+const replitDevDomain = process.env["REPLIT_DEV_DOMAIN"];
 // Netlify's plugin installs Node runtime globals when imported. Load it only for
 // that deployment target, never while Lovable evaluates this config for preview.
 const deploymentPlugins = deployToNetlify
@@ -37,6 +38,8 @@ export default defineConfig({
         : {}),
   vite: {
     server: {
+      // Trust only the exact hostname assigned to this Replit development instance.
+      ...(replitDevDomain ? { allowedHosts: [replitDevDomain] } : {}),
       fs: {
         // Replit development previews must not serve the reproducible answer-key fixtures.
         deny: [
