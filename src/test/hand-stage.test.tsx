@@ -7,6 +7,8 @@ const camera = vi.hoisted(() => ({
   frame: null as ((hand: Landmark[] | null, time: number, aspect: number) => void) | null,
   signal: null as AbortSignal | null,
   problem: null as string | null,
+  /** Holds the model back until the test lets it arrive or fail. */
+  wait: null as Promise<void> | null,
 }));
 vi.mock("@/lib/hand/tracker", () => ({
   startHandCamera: async (
@@ -19,6 +21,8 @@ vi.mock("@/lib/hand/tracker", () => ({
     if (camera.problem) throw Object.assign(new Error(), { problem: camera.problem });
     camera.frame = onFrame;
     camera.signal = signal;
+    onStage("loading");
+    await camera.wait;
     onStage("running");
   },
 }));
@@ -75,7 +79,7 @@ const toolUnderHand = (under: boolean) => {
 };
 
 beforeEach(() => {
-  camera.frame = camera.signal = camera.problem = null;
+  camera.frame = camera.signal = camera.problem = camera.wait = null;
   vi.clearAllMocks();
   // jsdom has no 2D drawing; the skeleton is checked in a real browser.
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
@@ -139,6 +143,38 @@ describe("camera hand on a 3D view", () => {
     fireEvent.click(screen.getByRole("button", { name: /Start camera/ }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/refused/));
     expect(screen.queryByRole("toolbar")).toBeNull();
+  });
+});
+
+describe("loading and failure messages", () => {
+  const press = () => fireEvent.click(screen.getByRole("button", { name: /Start camera/ }));
+
+  it("shows no error while the model is still loading, or once it has loaded", async () => {
+    let arrive!: () => void;
+    camera.wait = new Promise((resolve) => (arrive = resolve));
+    render(stage());
+    press();
+    await waitFor(() => expect(screen.getByText("Loading hand tracking…")).toBeTruthy());
+    expect(screen.queryByRole("alert")).toBeNull();
+    await act(async () => arrive());
+    expect(screen.getByRole("toolbar")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByText("Loading hand tracking…")).toBeNull();
+  });
+
+  it("keeps a real load failure on screen, and clears it on the next attempt", async () => {
+    let fail!: (error: unknown) => void;
+    camera.wait = new Promise((_, reject) => (fail = reject));
+    render(stage());
+    press();
+    await waitFor(() => expect(screen.getByText("Loading hand tracking…")).toBeTruthy());
+    await act(async () => fail(Object.assign(new Error(), { problem: "model" })));
+    expect(screen.getByRole("alert").textContent).toMatch(/could not load/);
+    expect(screen.queryByText("Loading hand tracking…")).toBeNull();
+    camera.wait = null;
+    press();
+    await waitFor(() => expect(screen.getByRole("toolbar")).toBeTruthy());
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
 

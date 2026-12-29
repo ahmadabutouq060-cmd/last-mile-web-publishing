@@ -14,7 +14,8 @@ export type HudItem = {
   run: () => void;
 };
 
-type Status = "off" | "starting" | "model" | "on" | CameraProblem;
+/** "loading" is the step in progress; "model" is the problem of it having failed. */
+type Status = "off" | "starting" | "loading" | "on" | CameraProblem;
 
 const PROBLEMS: Record<CameraProblem, Both> = {
   insecure: [
@@ -187,6 +188,8 @@ export function HandStage({
     document.addEventListener("visibilitychange", drop);
 
     function fail(problem: CameraProblem) {
+      // A run that was already stopped has nothing to report.
+      if (abort.signal.aborted) return;
       drop();
       abort.abort();
       setStatus(problem);
@@ -204,7 +207,7 @@ export function HandStage({
           },
           fail,
           abort.signal,
-          (stage) => !abort.signal.aborted && setStatus(stage === "model" ? "model" : "on"),
+          (stage) => !abort.signal.aborted && setStatus(stage === "loading" ? "loading" : "on"),
         ),
       )
       .catch((error: unknown) => {
@@ -221,7 +224,7 @@ export function HandStage({
       latest.current.target.cancel();
       if (mark) mark.hidden = true;
       if (picture) drawHand(picture, null, false);
-      setStatus((now) => (now === "on" || now === "starting" || now === "model" ? "off" : now));
+      setStatus((now) => (now === "on" || now === "starting" || now === "loading" ? "off" : now));
     };
   }, [wanted]);
 
@@ -255,7 +258,7 @@ export function HandStage({
           </div>
           <p role="status" className="muted text-xs" hidden={!offered}>
             {status === "starting" && tr("Waiting for the camera…", "بانتظار الكاميرا…")}
-            {status === "model" && tr("Loading hand tracking…", "جارٍ تحميل تتبّع اليد…")}
+            {status === "loading" && tr("Loading hand tracking…", "جارٍ تحميل تتبّع اليد…")}
             {on &&
               tr(
                 "Point with your index finger. Pinch thumb and index to press or hold; open your hand to let go. Movement is approximate and on the screen plane only.",

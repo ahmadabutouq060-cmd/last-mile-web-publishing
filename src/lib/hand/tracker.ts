@@ -55,7 +55,7 @@ export async function startHandCamera(
   onFrame: HandFrame,
   onProblem: (problem: CameraProblem) => void,
   signal: AbortSignal,
-  onStage?: (stage: "model" | "running") => void,
+  onStage?: (stage: "loading" | "running") => void,
 ) {
   if (!window.isSecureContext) throw new CameraError("insecure");
   if (!navigator.mediaDevices?.getUserMedia) throw new CameraError("unsupported");
@@ -96,7 +96,7 @@ export async function startHandCamera(
   try {
     video.srcObject = stream;
     await video.play();
-    onStage?.("model");
+    onStage?.("loading");
     const made = await load();
     if (signal.aborted) {
       made.close();
