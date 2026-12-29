@@ -1,8 +1,8 @@
 // Builds the app as the Replit deployment does, starts it with `npm start` on a free
-// port and checks that the home page and its scripts and styles load. It then opens the home
-// and sign-in screens in Chromium, and signs in as a stand-in student, doctor and admin to open
-// each dashboard. Any browser error fails the check. Last, it checks that the build can reach
-// its sign-in and data service.
+// port and checks that the home page and its scripts and styles load. It then opens the home,
+// sign-in, password reset, privacy, terms and support screens in Chromium, and signs in as a
+// stand-in student, doctor and admin to open each dashboard. Any browser error fails the check.
+// Last, it checks that the build can reach its sign-in and data service.
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { readdirSync, readFileSync } from "node:fs";
@@ -191,12 +191,16 @@ async function openBrowserContext(browser, url, functionNames, standIn) {
 // must also respond to a click that only works once that code is running.
 async function checkPublicScreens(browser, url, functionNames) {
   const { page, checkScreen } = await openBrowserContext(browser, url, functionNames);
-  await checkScreen("home", "/", async () => {
-    await page.getByRole("heading", { level: 1, name: /Take the history/ }).waitFor();
+  async function switchLanguageAndBack() {
     await page.getByRole("button", { name: "Switch to Arabic" }).click();
     await page.locator('html[dir="rtl"]').waitFor();
     await page.getByRole("button", { name: "التبديل إلى الإنجليزية" }).click();
     await page.locator('html[dir="ltr"]').waitFor();
+  }
+
+  await checkScreen("home", "/", async () => {
+    await page.getByRole("heading", { level: 1, name: /Take the history/ }).waitFor();
+    await switchLanguageAndBack();
   });
   await checkScreen("sign-in", "/login", async () => {
     await page.getByRole("heading", { name: "Welcome to DENTBRIDGE" }).waitFor();
@@ -205,6 +209,26 @@ async function checkPublicScreens(browser, url, functionNames) {
     await page.getByRole("button", { name: "Create student account" }).click();
     await page.getByRole("button", { name: "Back to sign in" }).waitFor();
   });
+  // This screen has no control to click, so it must apply a saved language, which only
+  // running browser code can do.
+  await checkScreen("password reset", "/reset-password", async () => {
+    await page.getByRole("heading", { level: 1, name: "Choose a new password" }).waitFor();
+    await page.getByRole("link", { name: "Back to sign in" }).waitFor();
+    await page.evaluate(() => localStorage.setItem("dentbridge-lang", "ar"));
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("heading", { level: 1, name: "اختر كلمة مرور جديدة" }).waitFor();
+    await page.evaluate(() => localStorage.setItem("dentbridge-lang", "en"));
+  });
+  for (const [name, path, heading] of [
+    ["privacy", "/privacy", "Your data in DENTBRIDGE"],
+    ["terms", "/terms", "Learn with clear boundaries"],
+    ["support", "/support", "Help and feedback"],
+  ]) {
+    await checkScreen(name, path, async () => {
+      await page.getByRole("heading", { level: 1, name: heading }).waitFor();
+      await switchLanguageAndBack();
+    });
+  }
 }
 
 // Signs in through the form, then reloads the dashboard as a returning user would.
@@ -271,7 +295,7 @@ try {
   const count = await checkPublishedApp(`http://${host}:${port}/`, server);
   console.log(`The built server served the home page and ${count} scripts and styles.`);
   await checkInBrowser(`http://${host}:${port}/`);
-  console.log("PASS: the home, sign-in and dashboard screens work in a browser with no errors.");
+  console.log("PASS: the home, sign-in, public and dashboard screens work with no browser errors.");
   const assets = join(root, ".output/public/assets");
   await checkBackendConnection(browserSettings(assets), env);
   console.log("PASS: the build and server settings reach the sign-in and data service.");
