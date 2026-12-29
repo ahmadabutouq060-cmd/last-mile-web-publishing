@@ -18,8 +18,15 @@ export async function isSuperAdmin(ctx: Ctx) {
 }
 /** Suspended accounts keep their records but cannot use the app. */
 export async function assertActive(userId: string) {
-  const { data } = await admin.from("profiles").select("status").eq("id", userId).maybeSingle();
-  if (data?.status === "suspended")
+  const { data, error } = await admin
+    .from("profiles")
+    .select("status")
+    .eq("id", userId)
+    .maybeSingle();
+  // Fail closed: an unreadable or missing profile must not pass as an active account.
+  if (error || !data)
+    throw new Error("Your account status could not be confirmed. Please try again.");
+  if (data.status === "suspended")
     throw new Error("This account is suspended. Contact your administrator.");
 }
 export async function requireClinician(ctx: Ctx) {

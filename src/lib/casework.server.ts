@@ -23,6 +23,7 @@ import {
   PERSONALITY_TYPES,
   RUBRIC_KEYS,
   adjustReport,
+  caseDraftSchema,
   casePayloadSchema,
   combinedDiagnosis,
   mediaPathAllowed,
@@ -281,7 +282,8 @@ export async function caseEditor(ctx: Ctx, id: string) {
     ? await admin.from("profiles").select("id,display_name,email").in("id", doctorIds)
     : { data: [] };
   const rubric = rubricSchema.safeParse(keys.data.rubric);
-  const payload: CasePayload = casePayloadSchema.parse({
+  // Tolerant on purpose: an unfinished draft must open so that the doctor can complete it.
+  const payload: CasePayload = caseDraftSchema.parse({
     title: c.data.title,
     title_ar: c.data.title_ar,
     specialty: c.data.specialty,
@@ -407,7 +409,12 @@ export async function transitionCase(
   await requireClinician(ctx);
   if (input.action === "approve" || input.action === "publish") {
     const editor = await caseEditor(ctx, input.id);
-    const problems = publicationProblems(editor.payload);
+    const complete = casePayloadSchema.safeParse(editor.payload);
+    if (!complete.success)
+      throw new Error(
+        "Complete the case and save it first: a publishable case needs at least 5 patient facts and 1 examination.",
+      );
+    const problems = publicationProblems(complete.data);
     if (problems.length) throw new Error(problems.join(" "));
   }
   const { data, error } = await ctx.supabase.rpc("transition_clinical_case", {
@@ -595,6 +602,11 @@ export async function generatePatientPortrait(
   input: { age: number; sex: "male" | "female" },
 ) {
   const universityId = await requireClinician(ctx);
+  // Image generation has no reviewed free tier here, so no other provider is contacted.
+  if ((process.env["AI_PROVIDER"] || "lovable") !== "lovable")
+    throw new AiError(
+      "AI portrait generation is not available on this site. Upload a fictional portrait instead; existing portraits are kept / توليد الصور غير متاح في هذا الموقع. ارفع صورة افتراضية بدلًا من ذلك؛ الصور الحالية محفوظة.",
+    );
   let encoded: string | undefined;
   try {
     const image = await generateImage({

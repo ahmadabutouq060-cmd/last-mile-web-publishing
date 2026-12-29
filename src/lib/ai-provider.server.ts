@@ -28,13 +28,30 @@ function contentParts(content: unknown): Part[] {
   });
 }
 
+/** The configured provider. Anything unrecognised is refused rather than sent somewhere else. */
+export function aiProvider(): "lovable" | "gemini" {
+  const provider = process.env["AI_PROVIDER"] || "lovable";
+  if (provider !== "lovable" && provider !== "gemini")
+    throw new ConfigurationError("Unknown AI_PROVIDER setting.");
+  return provider;
+}
+
+/** The Gemini credential, released only after the owner's free-tier confirmation. */
+export function geminiKey(): string {
+  const key = process.env["GEMINI_API_KEY"];
+  if (!key) throw new ConfigurationError("GEMINI_API_KEY is missing from the server environment.");
+  // This acknowledgement records the owner's billing check. Google controls the actual tier.
+  if (process.env["GEMINI_FREE_TIER_CONFIRMED"] !== "true")
+    throw new ConfigurationError("Confirm the Google project's free tier before enabling Gemini.");
+  return key;
+}
+
 /** Server-only provider routing. Failed Gemini requests never switch to a paid provider. */
 export async function streamResponse(
   request: Request,
   options?: Options,
 ): Promise<AsyncIterable<TextEvent>> {
-  const provider = process.env["AI_PROVIDER"] || "lovable";
-  if (provider === "lovable") {
+  if (aiProvider() === "lovable") {
     const stream = await lovableResponse(request, options);
     return (async function* () {
       for await (const event of stream) {
@@ -45,12 +62,7 @@ export async function streamResponse(
       }
     })();
   }
-  if (provider !== "gemini") throw new ConfigurationError("Unknown AI_PROVIDER setting.");
-  const key = process.env["GEMINI_API_KEY"];
-  if (!key) throw new ConfigurationError("GEMINI_API_KEY is missing from the server environment.");
-  // This acknowledgement records the owner's billing check. Google controls the actual tier.
-  if (process.env["GEMINI_FREE_TIER_CONFIRMED"] !== "true")
-    throw new ConfigurationError("Confirm the Google project's free tier before enabling Gemini.");
+  const key = geminiKey();
   const model = process.env["GEMINI_MODEL"] || "gemini-3.5-flash-lite";
   if (model !== "gemini-3.5-flash-lite")
     throw new ConfigurationError(

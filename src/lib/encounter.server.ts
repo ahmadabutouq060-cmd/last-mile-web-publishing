@@ -12,6 +12,7 @@ import {
   speak,
   transcribe,
 } from "./clinical-ai.server";
+import { withRequestLimit } from "./request-limits.server";
 import {
   EXAM_CATALOG,
   type AssessmentReport,
@@ -409,7 +410,11 @@ export async function compareEncounterAttempts(
   });
 }
 
-export async function sendMessage(ctx: Ctx, input: { id: string; question: string }) {
+export function sendMessage(ctx: Ctx, input: { id: string; question: string }) {
+  return withRequestLimit("patient", ctx.userId, () => answerQuestion(ctx, input));
+}
+
+async function answerQuestion(ctx: Ctx, input: { id: string; question: string }) {
   const encounter = await ownedEncounter(ctx, input.id);
   if (encounter.status !== "Active") throw new Error("The interview has ended for this attempt.");
   if (await closeIfExamOver(encounter)) throw new Error(EXAM_OVER);
@@ -533,7 +538,11 @@ export async function requestExamination(ctx: Ctx, input: { id: string; examinat
 }
 
 /** Guided learning only. The guide is a separate tutor that is never given the diagnosis, the answer key or any result the student has not seen. */
-export async function requestHint(ctx: Ctx, input: { id: string; question: string }) {
+export function requestHint(ctx: Ctx, input: { id: string; question: string }) {
+  return withRequestLimit("hint", ctx.userId, () => giveHint(ctx, input));
+}
+
+async function giveHint(ctx: Ctx, input: { id: string; question: string }) {
   const encounter = await ownedEncounter(ctx, input.id);
   if (asMode(encounter.mode) !== "Guided")
     throw new Error("Hints are only available in Guided learning.");
@@ -1027,7 +1036,11 @@ async function assess(encounter: EncounterRow, submission: Submission): Promise<
   };
 }
 
-export async function speakMessage(ctx: Ctx, input: { id: string; messageId: string }) {
+export function speakMessage(ctx: Ctx, input: { id: string; messageId: string }) {
+  return withRequestLimit("speak", ctx.userId, () => voiceMessage(ctx, input));
+}
+
+async function voiceMessage(ctx: Ctx, input: { id: string; messageId: string }) {
   const { data: message } = await ctx.supabase
     .from("encounter_messages")
     .select("content,role,encounter_id")
@@ -1053,12 +1066,12 @@ export async function speakMessage(ctx: Ctx, input: { id: string; messageId: str
   );
 }
 
-export async function transcribeVoice(file: Blob, lang: Lang) {
+export async function transcribeVoice(file: Blob, lang: Lang, userId: string) {
   if (file.size < 1024)
     throw new Error("That recording was too short. Hold the button and speak, then try again.");
   if (file.size > 8 * 1024 * 1024)
     throw new Error("That recording is too long. Keep each question under a minute.");
-  const text = await transcribe(file, lang);
+  const text = await withRequestLimit("transcribe", userId, () => transcribe(file, lang));
   if (!text) throw new Error("No speech was heard. Please try again.");
   return { text: text.slice(0, 1500) };
 }

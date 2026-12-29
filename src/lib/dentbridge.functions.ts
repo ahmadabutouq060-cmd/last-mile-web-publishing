@@ -173,7 +173,9 @@ export const transcribeVoice = createServerFn({ method: "POST" })
       );
     return { file, lang: lang.parse(input.get("lang")) };
   })
-  .handler(({ data }) => recoverable(() => encounters.transcribeVoice(data.file, data.lang)));
+  .handler(({ data, context }) =>
+    recoverable(() => encounters.transcribeVoice(data.file, data.lang, context.userId)),
+  );
 
 /* Doctor */
 export const getDoctorDashboard = createServerFn({ method: "GET" })

@@ -294,7 +294,21 @@ export function CaseEditor({
   const parsed = casePayloadSchema.safeParse(normalized());
   const problems = parsed.success
     ? validateCasePayload(parsed.data)
-    : parsed.error.issues.slice(0, 6).map((i) => `${i.path.join(" › ")}: ${i.message}`);
+    : parsed.error.issues.slice(0, 6).map((i) => {
+        // The two gaps a generated draft normally has, said in words a clinician can act on.
+        const missing = i.code === "too_small" && i.path.length === 1 ? i.path[0] : null;
+        if (missing === "facts")
+          return tr(
+            `Add patient facts in the History tab: ${p.facts.length} of at least 5.`,
+            `أضف حقائق المريض في تبويب القصة: ${p.facts.length} من 5 على الأقل.`,
+          );
+        if (missing === "examinations")
+          return tr(
+            "Add at least one examination with its result in the Examinations tab.",
+            "أضف فحصًا واحدًا على الأقل مع نتيجته في تبويب الفحوص.",
+          );
+        return `${i.path.join(" › ")}: ${i.message}`;
+      });
 
   const publishProblems = parsed.success ? publicationProblems(parsed.data) : problems;
   const saveFn = useServerFn(saveCase);

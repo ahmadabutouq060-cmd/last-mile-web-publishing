@@ -312,7 +312,7 @@ export async function generateCaseFromMaterial(
       title_ar: draft.title_ar,
       specialty: input.specialty,
       difficulty: input.difficulty,
-      topic: material.original_filename,
+      topic: material.original_filename.slice(0, 80),
       case_type: "Simulated / Educational",
       summary: draft.summary,
       summary_ar: draft.summary_ar,

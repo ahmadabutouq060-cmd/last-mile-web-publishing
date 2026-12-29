@@ -289,6 +289,25 @@ export const casePayloadSchema = z.object({
 export type CasePayload = z.infer<typeof casePayloadSchema>;
 
 /**
+ * For opening a stored case in the editor. Drafts may be unfinished, so counts and lengths are not
+ * enforced here; saving, approving and publishing still require casePayloadSchema.
+ */
+export const caseDraftSchema = casePayloadSchema.extend({
+  title: z.string(),
+  title_ar: z.string().default(""),
+  topic: z.string().default(""),
+  summary: z.string().default(""),
+  summary_ar: z.string().default(""),
+  objectives: z.array(z.string()).default([]),
+  personality: z.string().default(""),
+  facts: z.array(factSchema).default([]),
+  examinations: z.array(examSchema).default([]),
+  differentials: z.array(z.string()).default([]),
+  reasoning: z.string().default(""),
+  treatment_plan: z.string().default(""),
+});
+
+/**
  * A case image is either an image bundled with the app or a private upload stored in the owning
  * university's own folder. Anything else (another university's folder, an outside address) is refused.
  */

@@ -8,7 +8,8 @@ import {
   PaymentRequiredError,
   RateLimitError,
 } from "@lovable.dev/ai-gateway";
-import { streamResponse } from "./ai-provider.server";
+import { aiProvider, streamResponse } from "./ai-provider.server";
+import { geminiEmbed, geminiSpeak, geminiTranscribe } from "./gemini-media.server";
 import { z } from "zod";
 import {
   bindEvidence,
@@ -36,7 +37,7 @@ export class AiError extends Error {}
 function explain(error: unknown): never {
   if (error instanceof ConfigurationError || error instanceof AuthenticationError)
     throw new AiError(
-      "The AI patient is not set up yet. Ask the project owner to enable Lovable AI, then try again. Your work is saved.",
+      "The AI service is not set up yet. Ask the project owner to check the AI settings, then try again. Your work is saved.",
     );
   if (error instanceof PaymentRequiredError)
     throw new AiError(
@@ -650,6 +651,8 @@ const STYLE: Record<string, string> = {
 
 export async function speak(text: string, voice: string, personalityType: string) {
   try {
+    const style = STYLE[personalityType] ?? STYLE["calm"]!;
+    if (aiProvider() === "gemini") return await geminiSpeak(text, voice, style);
     const audio = await generateSpeech({
       model: "google/gemini-3.8-flash-tts",
       contents: [
@@ -657,7 +660,7 @@ export async function speak(text: string, voice: string, personalityType: string
           role: "user",
           parts: [
             {
-              text: `Say ${STYLE[personalityType] ?? STYLE["calm"]}: "${text.replace(/"/g, "'")}"`,
+              text: `Say ${style}: "${text.replace(/"/g, "'")}"`,
             },
           ],
         },
@@ -679,6 +682,7 @@ export async function speak(text: string, voice: string, personalityType: string
 
 export async function transcribe(file: Blob, lang: Lang) {
   try {
+    if (aiProvider() === "gemini") return await geminiTranscribe(file, lang);
     const result = await transcribeAudio({ model: "openai/gpt-transcribe", file, language: lang });
     return (typeof result === "string" ? result : result.text).trim();
   } catch (error) {
@@ -693,6 +697,7 @@ export const SEARCH_MODEL = "google/gemini-embedding-2" as const;
 /** One vector per text, in order, for matching cases to a symptom description. */
 export async function embedTexts(texts: string[]): Promise<number[][]> {
   try {
+    if (aiProvider() === "gemini") return await geminiEmbed(texts);
     const result = await generateEmbeddings({ model: SEARCH_MODEL, input: texts });
     const vectors = [...result.data].sort((a, b) => a.index - b.index).map((d) => d.embedding);
     if (vectors.length !== texts.length || vectors.some((v) => !Array.isArray(v) || v.length === 0))
@@ -704,7 +709,7 @@ export async function embedTexts(texts: string[]): Promise<number[][]> {
     if (error instanceof AiError) throw error;
     if (error instanceof ConfigurationError || error instanceof AuthenticationError)
       throw new AiError(
-        "The case search is not set up yet. Ask the project owner to enable Lovable AI, then try again.",
+        "The case search is not set up yet. Ask the project owner to check the AI settings, then try again.",
       );
     if (error instanceof PaymentRequiredError)
       throw new AiError(
