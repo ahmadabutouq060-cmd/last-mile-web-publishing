@@ -1,12 +1,15 @@
 // Builds the app as the Replit deployment does, starts it with `npm start` on a free
 // port and checks that the home page and its scripts and styles load. It then opens the home
-// and sign-in screens in Chromium, where any browser error fails the check.
+// and sign-in screens in Chromium, where any browser error fails the check. Last, it checks
+// that the build can reach its sign-in and data service.
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:net";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
+import { browserSettings, checkBackendConnection } from "./check-backend-connection.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const host = "127.0.0.1";
@@ -173,6 +176,9 @@ try {
   console.log(`The built server served the home page and ${count} scripts and styles.`);
   await checkInBrowser(`http://${host}:${port}/`);
   console.log("PASS: the home and sign-in screens work in a browser with no errors.");
+  const assets = join(root, ".output/public/assets");
+  await checkBackendConnection(browserSettings(assets), env);
+  console.log("PASS: the build and server settings reach the sign-in and data service.");
 } catch (error) {
   console.error(`FAIL: ${error.message}`);
   process.exitCode = 1;
