@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
 import { browserSettings, checkBackendConnection } from "./check-backend-connection.mjs";
-import { roles } from "./verify-stand-ins.mjs";
+import { roles } from "./verify-stand-ins.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const host = "127.0.0.1";
