@@ -22,6 +22,8 @@ interface StandIn {
   account: Reply<"syncAccount">;
   replies: { [Name in keyof ServerFunctions]?: Reply<Name> };
   shows: string[];
+  // The role's other screens, opened after its dashboard.
+  screens: { name: string; path: string; shows: string[] }[];
 }
 
 const now = new Date().toISOString();
@@ -100,6 +102,218 @@ const helpRequest: Reply<"getMyHelpRequests">[number] = {
     },
   ],
 };
+
+const doctorDashboard: Reply<"getDoctorDashboard"> = {
+  cases: [
+    {
+      id: caseId,
+      title: caseTitle,
+      title_ar: "",
+      specialty: "Endodontics",
+      difficulty: "Intermediate",
+      status: "Under Review",
+      version: 1,
+      ai_generated: false,
+      updated_at: now,
+      patientName: "Stand-in Patient",
+      portrait: "",
+      readiness: {
+        ready: false,
+        blockerCount: 1,
+        blockers: ["Stand-in blocker"],
+        missing: ["other"],
+      },
+    },
+  ],
+  assessments: [
+    {
+      id: "assessment-1",
+      encounter_id: "encounter-1",
+      status: "Pending Review",
+      score: 55,
+      original_score: 55,
+      clinical_rating: null,
+      created_at: now,
+      title: caseTitle,
+      attempt: 1,
+      user_id: "stand-in-student",
+      student: "Sam Student",
+    },
+  ],
+  performance: [
+    {
+      student: "Sam Student",
+      attempts: 1,
+      total: 55,
+      best: 55,
+      latest: 55,
+      latestAt: now,
+      average: 55,
+    },
+  ],
+};
+
+const studentLearning: Reply<"getMyLearning"> = {
+  doctors: ["Dana Doctor"],
+  groups: [
+    {
+      id: "group-1",
+      name: "Stand-in clinical group",
+      description: "A made-up group",
+      doctors: ["Dana Doctor"],
+    },
+  ],
+  work: [
+    {
+      id: "assignment-1",
+      kind: "assignment",
+      title: "Stand-in assignment",
+      instructions: "Interview the patient before Friday.",
+      due_at: now,
+      created_at: earlier,
+      doctor: "Dana Doctor",
+      caseId,
+      caseTitle,
+      caseTitleAr: "",
+      done: false,
+    },
+  ],
+  feedback: [
+    {
+      id: "feedback-1",
+      body: "Stand-in feedback on your history taking",
+      created_at: now,
+      encounter_id: "encounter-1",
+      doctor: "Dana Doctor",
+    },
+  ],
+};
+
+const studentDetail: Reply<"getStudentDetail"> = {
+  student: {
+    id: "stand-in-student",
+    name: "Sam Student",
+    email: "student@stand-in.invalid",
+    academic_year: "4",
+  },
+  summary: {
+    completedCount: 1,
+    averageScore: 55,
+    bestScore: 55,
+    totalXp: 100,
+    level: { level: 2, title: "Learner", title_ar: "متعلّم", minXp: 100 },
+    improvementCount: 0,
+  },
+  encounters: [
+    {
+      id: "encounter-1",
+      case_id: caseId,
+      title: caseTitle,
+      status: "Completed",
+      mode: "Independent",
+      attempt: 1,
+      created_at: earlier,
+      completed_at: now,
+      score: 55,
+      review: "Pending Review",
+      rating: null,
+      clinical_rating: null,
+    },
+  ],
+  feedback: [
+    {
+      id: "feedback-1",
+      body: "Stand-in feedback on your history taking",
+      created_at: now,
+      encounter_id: "encounter-1",
+      mine: true,
+    },
+  ],
+};
+
+const universities: Reply<"listUniversities"> = [
+  {
+    id: universityId,
+    name: "Stand-in University",
+    join_code: "STANDIN1",
+    created_at: earlier,
+    members: 3,
+    cases: 1,
+  },
+];
+
+const auditEntry = {
+  id: "audit-1",
+  actor_id: "stand-in-super_admin",
+  actor: "Ada Admin",
+  action: "role.granted",
+  target_label: "doctor@stand-in.invalid",
+  notes: "Stand-in audit note",
+  created_at: now,
+};
+
+// A doctor's account, so that the doctor-only parts of the screen are shown too.
+const userDetail: Reply<"getUserDetail"> = {
+  profile: {
+    id: "stand-in-doctor",
+    email: "doctor@stand-in.invalid",
+    display_name: "Dana Doctor",
+    status: "active",
+    status_reason: "",
+    status_changed_at: null,
+    university_id: universityId,
+    university: "Stand-in University",
+    academic_year: "",
+    created_at: earlier,
+    last_login_at: now,
+  },
+  self: false,
+  roles: ["doctor"],
+  history: [
+    {
+      id: "history-1",
+      role: "doctor",
+      change: "granted",
+      actor_id: "stand-in-super_admin",
+      actor: "Ada Admin",
+      source: "super admin",
+      reason: "Stand-in role reason",
+      created_at: earlier,
+    },
+  ],
+  students: [{ id: "link-1", userId: "stand-in-student", name: "Sam Student", since: earlier }],
+  doctors: [
+    {
+      id: "link-2",
+      userId: "stand-in-supervisor",
+      name: "Stand-in Supervisor",
+      since: earlier,
+      ended_at: now,
+    },
+  ],
+  groups: [{ id: "group-1", name: "Stand-in clinical group", role: "doctor" }],
+  activity: {
+    encounters: 1,
+    completed: 1,
+    average: 55,
+    latest: [{ id: "encounter-1", title: caseTitle, status: "Completed", created_at: earlier }],
+  },
+  cases: [{ id: caseId, title: caseTitle, status: "Published", updated_at: now }],
+  logs: [auditEntry],
+  settings: {
+    specialties: "Endodontics",
+    can_view_all_students: false,
+    can_publish_cases: true,
+    can_review_assessments: true,
+  },
+};
+
+const person = (role: "student" | "doctor", name: string) => ({
+  id: `stand-in-${role}`,
+  name,
+  email: `${role}@stand-in.invalid`,
+  suspended: false,
+});
 
 const attempt = (
   id: string,
@@ -233,63 +447,27 @@ export const roles: StandIn[] = [
         },
       ],
       getMyHelpRequests: [helpRequest],
+      getMyLearning: studentLearning,
     },
     shows: ["Welcome back, Sam", caseTitle, "Stand-in daily challenge", helpQuestion],
+    screens: [
+      {
+        name: "student learning",
+        path: "/groups",
+        shows: [
+          "Stand-in clinical group",
+          "Stand-in assignment",
+          "Stand-in feedback on your history taking",
+        ],
+      },
+    ],
   },
   {
     role: "doctor",
     path: "/doctor",
     account: account("doctor", "Dana Doctor"),
     replies: {
-      getDoctorDashboard: {
-        cases: [
-          {
-            id: caseId,
-            title: caseTitle,
-            title_ar: "",
-            specialty: "Endodontics",
-            difficulty: "Intermediate",
-            status: "Under Review",
-            version: 1,
-            ai_generated: false,
-            updated_at: now,
-            patientName: "Stand-in Patient",
-            portrait: "",
-            readiness: {
-              ready: false,
-              blockerCount: 1,
-              blockers: ["Stand-in blocker"],
-              missing: ["other"],
-            },
-          },
-        ],
-        assessments: [
-          {
-            id: "assessment-1",
-            encounter_id: "encounter-1",
-            status: "Pending Review",
-            score: 55,
-            original_score: 55,
-            clinical_rating: null,
-            created_at: now,
-            title: caseTitle,
-            attempt: 1,
-            user_id: "stand-in-student",
-            student: "Sam Student",
-          },
-        ],
-        performance: [
-          {
-            student: "Sam Student",
-            attempts: 1,
-            total: 55,
-            best: 55,
-            latest: 55,
-            latestAt: now,
-            average: 55,
-          },
-        ],
-      },
+      getDoctorDashboard: doctorDashboard,
       getMyStudents: [
         {
           id: "stand-in-student",
@@ -306,8 +484,21 @@ export const roles: StandIn[] = [
         },
       ],
       getSupervisorHelpQueue: [{ ...helpRequest, student_name: "Sam Student" }],
+      getStudentDetail: studentDetail,
     },
     shows: ["Welcome, Dana Doctor", caseTitle, `Sam Student · ${caseTitle}`, helpQuestion],
+    screens: [
+      {
+        name: "doctor student list",
+        path: "/doctor/students",
+        shows: ["Sam Student", "Assigned to you"],
+      },
+      {
+        name: "doctor student detail",
+        path: "/doctor/students/stand-in-student",
+        shows: ["Sam Student", caseTitle, "Stand-in feedback on your history taking"],
+      },
+    ],
   },
   {
     role: "super_admin",
@@ -338,7 +529,134 @@ export const roles: StandIn[] = [
         ],
         activity: [{ day: now.slice(0, 10), encounters: 3 }],
       },
+      listUsers: {
+        total: 1,
+        pageSize: 25,
+        users: [
+          {
+            id: "stand-in-student",
+            display_name: "Sam Student",
+            email: "student@stand-in.invalid",
+            status: "active",
+            university_id: universityId,
+            university: "Stand-in University",
+            created_at: earlier,
+            last_login_at: now,
+            roles: ["student"],
+            self: false,
+          },
+        ],
+      },
+      listInvitations: [
+        {
+          id: "invitation-1",
+          email: "invited@stand-in.invalid",
+          role: "doctor",
+          university_id: universityId,
+          invited_by: "stand-in-super_admin",
+          inviter: "Ada Admin",
+          created_at: earlier,
+          accepted_at: null,
+          revoked_at: null,
+          expires_at: now,
+          email_sent_at: now,
+          note: "",
+          status: "pending",
+        },
+      ],
+      getUserDetail: userDetail,
+      listUniversities: universities,
+      getAnalytics: {
+        assessments: 2,
+        reviewed: 1,
+        specialties: [{ specialty: "Endodontics", average: 60, attempts: 2 }],
+        bands: [{ band: "50–69", count: 2 }],
+        caseStatuses: [{ status: "Published", count: 1 }],
+        universities: [{ name: "Stand-in University", members: 3, cases: 1 }],
+      },
+      listDoctors: [
+        {
+          key: "stand-in-doctor",
+          userId: "stand-in-doctor",
+          invitationId: null,
+          name: "Dana Doctor",
+          email: "doctor@stand-in.invalid",
+          status: "active",
+          university: "Stand-in University",
+          specialties: "Endodontics",
+          last_login_at: now,
+          since: earlier,
+          emailSent: true,
+          students: 1,
+          cases: 1,
+          awaiting: 0,
+          published: 1,
+        },
+      ],
+      getAssignmentBoard: {
+        doctors: [person("doctor", "Dana Doctor")],
+        students: [person("student", "Sam Student")],
+        links: [
+          {
+            id: "link-1",
+            doctor: person("doctor", "Dana Doctor"),
+            student: person("student", "Sam Student"),
+            since: earlier,
+          },
+        ],
+      },
+      listGroups: {
+        universities: [{ id: universityId, name: "Stand-in University" }],
+        groups: [
+          {
+            id: "group-1",
+            name: "Stand-in clinical group",
+            description: "A made-up group",
+            university_id: universityId,
+            university: "Stand-in University",
+            created_at: earlier,
+            archived_at: null,
+            members: [{ userId: "stand-in-doctor", role: "doctor", name: "Dana Doctor" }],
+          },
+        ],
+      },
+      getDoctorDashboard: doctorDashboard,
+      getAuditLog: {
+        total: 1,
+        pageSize: 40,
+        entries: [{ ...auditEntry, target_type: "user", target_id: "stand-in-doctor" }],
+      },
+      getPlatformSettings: {
+        student_signup_open: true,
+        invitation_expiry_days: 14,
+        updated_at: now,
+      },
     },
     shows: ["Platform overview", `case.published · ${caseTitle}`, "Platform activity"],
+    screens: [
+      { name: "admin users", path: "/admin/users", shows: ["student@stand-in.invalid"] },
+      {
+        name: "admin invitations",
+        path: "/admin/users?tab=invitations",
+        shows: ["invited@stand-in.invalid"],
+      },
+      {
+        name: "admin account detail",
+        path: "/admin/users/stand-in-doctor",
+        shows: ["Doctor permissions", "Stand-in role reason", "Stand-in Supervisor"],
+      },
+      {
+        name: "admin analytics",
+        path: "/admin/analytics",
+        shows: ["Score distribution", "Stand-in University"],
+      },
+      { name: "admin doctors", path: "/admin/doctors", shows: ["doctor@stand-in.invalid"] },
+      { name: "admin students", path: "/admin/students", shows: ["student@stand-in.invalid"] },
+      { name: "admin universities", path: "/admin/universities", shows: ["STANDIN1"] },
+      { name: "admin clinical groups", path: "/admin/groups", shows: ["Stand-in clinical group"] },
+      { name: "admin case approvals", path: "/admin/approvals", shows: [caseTitle] },
+      { name: "admin audit log", path: "/admin/audit", shows: ["Stand-in audit note"] },
+      { name: "admin settings", path: "/admin/settings", shows: ["Open student registration"] },
+    ],
   },
 ];

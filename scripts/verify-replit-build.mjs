@@ -1,7 +1,8 @@
 // Builds the app as the Replit deployment does, starts it with `npm start` on a free
 // port and checks that the home page and its scripts and styles load. It then opens the home,
 // sign-in, password reset, privacy, terms and support screens in Chromium, and signs in as a
-// stand-in student, doctor and admin to open each dashboard. Any browser error fails the check.
+// stand-in student, doctor and admin to open each dashboard and the role's other screens listed
+// with the stand-ins. Any browser error fails the check.
 // Last, it checks that the build can reach its sign-in and data service.
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
@@ -231,15 +232,17 @@ async function checkPublicScreens(browser, url, functionNames) {
   }
 }
 
-// Signs in through the form, then reloads the dashboard as a returning user would.
-async function checkDashboard(browser, url, functionNames, standIn) {
-  const { role, path, account, shows } = standIn;
+// Signs in through the form, reloads the dashboard as a returning user would, then opens the
+// role's other screens.
+async function checkSignedInScreens(browser, url, functionNames, standIn) {
+  const { role, path, account, shows, screens } = standIn;
   const { page, checkScreen } = await openBrowserContext(browser, url, functionNames, standIn);
-  async function showsDashboard() {
+  async function showsScreen(path, shows) {
     await page.waitForURL(new URL(path, url).href);
     for (const text of shows) await page.getByText(text).first().waitFor();
     await page.waitForLoadState("networkidle");
   }
+  const showsDashboard = () => showsScreen(path, shows);
   await checkScreen(`${role} dashboard`, "/login", async () => {
     await page.getByLabel("Email").fill(account.email);
     await page.getByLabel("Password").fill("stand-in-password");
@@ -247,6 +250,9 @@ async function checkDashboard(browser, url, functionNames, standIn) {
     await showsDashboard();
   });
   await checkScreen(`reloaded ${role} dashboard`, path, showsDashboard);
+  for (const screen of screens) {
+    await checkScreen(screen.name, screen.path, () => showsScreen(screen.path, screen.shows));
+  }
 }
 
 async function checkInBrowser(url) {
@@ -254,7 +260,9 @@ async function checkInBrowser(url) {
   const browser = await chromium.launch({ executablePath: findChromium() || undefined });
   try {
     await checkPublicScreens(browser, url, functionNames);
-    for (const standIn of roles) await checkDashboard(browser, url, functionNames, standIn);
+    for (const standIn of roles) {
+      await checkSignedInScreens(browser, url, functionNames, standIn);
+    }
   } finally {
     await browser.close();
   }
@@ -295,7 +303,7 @@ try {
   const count = await checkPublishedApp(`http://${host}:${port}/`, server);
   console.log(`The built server served the home page and ${count} scripts and styles.`);
   await checkInBrowser(`http://${host}:${port}/`);
-  console.log("PASS: the home, sign-in, public and dashboard screens work with no browser errors.");
+  console.log("PASS: the home, sign-in, public and signed-in screens work with no browser errors.");
   const assets = join(root, ".output/public/assets");
   await checkBackendConnection(browserSettings(assets), env);
   console.log("PASS: the build and server settings reach the sign-in and data service.");
