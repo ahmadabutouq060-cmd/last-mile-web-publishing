@@ -85,7 +85,7 @@ beforeAll(async () => {
     UPDATE profiles SET status_reason='Private suspension reason',status_changed_at=now() WHERE id='${student}';
   `);
   await db.exec(readFileSync("drizzle/migrations/0006_protect_private_review_notes.sql", "utf8"));
-}, 30000);
+});
 afterAll(async () => {
   await db?.close();
 });

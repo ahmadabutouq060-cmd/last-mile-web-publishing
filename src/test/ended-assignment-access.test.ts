@@ -71,5 +71,5 @@ it.each(["ended", "demoted", "suspended"])(
       await db.close();
     }
   },
-  30000,
+  120_000,
 );
