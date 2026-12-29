@@ -1,0 +1,1 @@
+- [Bun lockfile download addresses](bun-lockfile-urls.md) — bun add on Replit writes internal URLs into bun.lock; keep them out

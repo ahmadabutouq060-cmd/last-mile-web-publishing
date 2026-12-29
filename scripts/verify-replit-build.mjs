@@ -1,10 +1,12 @@
 // Builds the app as the Replit deployment does, starts it with `npm start` on a free
-// port and checks that the home page and its scripts and styles load.
+// port and checks that the home page and its scripts and styles load. It then opens the home
+// and sign-in screens in Chromium, where any browser error fails the check.
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
+import { chromium } from "playwright-core";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const host = "127.0.0.1";
@@ -67,6 +69,74 @@ async function checkPublishedApp(url, server) {
   return assets.size;
 }
 
+// Replit names its Chromium here; elsewhere, use one installed on PATH.
+function findChromium() {
+  return (
+    process.env.REPLIT_PLAYWRIGHT_CHROMIUM_EXECUTABLE ||
+    spawnSync("which", ["chromium"], { encoding: "utf8" }).stdout?.trim()
+  );
+}
+
+// Server-rendered HTML looks right even when the browser code is broken, so each screen
+// must also respond to a click that only works once that code is running.
+async function checkInBrowser(url) {
+  const browser = await chromium.launch({ executablePath: findChromium() || undefined });
+  try {
+    const context = await browser.newContext({ locale: "en-US", serviceWorkers: "block" });
+    context.setDefaultTimeout(requestTimeoutMs);
+    const origin = new URL(url).origin;
+    // Nothing outside the built server is contacted, so no live AI or data service is called.
+    await context.route(
+      (target) => target.origin !== origin,
+      (route) => route.fulfill({ status: 200, body: "" }),
+    );
+    await context.routeWebSocket(/.*/, () => {});
+
+    const errors = [];
+    context.on("weberror", (event) => errors.push(event.error().message));
+    context.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    context.on("requestfailed", (failed) => {
+      errors.push(`${failed.url()} failed: ${failed.failure()?.errorText}`);
+    });
+    context.on("response", (response) => {
+      if (response.status() >= 400)
+        errors.push(`${response.url()} returned HTTP ${response.status()}.`);
+    });
+
+    const page = await context.newPage();
+    async function checkScreen(name, path, render) {
+      try {
+        await page.goto(new URL(path, url).href, { waitUntil: "networkidle" });
+        await render();
+      } catch (error) {
+        errors.push(error.message);
+      }
+      if (errors.length > 0) {
+        throw new Error(`The ${name} screen failed in the browser:\n  ${errors.join("\n  ")}`);
+      }
+    }
+
+    await checkScreen("home", "/", async () => {
+      await page.getByRole("heading", { level: 1, name: /Take the history/ }).waitFor();
+      await page.getByRole("button", { name: "Switch to Arabic" }).click();
+      await page.locator('html[dir="rtl"]').waitFor();
+      await page.getByRole("button", { name: "التبديل إلى الإنجليزية" }).click();
+      await page.locator('html[dir="ltr"]').waitFor();
+    });
+    await checkScreen("sign-in", "/login", async () => {
+      await page.getByRole("heading", { name: "Welcome to DENTBRIDGE" }).waitFor();
+      await page.getByLabel("Email").waitFor();
+      await page.getByLabel("Password").waitFor();
+      await page.getByRole("button", { name: "Create student account" }).click();
+      await page.getByRole("button", { name: "Back to sign in" }).waitFor();
+    });
+  } finally {
+    await browser.close();
+  }
+}
+
 const build = spawnSync("npm", ["run", "build:replit"], { cwd: root, env, stdio: "inherit" });
 if (build.error) throw build.error;
 if (build.status !== 0) {
@@ -100,7 +170,9 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
 
 try {
   const count = await checkPublishedApp(`http://${host}:${port}/`, server);
-  console.log(`PASS: the built server served the home page and ${count} scripts and styles.`);
+  console.log(`The built server served the home page and ${count} scripts and styles.`);
+  await checkInBrowser(`http://${host}:${port}/`);
+  console.log("PASS: the home and sign-in screens work in a browser with no errors.");
 } catch (error) {
   console.error(`FAIL: ${error.message}`);
   process.exitCode = 1;
