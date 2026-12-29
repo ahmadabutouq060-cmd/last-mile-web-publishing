@@ -474,7 +474,7 @@ export const roles: StandIn[] = [
       {
         name: "student 3D simulation",
         path: "/vr",
-        shows: ["DENTBRIDGE VR", "Structures and layers", "Show enamel"],
+        shows: ["DENTBRIDGE VR", "Instrument tray", "Tooth chart (FDI)"],
       },
     ],
   },

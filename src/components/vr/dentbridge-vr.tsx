@@ -12,10 +12,21 @@ import {
 import { LesionField, lesionDepth, type Instrument, type ToolResult } from "@/lib/vr/tooth-math";
 import type { Structure } from "@/lib/vr/tooth-meshes";
 import type { Preset, createToothScene } from "@/lib/vr/tooth-scene";
+import {
+  EMPTY_SKILLS,
+  clearSkills,
+  loadSkills,
+  recordAttempt,
+  recordCompletion,
+  saveSkills,
+  type Skills,
+} from "@/lib/mouth/progress";
+import { MouthLab } from "./mouth/mouth-lab";
+import { SkillMap } from "./mouth/skill-map";
 import { VrAssessment } from "./vr-assessment";
 import { VrExercise, emptyTally, type Stage, type Tally } from "./vr-exercise";
 
-type Tab = "explore" | "exercise" | "assessment";
+type Tab = "mouth" | "mirror" | "explore" | "exercise" | "assessment" | "skills";
 type Scene = ReturnType<typeof createToothScene>;
 
 const ALL: Record<Structure, boolean> = { enamel: true, dentin: true, pulp: true, root: true };
@@ -81,7 +92,8 @@ const FEEDBACK: Record<Feedback, Both> = {
 export function DentbridgeVr({ owner }: { owner: string }) {
   const { tr } = useI18n();
   const say = useCallback((text: Both) => tr(text[0], text[1]), [tr]);
-  const [tab, setTab] = useState<Tab>("explore");
+  const [tab, setTab] = useState<Tab>("mouth");
+  const [skills, setSkills] = useState<Skills>(EMPTY_SKILLS);
   const [visible, setVisible] = useState(ALL);
   const [selected, setSelected] = useState<Structure | null>(null);
   const [stage, setStage] = useState<Stage>("inspect");
@@ -102,7 +114,19 @@ export function DentbridgeVr({ owner }: { owner: string }) {
   const box = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
 
-  useEffect(() => setProgress(loadProgress(owner)), [owner]);
+  useEffect(() => {
+    setProgress(loadProgress(owner));
+    setSkills(loadSkills(owner));
+  }, [owner]);
+  /** Applies a change to the tooth records as they are now, then stores them. */
+  const keep = useCallback(
+    (change: (now: Skills) => Skills) => {
+      const next = change(loadSkills(owner));
+      setSkills(next);
+      setStorageFailed(!saveSkills(owner, next));
+    },
+    [owner],
+  );
   const store = useCallback(
     (next: VrProgress) => {
       setProgress(next);
@@ -315,10 +339,14 @@ export function DentbridgeVr({ owner }: { owner: string }) {
   ];
 
   const tabs: [Tab, string][] = [
+    ["mouth", tr("Full mouth", "الفم كاملًا")],
+    ["mirror", tr("Mirror practice", "تدريب المرآة")],
     ["explore", tr("Explore the molar", "استكشاف الضرس")],
     ["exercise", tr("Caries exercise", "تمرين إزالة التسوس")],
     ["assessment", tr("Short assessment", "تقييم قصير")],
+    ["skills", tr("Skill map", "خريطة المهارات")],
   ];
+  const molar = tab === "explore" || tab === "exercise";
   const info = selected ? STRUCTURE_TEXT[selected] : null;
 
   return (
@@ -343,6 +371,18 @@ export function DentbridgeVr({ owner }: { owner: string }) {
         ))}
       </div>
 
+      {(tab === "mouth" || tab === "mirror") && (
+        <MouthLab
+          key={tab}
+          practising={tab === "mirror"}
+          onCaries={() => setTab("exercise")}
+          onAttempt={(fdi) => keep((now) => recordAttempt(now, fdi))}
+          onComplete={(fdi, ms) => keep((now) => recordCompletion(now, fdi, ms))}
+        />
+      )}
+
+      {tab === "skills" && <SkillMap skills={skills} />}
+
       {tab === "assessment" && (
         <VrAssessment
           saved={progress.assessment}
@@ -352,10 +392,7 @@ export function DentbridgeVr({ owner }: { owner: string }) {
         />
       )}
 
-      <div
-        className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
-        hidden={tab === "assessment"}
-      >
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" hidden={!molar}>
         <section className="card min-w-0">
           {status === "failed" ? (
             <div role="alert" className="error-message">
@@ -562,7 +599,7 @@ export function DentbridgeVr({ owner }: { owner: string }) {
         </div>
       </div>
 
-      <section className="card">
+      <section className="card" hidden={!molar}>
         <h2 className="card-title">
           {tr("Simplifications in this model", "التبسيطات في هذا النموذج")}
         </h2>
@@ -606,9 +643,11 @@ export function DentbridgeVr({ owner }: { owner: string }) {
         <button
           type="button"
           className="outlined-button"
-          disabled={!progress.exercise && !progress.assessment}
+          disabled={!progress.exercise && !progress.assessment && !Object.keys(skills.teeth).length}
           onClick={() => {
             clearProgress(owner);
+            clearSkills(owner);
+            setSkills(EMPTY_SKILLS);
             setProgress(EMPTY_PROGRESS);
           }}
         >

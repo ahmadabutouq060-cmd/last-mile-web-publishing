@@ -16,11 +16,18 @@ vi.mock("@/lib/vr/tooth-scene", () => ({
   },
 }));
 
+// The full mouth is covered by its own tests; here it only has to stay out of the way.
+vi.mock("@/components/vr/mouth/mouth-lab", () => ({ MouthLab: () => null }));
+
 import { DentbridgeVr } from "@/components/vr/dentbridge-vr";
 import { loadProgress, progressKey, saveProgress } from "@/lib/vr/progress";
 import { LESION } from "@/lib/vr/tooth-math";
 import type { SceneHandlers } from "@/lib/vr/tooth-scene";
 
+/** The page opens on the full mouth; these tests are about the molar activities. */
+function openMolar() {
+  fireEvent.click(screen.getByRole("button", { name: "Explore the molar" }));
+}
 const answer = (label: string) => fireEvent.click(screen.getByLabelText(label));
 function takeAssessment() {
   fireEvent.click(screen.getByRole("button", { name: "Short assessment" }));
@@ -41,6 +48,7 @@ afterEach(cleanup);
 describe("DENTBRIDGE VR page", () => {
   it("explains a 3D failure and still offers descriptions and the assessment", async () => {
     render(<DentbridgeVr owner="a" />);
+    openMolar();
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("WebGL"));
     fireEvent.click(screen.getByRole("button", { name: "Select pulp" }));
     expect(screen.getByText(/blood vessels and nerves/)).toBeTruthy();
