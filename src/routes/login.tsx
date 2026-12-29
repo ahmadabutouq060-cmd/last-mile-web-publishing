@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "@/components/clinical-shell";
 import { useClinicalAuth } from "@/hooks/use-clinical-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
+import { startGoogleSignIn } from "@/lib/google-sign-in";
+import { authRedirectMessage } from "@/lib/oauth-errors";
 import { homeFor, meta } from "@/lib/clinical";
 import { useI18n } from "@/lib/i18n";
 
@@ -118,11 +119,8 @@ function Login() {
     setBusy(true);
     setError(null);
     try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: `${window.location.origin}/auth/callback`,
-      });
-      if (result.error) throw result.error;
-      if (result.redirected) return;
+      const { error: failure } = await startGoogleSignIn();
+      if (failure) throw failure;
     } catch (failure) {
       setError(authMessage(failure, lang));
     } finally {
@@ -149,10 +147,7 @@ function Login() {
         </p>
         {(error || search.error || accountError) && (
           <div role="alert" className="error-message">
-            {error ??
-              accountError ??
-              search.error_description ??
-              tr("Sign-in did not complete.", "لم يكتمل تسجيل الدخول.")}
+            {error ?? accountError ?? authRedirectMessage(search.error ?? "", lang)}
           </div>
         )}
         {account?.suspended && (
@@ -225,6 +220,14 @@ function Login() {
             </button>
           )}
         </form>
+        {googleAuthEnabled && mode === "signin" && (
+          <p className="muted mt-3 text-xs">
+            {tr(
+              "Created your account with Google? Continue with Google, or use “Forgot password?” to set an app password.",
+              "هل أنشأت حسابك عبر Google؟ تابع مع Google، أو استخدم «نسيت كلمة المرور؟» لتعيين كلمة مرور للتطبيق.",
+            )}
+          </p>
+        )}
         {googleAuthEnabled && mode !== "reset" && (
           <div className="mt-5 grid gap-3">
             <Button
