@@ -37,6 +37,10 @@ args = "typecheck"
 task = "workflow.run"
 args = "blank-page"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test"
+
 [[workflows.workflow]]
 name = "Start application"
 author = "agent"
@@ -81,3 +85,14 @@ isValidation = true
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "npx --yes bun install --frozen-lockfile && npm run verify:replit"
+
+[[workflows.workflow]]
+name = "test"
+author = "agent"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "env -u GEMINI_API_KEY -u LOVABLE_API_KEY AI_PROVIDER=lovable npm test -- --maxWorkers=2 --testTimeout=30000"
