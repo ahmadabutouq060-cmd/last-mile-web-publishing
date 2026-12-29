@@ -9,6 +9,7 @@
     "build:netlify": "node scripts/build-netlify.mjs",
     "build:replit": "node scripts/build-replit.mjs",
     "start": "node .output/server/index.mjs",
+    "verify:replit": "node scripts/verify-replit-build.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
