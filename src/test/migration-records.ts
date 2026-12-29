@@ -6,6 +6,9 @@
 // so that new required columns and uniqueness rules have something to collide with.
 //
 // When a new migration creates a table, add a block for it keyed by that migration.
+//
+// The test also fails when a migration removes rows or changes stored values. If that is
+// what the migration is meant to do, declare it in intendedChanges at the end of this file.
 
 const uni = "22222222-2222-4222-8222-222222222222"; // created by the first migration
 const seededCase = "11111111-1111-4111-8111-111111111111"; // created by the first migration
@@ -167,3 +170,13 @@ export const recordsAfter: Record<string, string> = {
       ('${seededCase}','${passage2}','summary');
   `,
 };
+
+export type IntendedChange = {
+  table: string; // with its schema, such as "public.profiles"
+  // The column whose values change or that is dropped. Leave out when rows are removed.
+  column?: string;
+  reason: string;
+};
+
+// Keyed by the migration that makes the change, without ".sql".
+export const intendedChanges: Record<string, IntendedChange[]> = {};

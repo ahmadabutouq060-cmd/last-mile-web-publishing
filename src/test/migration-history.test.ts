@@ -2,7 +2,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
 import { readdirSync, readFileSync } from "node:fs";
-import { recordsAfter } from "./migration-records";
+import { intendedChanges, recordsAfter, type IntendedChange } from "./migration-records";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const folder = "drizzle/migrations";
@@ -56,16 +56,164 @@ async function run(db: PGlite, label: string, sql: string) {
   }
 }
 
-it("applies the whole migration history in order over existing records", async () => {
+type Row = Record<string, string | null>;
+type Table = { columns: string[]; key: string[]; rows: Row[] };
+type Loss = { table: string; column?: string; detail: string };
+
+// Every stored row, with each value as text so that nothing is rounded or reinterpreted.
+async function snapshot(db: PGlite) {
+  const { rows: tables } = await db.query<{ name: string; columns: string[]; key: string[] }>(`
+    SELECT format('%I.%I', n.nspname, c.relname) AS name,
+      ARRAY(SELECT attname::text FROM pg_attribute
+        WHERE attrelid = c.oid AND attnum > 0 AND NOT attisdropped ORDER BY attnum) AS columns,
+      ARRAY(SELECT a.attname::text FROM pg_index i
+        JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
+        WHERE i.indrelid = c.oid AND i.indisprimary) AS key
+    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relkind IN ('r', 'p') AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+  `);
+  const result = new Map<string, Table>();
+  for (const { name, columns, key } of tables) {
+    const values = columns.map((column) => `"${column}"::text AS "${column}"`).join(", ");
+    const { rows } = await db.query<Row>(`SELECT ${values} FROM ${name}`);
+    result.set(name, { columns, key, rows });
+  }
+  return result;
+}
+
+// What was there before and is now gone or different. New tables, columns and rows are fine.
+function losses(before: Map<string, Table>, after: Map<string, Table>) {
+  const found: Loss[] = [];
+  for (const [table, old] of before) {
+    if (!old.rows.length) continue;
+    const now = after.get(table);
+    if (!now) {
+      found.push({ table, detail: `table gone, ${old.rows.length} row(s) removed` });
+      continue;
+    }
+    const kept = old.columns.filter((column) => now.columns.includes(column));
+    for (const column of old.columns) {
+      if (kept.includes(column) || old.rows.every((row) => row[column] === null)) continue;
+      found.push({ table, column, detail: "column holding values is gone" });
+    }
+    // Without a usable primary key, a row is only recognised if every kept value matches.
+    const key = old.key.length && old.key.every((c) => kept.includes(c)) ? old.key : kept;
+    const identify = (row: Row) => JSON.stringify(key.map((column) => row[column]));
+    const remaining = new Map<string, Row[]>();
+    for (const row of now.rows) {
+      const matches = remaining.get(identify(row));
+      if (matches) matches.push(row);
+      else remaining.set(identify(row), [row]);
+    }
+    let removed = 0;
+    const changed = new Map<string, string[]>();
+    for (const row of old.rows) {
+      const match = remaining.get(identify(row))?.pop();
+      if (!match) {
+        removed++;
+        continue;
+      }
+      for (const column of kept) {
+        if (row[column] === match[column]) continue;
+        const example = `${JSON.stringify(row[column])} became ${JSON.stringify(match[column])}`;
+        changed.set(column, [...(changed.get(column) ?? []), example]);
+      }
+    }
+    if (removed) found.push({ table, detail: `${removed} row(s) removed or unrecognisable` });
+    for (const [column, examples] of changed) {
+      const detail = `${examples.length} value(s) changed, for example ${examples[0]}`;
+      found.push({ table, column, detail });
+    }
+  }
+  return found;
+}
+
+const covers = (change: IntendedChange, loss: Loss) =>
+  change.table === loss.table && change.column === loss.column;
+
+describe("detecting lost or altered records", () => {
+  let db: PGlite;
+
+  // One database for every case, as starting one is slow. Each case is rolled back.
+  beforeAll(async () => {
+    db = new PGlite();
+    await db.exec(`
+      CREATE TABLE public.t(id int PRIMARY KEY, filled text, empty text);
+      INSERT INTO public.t VALUES (1, 'a', NULL), (2, 'b', NULL);
+      CREATE TABLE public.keyless(value text);
+      INSERT INTO public.keyless VALUES ('same'), ('same');
+    `);
+  }, 120_000);
+
+  afterAll(async () => {
+    await db?.close();
+  });
+
+  async function lossesFrom(migration: string) {
+    await db.exec("BEGIN");
+    try {
+      const before = await snapshot(db);
+      await db.exec(migration);
+      return losses(before, await snapshot(db)).map(({ table, column }) =>
+        column ? `${table}.${column}` : table,
+      );
+    } finally {
+      await db.exec("ROLLBACK");
+    }
+  }
+
+  it.each([
+    ["a deleted row", "DELETE FROM public.t WHERE id = 1", ["public.t"]],
+    ["an overwritten value", "UPDATE public.t SET filled = 'z'", ["public.t.filled"]],
+    ["a value set where there was none", "UPDATE public.t SET empty = ''", ["public.t.empty"]],
+    ["a dropped filled column", "ALTER TABLE public.t DROP COLUMN filled", ["public.t.filled"]],
+    ["a dropped table", "DROP TABLE public.t", ["public.t"]],
+    [
+      "one of two identical rows deleted",
+      "DELETE FROM public.keyless WHERE ctid = (SELECT min(ctid) FROM public.keyless)",
+      ["public.keyless"],
+    ],
+  ])("reports %s", async (_, migration, expected) => {
+    expect(await lossesFrom(migration)).toEqual(expected);
+  });
+
+  it("accepts additions and dropping an empty column", async () => {
+    const migration = `
+      ALTER TABLE public.t DROP COLUMN empty;
+      ALTER TABLE public.t ADD COLUMN added text NOT NULL DEFAULT 'new';
+      INSERT INTO public.t(id) VALUES (3);
+    `;
+    expect(await lossesFrom(migration)).toEqual([]);
+  });
+});
+
+it("applies the whole migration history in order without losing existing records", async () => {
   // A misspelt or renamed key would otherwise skip its records without failing.
   expect(tags).toEqual(expect.arrayContaining(Object.keys(recordsAfter)));
+  expect(tags).toEqual(expect.arrayContaining(Object.keys(intendedChanges)));
   const db = new PGlite({ extensions: { vector } });
   try {
     await db.exec(platform);
     // Each table, with the migration that created it.
     const createdBy = new Map<string, string>();
     for (const tag of tags) {
+      const before = await snapshot(db);
       await run(db, `Migration ${tag}.sql`, readFileSync(`${folder}/${tag}.sql`, "utf8"));
+      const found = losses(before, await snapshot(db));
+      const declared = intendedChanges[tag] ?? [];
+      // Soft, so that one run lists what every migration does.
+      expect
+        .soft(
+          found.filter((loss) => !declared.some((change) => covers(change, loss))),
+          `${tag}.sql lost or altered records; declare intended changes in migration-records.ts`,
+        )
+        .toEqual([]);
+      expect
+        .soft(
+          declared.filter((change) => !found.some((loss) => covers(change, loss))),
+          `${tag}.sql no longer makes these declared changes`,
+        )
+        .toEqual([]);
       const { rows } = await db.query<{ name: string }>(
         "SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public'",
       );
